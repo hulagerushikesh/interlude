@@ -1,0 +1,72 @@
+# Interlude
+
+A diffusion model, trained for a while, makes good new samples. Trained for much longer, it starts handing back its own training data. Interlude studies the stretch of training in between: what the model has learned there, and why sample quality can get worse and then better again inside it.
+
+The work is theory tested by small experiments on synthetic data, where the ideal answer, the copying answer and smoothed versions in between are all given by formulas. It runs on one laptop.
+
+## Status
+
+Early. There are no results yet.
+
+What exists:
+
+- formulas for the three reference scores (true, copying, smoothed) for Gaussian mixtures, each tested against automatic differentiation;
+- Gaussian mixture data with seeded training-set draws, and one noise schedule;
+- a results store, a config format, and a command line;
+- a fake experiment that checks the pipeline end to end without training anything.
+
+What does not exist yet: the network, the training loop, the sampler, the measurements, the website and the paper.
+
+The plan and its reasoning are in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md). Where things stand is in [docs/PROGRESS.md](docs/PROGRESS.md). The reading behind the project is in [docs/research/RELATED_WORK.md](docs/research/RELATED_WORK.md).
+
+## Setup
+
+You need [uv](https://docs.astral.sh/uv/), which installs the right Python and the project's packages.
+
+```bash
+uv sync
+```
+
+## Run the tests
+
+```bash
+uv run pytest
+```
+
+The other checks:
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run pyright
+```
+
+## Try the pipeline
+
+`plan` prints what would run and how long it should take, and starts nothing. `run` runs it. Every run needs a seed: one config file plus one seed fully determines a run.
+
+```bash
+uv run interlude plan configs/fake.yaml --seed 0
+uv run interlude run configs/fake.yaml --seed 0
+```
+
+This is a fake run. Nothing is trained, and its output goes to `results/fake/`, apart from where real results will go. Running the same command again does nothing, because a finished run is never repeated or overwritten. A run that was interrupted picks up where it stopped.
+
+## Layout
+
+```
+configs/            one YAML file per experiment
+docs/               the spec, progress, decisions, and research notes
+src/interlude/
+  data/             Gaussian mixtures and training-set draws
+  process/          the noise schedule
+  exact/            the true, copying and smoothed scores, by formula
+  store/            results tables, written as Parquet files
+  config.py         config format
+  fake.py           the fake experiment
+  cli.py            the command line
+tests/
+```
+
+## Notation
+
+A noised point is written x_t = a_t x_0 + s_t ε: x_0 is a clean data point, ε is standard Gaussian noise, a_t is how much of the data is left at time t and s_t is how much noise has been added. The smoothing width is h. The code uses the same names.

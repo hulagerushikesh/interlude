@@ -1,0 +1,116 @@
+# Decisions
+
+Dated decisions, newest last. Add an entry whenever a choice is made between real alternatives. An entry says what was decided, what the alternatives were, why, and who decided.
+
+## Entry format
+
+```
+## D-000  Short title
+Date: YYYY-MM-DD
+Decided by: owner | research | build
+Decision: one or two sentences.
+Alternatives: what else was considered.
+Why: the reason.
+Revisit if: what would reopen it.
+```
+
+---
+
+## D-001  Decisions already made in the spec (version 0.1)
+Date: 2026-11-13
+Decided by: owner (recorded by the research track from `docs/PROJECT_SPEC.md`)
+Decision: the following were fixed before any session ran.
+- Project: Interlude replaces the earlier Proofmark and Pennyweight ideas, which were dropped (spec header).
+- Question: what a diffusion model has learned between generating well and copying, and why quality can dip and recover there (section 3).
+- Kind of work: theory tested by small experiments on synthetic data with known formulas; no real image data or large models until after Gate G2 (sections 1, 4.1).
+- Budget and hardware: $0; the owner's laptop CPU; free GPU notebooks optional (section 7).
+- Run limit: every experiment prints a time estimate first; any run over 2 hours needs the owner's approval; sweeps are resumable; start at d = 2 and n up to 512 (section 7).
+- Data: Gaussian mixtures in d ∈ {2, 8, 32} with 2 to 8 components; a circle, a sphere and a curled sheet embedded in d dimensions; n ∈ {64, …, 4096} drawn once per seed (section 4.1).
+- Notation: x_t = a_t x_0 + s_t ε, smoothing width h (section 4.2).
+- Models and training: small residual MLPs of about 10⁴ to 10⁶ parameters; denoising score matching; SGD with momentum and Adam; checkpoints at logarithmically spaced steps; at least 5 seeds for any setting behind a claim (section 4.3).
+- Sampler: probability-flow ODE with fixed settings (section 4.4).
+- Integrity rules: exploration separated from confirmation; predictions written in `ANALYSIS_PLAN.md` before confirmation runs; all seeds reported; numbers only from scripts; null results reported (sections 4.5, 4.6).
+- Study programme: units U1 to U5 and reproductions R1 to R3, a note for each (section 5).
+- Gates: G0, G1, G2 as in section 6. The owner makes every gate decision.
+- Stack: Python 3.12 with uv; NumPy, SciPy, PyTorch on CPU; YAML configs validated by Pydantic; Parquet with DuckDB; Matplotlib; pytest and hypothesis; ruff, pyright, pre-commit, GitHub Actions; Astro with MDX and KaTeX; LaTeX (section 9).
+- Roles: research, build and sceptic sessions with separate ownership, talking only through `FINDINGS.md` and `REQUESTS.md` (TRACKS.md).
+Alternatives: not recorded in the spec, beyond the two dropped projects.
+Why: see the spec.
+Revisit if: a gate decision or a `G0_RECOMMENDATION.md` item changes one of them. Several are questioned there (starting dimension, sampler, evaluation points, the smoothing family).
+
+## D-002  Project folder and source files
+Date: 2026-11-13
+Decided by: research (needs the owner's confirmation)
+Decision: the project lives at `Quant/interlude`. `CLAUDE.md`, `docs/PROJECT_SPEC.md`, `docs/TRACKS.md` and `docs/DESIGN.md` were copied unchanged from the newest files in Downloads that carry the Interlude name (`CLAUDE_5.md`, `PROJECT_SPEC_4.md`, `TRACKS_3.md`, `DESIGN_4.md`).
+Alternatives: the older files in Downloads with the same base names; they describe Pennyweight and Proofmark.
+Why: only these four mention Interlude, and the kickoff file beside them says to discard the earlier ones.
+Revisit if: the owner meant different versions.
+
+## D-003  Final-report format for session 1
+Date: 2026-11-13
+Decided by: research (needs the owner's ruling)
+Decision: session 1 ends with the report format in the project `CLAUDE.md`, and puts the long answers in `docs/research/G0_RECOMMENDATION.md`.
+Alternatives: the owner's personal report format for all projects.
+Why: the kickoff prompt asked for the project format by name.
+Revisit if: the owner says which format this project should use (question 11 in the G0 file).
+
+## D-004  Hypotheses reworded as proposals, not changed
+Date: 2026-11-13
+Decided by: research
+Decision: `HYPOTHESES.md` version 0.2 carries narrowed wordings marked as proposals; spec section 3 was not edited.
+Alternatives: edit the spec; or leave the hypotheses as in the spec and list changes only in the G0 file.
+Why: TRACKS.md gives every gate decision to the owner, and the spec is the source of truth until edited.
+Revisit if: the owner decides Gate G0.
+
+## D-005  Gate G0 decided: proceed with narrowed hypotheses
+Date: 2026-11-14
+Decided by: owner
+Decision: the owner accepted the Gate G0 recommendation. Gap 1 (what the learned score is in the window) is partly open; gap 2 (the quality dip) is still open; gap 3 (which noise levels turn sample-specific first) is partly open. The wordings of H1, H2 and H3 in `docs/research/HYPOTHESES.md` version 0.2 are now in force and replace spec section 3, which carries a note pointing there.
+Alternatives: finish the remaining reading before deciding; or keep the spec's original wordings.
+Why: evidence in `docs/research/G0_RECOMMENDATION.md` part 3.
+Revisit if: the unread papers (four from spec section 2.1, and `RELATED_WORK.md` part F) or the weekly literature watch turn up work that closes a gap. The decision was taken with that reading unfinished.
+Update, 14 Nov, after the remaining reading: verdicts unchanged; see the addendum in `G0_RECOMMENDATION.md`.
+Not decided by this entry: questions 1 to 7 and 9 to 13 in `G0_RECOMMENDATION.md` part 4 (hardware, background, starting dimension, report format, study-unit code, remote repository). The other spec problems listed in part 2 of that file are also still open.
+
+## D-006  Hardware
+Date: 2026-11-14
+Decided by: owner (a fact supplied by the owner)
+Decision: all runs are sized for a MacBook Air with an Apple M2 chip and 8 GB of memory.
+Alternatives: free GPU notebooks remain optional under the spec; whether the owner has used one is still unanswered.
+Why: it is the owner's machine and the budget is $0.
+Revisit if: the machine changes. Consequences for the build track (no fan, shared memory, timing runs of at least 20 minutes) are in the hardware note in `docs/research/G0_RECOMMENDATION.md`. No timing has been measured yet.
+
+## D-007  Reading order on 14 November
+Date: 2026-11-14
+Decided by: research
+Decision: the four spec papers were read to the end of their main text and the theorem statements of the lazy-regime paper were read; the other follow-up papers were opened only far enough to place them (abstract or one section each), and proof appendices were skipped throughout.
+Alternatives: read every follow-up paper in full, which is several hundred pages.
+Why: the aim was to learn whether any of them changes a Gate G0 verdict. None does. Depth per paper is recorded in `RELATED_WORK.md`, and the ones that need a full read before specific later work are listed in its part F.
+Revisit if: the owner wants any of them read in full now.
+
+## D-008  H3 becomes a two-sided test
+Date: 2026-11-14
+Decided by: owner
+Decision: H3 no longer assumes that lower noise levels turn sample-specific later. It predicts a monotone power law in the noise level inside the informative band and lets the sign of the slope decide between "low noise last" and "low noise first". `HYPOTHESES.md` is now version 0.3.
+Alternatives: keep the one-sided wording accepted at Gate G0.
+Why: one published scaling argument gives "low noise last" (Favero et al., appendix E, eq. 18), and the bump-fitting rate in a second theory points to "low noise first" (Latourelle-Vigeant et al., section 3.2). The second direction is the research track's inference from a cited formula, not a statement read in that paper, and should be checked against the paper's theorems before it is quoted anywhere public.
+Revisit if: a full read of Latourelle-Vigeant et al. shows the inference is wrong. H3 would still be testable but would lose its second picture.
+Not decided by this entry: the participation-ratio definition of the informative band, and whether R3 targets the Li and Chen window first. Both remain proposals in the G0 addendum.
+
+## D-009  Scaffold choices
+Date: 2026-11-14
+Decided by: build, under a plan the owner approved
+Decision:
+- Noise schedule: a_t = e^(−t), s_t = √(1 − e^(−2t)), the continuous-time variance-preserving process.
+- The exact scores are written in PyTorch at double precision, and refuse single-precision input.
+- Parquet files are written through DuckDB; the command line uses Python's built-in argparse. No package outside the spec's stack was added. PyYAML is counted as part of "YAML configs".
+- Results layout: `<root>/tables/<table>/<run_id>/<part>.parquet`, one part per checkpoint, written under a temporary name and renamed, never overwritten.
+- A run id is the config's name, a 12-character hash of every setting, and the seed.
+- Every random draw comes from a stream fixed by the seed and a short purpose name.
+- Fake runs write under `results/fake/`, never into the real tables.
+- Every config carries a training-noise setting, default "fresh" (spec problem N1).
+- Three small additions to the spec's layout: `config.py`, `fake.py` and `seeding.py` inside the package.
+- On Linux the project installs the CPU-only build of PyTorch.
+Alternatives: the discrete-step schedule of the original image papers; NumPy formulas with PyTorch only in tests; pyarrow; a command-line library; one file per table that grows.
+Why: the continuous schedule is the one used by the two papers R2 and R3 reproduce (Bonnaire et al. eq. 1; Biroli et al. eq. 1). PyTorch formulas can be compared directly with a network's output later and differentiated in tests. Single precision gives wrong copying scores at low noise without any warning. One file per part makes resuming and "never overwrite" simple.
+Revisit if: R2 needs a different schedule to match its source; evaluating scores on many points at once runs out of memory (the formulas hold all point-to-training-point differences at once).

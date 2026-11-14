@@ -1,0 +1,31 @@
+# A fake run that checks the pipeline end to end in a few seconds.
+# Nothing is trained. See src/interlude/fake.py for what the numbers mean.
+#
+#   uv run interlude plan configs/fake.yaml --seed 0
+#   uv run interlude run  configs/fake.yaml --seed 0
+
+name: fake
+run_kind: exploratory
+
+data:
+  n: 128                      # number of training points
+  mixture:
+    kind: gaussian_mixture
+    weights: [0.5, 0.5]       # two equally likely components
+    means:                    # their centres, in 2 dimensions
+      - [-2.0, 0.0]
+      - [2.0, 0.0]
+    stds: [0.5, 0.5]          # each is a round blob of this width
+
+process:
+  kind: vp
+  times: [0.01, 0.1, 0.5, 1.5]   # noise levels, from nearly clean to nearly pure noise
+
+training_noise:
+  mode: fresh                 # new noise at every training step (the default)
+
+experiment:
+  kind: fake
+  checkpoint_steps: [1, 10, 100, 1000]
+  width_start: 0.5            # pretended blur width h at the first checkpoint
+  eval_points: 256

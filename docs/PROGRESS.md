@@ -1,0 +1,85 @@
+# Progress
+
+Read this at the start of every session. Update it at the end.
+
+Last updated: 14 November 2026, research track, session 1.
+
+## Where things stand
+
+Phase 0. Gate G0 was decided on 14 November 2026: proceed with the narrowed hypotheses (decisions D-005, D-008). The build scaffold exists and its checks pass. Phase 0 is not finished: some owner questions are unanswered and no training speed has been measured. No experiment has been run; the only run on disk is the fake pipeline check.
+
+## Next step for each track
+
+- **Owner:** answer the remaining questions in `docs/research/G0_RECOMMENDATION.md` part 4 (background first; the first study session needs it) and decide the two proposals in its addendum.
+- **Research:** start `docs/research/LITERATURE_WATCH.md`, then define "generalisation time" and "memorisation time" before R2. The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
+- **Build:** the scaffold is done. Next is whatever unit U1 needs beyond it (nothing is known to be missing), then the network, training loop and sampler when the owner asks for them. Two requests to the research track are open in `docs/REQUESTS.md` (table columns).
+
+## Phase 0: reading and scaffold
+
+Research
+- [x] Read the "Not read" papers of spec section 2.1 that decide H1 (score smoothing: 2502.19499, 2505.22841, the CVPR 2026 paper) and Favero et al. (2505.16959)
+- [x] Re-read the main text of Marion and Wu, Bonnaire et al., Kaiser and Kollmann, Kamb and Ganguli, Biroli et al.
+- [x] Finish the spec section 2.1 papers not yet read to the end: Urfin et al., Li and Chen, Ambrogioni, Handke et al. (main text of each done 14 Nov; proof appendices not read)
+- [x] Search again for newer work (first pass: found and read parts of six papers not in the spec)
+- [x] Open the follow-up papers and read the theorem statements of Latourelle-Vigeant et al. (14 Nov: eleven opened, most at abstract depth; see `RELATED_WORK.md` part D2)
+- [ ] Check the "low noise first" inference behind H3 against the theorems of Latourelle-Vigeant et al. (sections 3 and appendix E), before H3 is designed in detail
+- [ ] Before the work each bears on: the fuller reads listed in `RELATED_WORK.md` part F (before H1, before H2, before R2), and the seven papers not yet fetched
+- [x] Write `docs/research/RELATED_WORK.md`
+- [x] Confirm the copy criterion's exact definition (Bonnaire et al. eq. 6; recorded in `RELATED_WORK.md` B1)
+- [x] Write a Gate G0 recommendation (`docs/research/G0_RECOMMENDATION.md`)
+- [x] Write `docs/research/HYPOTHESES.md` (proposed version 0.2)
+- [ ] Start `docs/research/LITERATURE_WATCH.md` with the first weekly entry
+- [ ] Define "generalisation time" and "memorisation time" operationally, before R2
+
+Build
+- [x] Repository scaffold (14 Nov; choices in D-009)
+- [x] Exact-score module with tests: true, copying and smoothed scores agree with automatic differentiation in 2 and 8 dimensions
+- [x] Results store: the five spec tables as typed records in Parquet
+- [x] Fake experiment that runs end to end in under a second and writes to every table
+- [x] Command line: `plan` (estimate, starts nothing) and `run` (resumable)
+- [ ] Measure how long one training run takes on the laptop and set the sizes in `configs/` (needs the training loop, which is not built)
+- [ ] Push to a remote and see the GitHub Actions workflow pass (written, never exercised; no remote exists)
+
+Owner
+- [x] Hardware: MacBook Air, Apple M2, 8 GB (D-006)
+- [ ] Answer the remaining Phase 0 questions: hours the laptop can run unattended, free GPU notebook experience, background in calculus, linear algebra, probability and Python, and decisions 10 to 13
+- [x] Two-sided wording of H3 adopted 14 Nov (D-008; `HYPOTHESES.md` version 0.3)
+- [ ] Decide the remaining proposals in the G0 addendum: R3 targeting the Li and Chen window first, and the participation-ratio definition of the informative band
+- [x] **Gate G0:** decided 14 November 2026. Gap 1 partly open, gap 2 still open, gap 3 partly open; hypotheses version 0.2 accepted (D-005)
+
+## Phase 1: foundations (one note per unit)
+
+- [ ] U1 Probability refresher: densities, expectation, Gaussians in d dimensions, mixtures, conditional distributions
+- [ ] U2 The noising process: step by step, the continuous-time limit, the distribution at time t
+- [ ] U3 The score, Tweedie's formula, and why training a denoiser learns the score
+- [ ] U4 Exact scores for a mixture and for a finite training set
+- [ ] U5 Running the process backwards: the reverse process, the probability-flow ODE, simple samplers
+
+## Phase 2: reproductions (one note each)
+
+- [ ] R1 Sampling with the exact copying score returns training points; with the true score, new points
+- [ ] R2 Two training timescales on a Gaussian mixture
+- [ ] R3 The time during generation when a sample commits to a class, and how it moves with dimension
+- [ ] **Gate G1:** R2 reproduces in kind
+
+## Phase 3: the question
+
+- [ ] H1
+- [ ] H2
+- [ ] H3
+- [ ] **Gate G2 (week 16):** at least one hypothesis shows a clear signal across seeds
+
+## Phase 4: confirmation and writing
+
+- [ ] Analysis plan committed
+- [ ] Confirmation runs
+- [ ] Sceptic pass on every finding
+- [ ] Paper draft, preprint, site updated, code released
+
+## Session log
+
+- 13 Nov 2026, research, session 1. Created the project folder under `Quant/interlude` from the four source documents. Fetched more than 20 papers from arXiv; read the main text of 9 and parts of 11 (depth per paper in `RELATED_WORK.md`). Wrote the related-work file, the G0 recommendation, proposed hypotheses 0.2, and this file. No code, no runs, nothing committed.
+- 14 Nov 2026, research, session 1 (continued). Owner accepted Gate G0. Recorded as D-005; hypotheses 0.2 marked in force; pointer added to spec section 3.
+- 14 Nov 2026, research, session 1 (continued). Second reading pass: main text of the four unfinished spec papers, theorem statements of the lazy-regime paper, eleven follow-up papers opened. No Gate G0 verdict changed. Added an addendum to the G0 file (two new spec problems, two proposals, hardware note). Hardware recorded as D-006. No code, no runs, nothing committed.
+- 14 Nov 2026, research (continued). Owner adopted the two-sided H3 (D-008).
+- 14 Nov 2026, build. Scaffold written under an approved plan: project file, data, noise schedule, exact scores, results store, config format, fake experiment, command line, pre-commit, GitHub workflow, README. 81 tests, lint and type checks pass. First commit made. Requests R-001 and R-002 filed.

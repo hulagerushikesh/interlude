@@ -1,0 +1,41 @@
+# Results and checkpoints are regenerated from configs and seeds, never committed.
+results/
+checkpoints/
+*.pt
+*.ckpt
+*.parquet
+*.parquet.tmp
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.ipynb_checkpoints/
+
+# Site build output, once the site exists
+web/node_modules/
+web/dist/
+web/.astro/
+
+# LaTeX build output
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
+
+# Editors and operating system
+.DS_Store
+.idea/
+.vscode/
+
+# Local secrets, should any ever be needed
+.env
+.env.*

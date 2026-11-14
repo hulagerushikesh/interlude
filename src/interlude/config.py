@@ -1,0 +1,124 @@
+"""Experiment configs.
+
+One YAML file plus one integer seed fully determines a run. The file says what
+is run (data, noise levels, how training would draw noise, which experiment);
+the seed says which random draws are used. Unknown keys are rejected, so a
+typo in a config stops the run instead of being silently ignored.
+"""
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Literal, Self
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class MixtureConfig(Strict):
+    """A mixture of round Gaussians: component k has weight, centre and standard deviation."""
+
+    kind: Literal["gaussian_mixture"]
+    weights: list[float]
+    means: list[list[float]]
+    stds: list[float]
+
+    @model_validator(mode="after")
+    def _shapes_agree(self) -> Self:
+        k = len(self.weights)
+        if k == 0 or len(self.means) != k or len(self.stds) != k:
+            raise ValueError("weights, means and stds must list the same number of components")
+        if len({len(mean) for mean in self.means}) != 1 or len(self.means[0]) == 0:
+            raise ValueError("every mean must have the same, non-zero length")
+        if any(w <= 0 for w in self.weights) or abs(sum(self.weights) - 1.0) > 1e-9:
+            raise ValueError("weights must be positive and sum to 1")
+        if any(std <= 0 for std in self.stds):
+            raise ValueError("stds must be positive")
+        return self
+
+    @property
+    def dimension(self) -> int:
+        return len(self.means[0])
+
+
+class DataConfig(Strict):
+    mixture: MixtureConfig
+    n: int = Field(gt=0, description="number of training points")
+
+
+class ProcessConfig(Strict):
+    kind: Literal["vp"] = "vp"
+    times: list[float] = Field(min_length=1, description="noise levels, as times t > 0")
+
+    @model_validator(mode="after")
+    def _times_positive(self) -> Self:
+        if any(t <= 0 for t in self.times):
+            raise ValueError("every time must be positive")
+        return self
+
+
+class TrainingNoiseConfig(Strict):
+    """How training draws noise.
+
+    "fresh" draws new noise at every step. "fixed" reuses a stored table of
+    `draws_per_point` noise vectors per training point. The two behave
+    differently in kind (Urfin et al., arXiv 2609.26392), so the choice is
+    recorded in every config even before a training loop exists.
+    """
+
+    mode: Literal["fresh", "fixed"] = "fresh"
+    draws_per_point: int | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (self.mode == "fixed") != (self.draws_per_point is not None):
+            raise ValueError("draws_per_point is required for mode 'fixed' and forbidden otherwise")
+        return self
+
+
+class FakeExperimentConfig(Strict):
+    """Settings for the fake experiment that exercises the pipeline without training."""
+
+    kind: Literal["fake"]
+    checkpoint_steps: list[int] = Field(min_length=1)
+    width_start: float = Field(gt=0, description="blur width h pretended at the first step")
+    eval_points: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _steps_increase(self) -> Self:
+        steps = self.checkpoint_steps
+        if any(step <= 0 for step in steps) or sorted(set(steps)) != steps:
+            raise ValueError("checkpoint_steps must be positive and strictly increasing")
+        return self
+
+
+class RunConfig(Strict):
+    name: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
+    run_kind: Literal["exploratory", "confirmation"]
+    data: DataConfig
+    process: ProcessConfig
+    training_noise: TrainingNoiseConfig = TrainingNoiseConfig()
+    experiment: FakeExperimentConfig
+
+    def config_hash(self) -> str:
+        """Twelve hex characters that change whenever any setting changes."""
+        canonical = json.dumps(self.model_dump(mode="json"), sort_keys=True)
+        return hashlib.sha256(canonical.encode()).hexdigest()[:12]
+
+    def run_id(self, seed: int) -> str:
+        if seed < 0:
+            raise ValueError(f"seed must be non-negative, got {seed}")
+        return f"{self.name}-{self.config_hash()}-s{seed}"
+
+
+def load_config(path: Path) -> RunConfig:
+    """Read and validate a YAML config file."""
+    with path.open() as handle:
+        raw = yaml.safe_load(handle)
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path} must contain a YAML mapping at the top level")
+    return RunConfig.model_validate(raw)
