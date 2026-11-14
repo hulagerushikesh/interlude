@@ -49,7 +49,7 @@ Owner
 
 ## Phase 1: foundations (one note per unit)
 
-- [ ] U1 Probability refresher: densities, expectation, Gaussians in d dimensions, mixtures, conditional distributions (session 1 on 14 Nov covered densities, expectation, variance and the 1D Gaussian; d dimensions, mixtures and conditionals next; work in `docs/study/U1/`)
+- [ ] U1 Probability refresher: densities, expectation, Gaussians in d dimensions, mixtures, conditional distributions (sessions 1 and 2 on 14 Nov covered densities, expectation, variance, the 1D Gaussian, conditional probability and Bayes' rule, mixtures and responsibilities, and the Gaussian with equal spread in d dimensions; still to do: covariance matrices, the plotting exercise, and the owner's note; work in `docs/study/U1/`)
 - [ ] U2 The noising process: step by step, the continuous-time limit, the distribution at time t
 - [ ] U3 The score, Tweedie's formula, and why training a denoiser learns the score
 - [ ] U4 Exact scores for a mixture and for a finite training set
@@ -84,3 +84,4 @@ Owner
 - 14 Nov 2026, research (continued). Owner adopted the two-sided H3 (D-008).
 - 14 Nov 2026, build. Scaffold written under an approved plan: project file, data, noise schedule, exact scores, results store, config format, fake experiment, command line, pre-commit, GitHub workflow, README. 81 tests, lint and type checks pass. First commit made. Requests R-001 and R-002 filed.
 - 14 Nov 2026, study, U1 session 1 (60 minutes). Densities, expectation, variance, the 1D Gaussian. Owner derived Var(X) = E[X²] − μ² and Var(aX + b) = a²Var(X) with hints; asked for the full answer on the log of a Gaussian. Reading list (checked), derivations and five exercises saved in `docs/study/U1/`. Explain-back moved into the exercises because the hour ran out.
+- 14 Nov 2026, study, U1 session 2. Conditional probability and Bayes' rule (no hints), variance of a mixture, typical distance √d in d dimensions, responsibilities in a mixture (full working given on request). Explain-back done and corrected. Exercise set 2 and a plotting script (`docs/study/U1/mixture_plot.py`, run once to check) saved.
