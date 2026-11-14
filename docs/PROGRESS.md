@@ -12,7 +12,7 @@ Phase 0. Gate G0 was decided on 14 November 2026: proceed with the narrowed hypo
 
 - **Owner:** answer the remaining questions in `docs/research/G0_RECOMMENDATION.md` part 4 (background first; the first study session needs it) and decide the two proposals in its addendum.
 - **Research:** start `docs/research/LITERATURE_WATCH.md`, then define "generalisation time" and "memorisation time" before R2. The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
-- **Build:** the scaffold is done. Next is whatever unit U1 needs beyond it (nothing is known to be missing), then the network, training loop and sampler when the owner asks for them. Two requests to the research track are open in `docs/REQUESTS.md` (table columns).
+- **Build:** the sampler, copy test, network and training step exist (D-011). Next is a real training experiment: a config kind, saved checkpoints, resuming, and the measurements against the reference scores. That waits on three open requests to the research track in `docs/REQUESTS.md` (R-001, R-002, R-003).
 
 ## Phase 0: reading and scaffold
 
@@ -37,7 +37,10 @@ Build
 - [x] Results store: the five spec tables as typed records in Parquet
 - [x] Fake experiment that runs end to end in under a second and writes to every table
 - [x] Command line: `plan` (estimate, starts nothing) and `run` (resumable)
-- [ ] Measure how long one training run takes on the laptop and set the sizes in `configs/` (needs the training loop, which is not built)
+- [x] Measure how fast training runs on the laptop (14 Nov; table in D-011: about 4 hours per million steps at n = 4096, 0.3 hours at n = 128, single precision)
+- [ ] Set the sizes in `configs/` from those speeds (research track's call; waits on request R-003)
+- [x] Sampler (probability-flow ODE) and the copy test, with tests; reproduction R1 passes in miniature as tests (14 Nov; D-011)
+- [x] Small network and training step, with tests (14 Nov; D-011). Not yet a runnable experiment: no config kind, no saved checkpoints, no measurements against the reference scores
 - [x] Push to a remote and see the GitHub Actions workflow pass (14 Nov: private GitHub repository; D-010)
 - [x] Website frame in `web/`: home, notes list and note page, the question, reading log, about (14 Nov; built and checked, not published; no note, figure or result on it yet; D-010)
 - [ ] Owner looks at the site at phone, tablet and desktop widths, both themes and print, and accepts or changes the design (DESIGN.md process step 4)
@@ -90,3 +93,5 @@ Owner
 - 14 Nov 2026, study, U1 session 3 (stopped early by the owner). Covariance of three small cases correct without hints; covariance matrices and σ²I needed the full answers. One check question left open; no explain-back. Next session should start by asking whether matrices are new.
 - 14 Nov 2026, study (reading material, owner away). Wrote `docs/study/U1/primer_matrices.md` (covariance matrices, slowly, with self-check) and, ahead of U2, `docs/study/U2/preview.md` and a checked `docs/study/U2/reading.md`. Every number in them was checked by simulation. U1 session 4 not started.
 - 14 Nov 2026, build (owner away, on the owner's instruction). Created a private GitHub repository and pushed; the GitHub checks passed. Built the website in `web/`: six pages, mathematics rendered at build time, no JavaScript, fonts 137 KB. Checked at 375, 768 and 1440 pixels, light and dark, and in print. Not published. Choices recorded in D-010. Open for the owner: public or private, whether and where to publish, author name, wording of the AI statement.
+- 14 Nov 2026 (later). Owner chose to keep the repository private and the site unpublished. Wrote a private design document for the owner, "Interlude: research product design" (https://claude.ai/artifact/7i5vsVK8nfmr2abSCokuoX): the product, hypotheses, method, system, rules, plan, current state, and ten ranked proposals to strengthen the project. The first two proposals were then approved by the owner.
+- 14 Nov 2026, build. Built the sampler, the copy test, a small network, the training step and a speed command (D-011). With the copying score in 8 dimensions every one of 2,000 samples landed on a training point and all 64 training points were reached, over three seeds; with the true score fewer than 0.5% counted as copies. In 2 dimensions about 1 fresh point in 9 passes the copy test by chance, so the copy share needs a baseline there (request R-003). Training speed measured: reproduction R2 fits at small n; its largest size would take about 16 hours. 117 tests, lint and types pass. Not committed.

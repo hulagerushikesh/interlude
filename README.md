@@ -13,10 +13,13 @@ What exists:
 - formulas for the three reference scores (true, copying, smoothed) for Gaussian mixtures, each tested against automatic differentiation;
 - Gaussian mixture data with seeded training-set draws, and one noise schedule;
 - a results store, a config format, and a command line;
+- a sampler that turns any score into samples, checked against a case solved by hand;
+- the copy test from the literature (is a sample a copy of a training point?);
+- a small network, a training step, and a command that measures how fast training runs on your machine;
 - a fake experiment that checks the pipeline end to end without training anything;
 - the frame of the website, in `web/`: the question and hypotheses, the reading log, and empty shelves for notes. It is not published.
 
-What does not exist yet: the network, the training loop, the sampler, the measurements, any note or result on the website, and the paper.
+What does not exist yet: a real training experiment with saved checkpoints, the measurements that compare a network with the reference scores, any note or result on the website, and the paper.
 
 The plan and its reasoning are in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md). Where things stand is in [docs/PROGRESS.md](docs/PROGRESS.md). The reading behind the project is in [docs/research/RELATED_WORK.md](docs/research/RELATED_WORK.md).
 
@@ -52,6 +55,14 @@ uv run interlude run configs/fake.yaml --seed 0
 
 This is a fake run. Nothing is trained, and its output goes to `results/fake/`, apart from where real results will go. Running the same command again does nothing, because a finished run is never repeated or overwritten. A run that was interrupted picks up where it stopped.
 
+## Measure training speed
+
+This trains a throwaway network for a few seconds at several training-set sizes and prints steps per second. It saves nothing. Use it to size an experiment before starting it.
+
+```bash
+uv run interlude time-training
+```
+
 ## The website
 
 The site needs Node 22.23.4 or newer (`web/.nvmrc` names the version used).
@@ -73,6 +84,10 @@ src/interlude/
   data/             Gaussian mixtures and training-set draws
   process/          the noise schedule
   exact/            the true, copying and smoothed scores, by formula
+  sample/           the sampler: follows a score from noise back to data
+  measure/          the copy test
+  models/           the small network
+  train/            the training step and the speed measurement
   store/            results tables, written as Parquet files
   config.py         config format
   fake.py           the fake experiment

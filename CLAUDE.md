@@ -74,6 +74,7 @@ Money and compute
 - The budget is $0. Never do anything that costs money: no paid API, no paid plan, no billable cloud resource. If a step seems to need one, stop and ask.
 - Every experiment prints a run-time estimate before it starts. Never start a run expected to take more than 2 hours without the owner's approval.
 - Start with the smallest setting that could show the effect. Sweeps must be resumable.
+- Look after the laptop (8 GB of memory, no fan). Run one heavy job at a time, never two side by side. Ask the owner before any job expected to keep the processor busy for more than 30 minutes, and say that the laptop will get warm and slow while it runs. Keep a job's memory well under 4 GB; if a size would need more, stop and ask. Never leave a job or a server running when the session ends.
 - Never publish or deploy anything without asking first.
 
 Integrity of results
@@ -117,6 +118,8 @@ uv run pyright
 uv run interlude --help         # CLI
 uv run interlude plan configs/fake.yaml --seed 0   # what would run and for how long; starts nothing
 uv run interlude run  configs/fake.yaml --seed 0   # run it; resumes if interrupted; --seed is required
+uv run interlude time-training  # training steps per second on this machine; saves nothing
+uv run interlude time-training --sizes 4096 --sustain-minutes 20   # does the laptop slow as it warms?
 uv run pre-commit install       # once per clone: lint, format and type checks before each commit
 npm --prefix web ci             # site: install (needs Node 22.23.4 or newer)
 npm --prefix web run dev        # site: local preview

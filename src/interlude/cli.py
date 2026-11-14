@@ -2,6 +2,7 @@
 
 interlude plan <config> --seed N     print what would run and for how long; start nothing
 interlude run  <config> --seed N     run it, resuming if it was interrupted
+interlude time-training              measure training speed on this machine; saves nothing
 """
 
 import argparse
@@ -12,6 +13,7 @@ from pathlib import Path
 from interlude.config import RunConfig, load_config
 from interlude.fake import LONG_RUN_SECONDS, estimate_seconds, fake_root, run_fake
 from interlude.store.records import ALL_TABLES
+from interlude.train import bench
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -32,7 +34,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="the owner has approved a run estimated at more than 2 hours",
     )
+    timing = commands.add_parser(
+        "time-training",
+        help="measure training steps per second on this machine; saves nothing",
+    )
+    timing.add_argument(
+        "--sizes", type=int, nargs="+", default=[128, 1024, 4096], help="training-set sizes n"
+    )
+    timing.add_argument("--seconds", type=float, default=10.0, help="seconds per setting")
+    timing.add_argument(
+        "--sustain-minutes",
+        type=int,
+        default=0,
+        help="instead: time the largest size minute by minute, to see whether the machine slows",
+    )
+    timing.add_argument("--precision", choices=sorted(bench.PRECISIONS), default="single")
     args = parser.parse_args(argv)
+
+    if args.command == "time-training":
+        return time_training(args)
 
     config = load_config(args.config)
     estimate = estimate_seconds(config, args.seed)
@@ -57,6 +77,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(
             f"Run {outcome.run_id} finished: {len(outcome.steps_run)} checkpoints computed, "
             f"{len(outcome.steps_skipped)} already on disk."
+        )
+    return 0
+
+
+def time_training(args: argparse.Namespace) -> int:
+    """Measure training speed. The cost is known in advance: it is the time asked for."""
+    if args.sustain_minutes > 0:
+        n = max(args.sizes)
+        estimate = 60.0 * args.sustain_minutes
+        print(f"Timing n = {n}, {args.precision} precision, minute by minute.")
+        print(f"Estimated run time: {format_duration(estimate)}")
+        if estimate > LONG_RUN_SECONDS:
+            print("Refusing to start: this is over 2 hours.", file=sys.stderr)
+            return 2
+        for minute, timing in enumerate(bench.sustained(n, args.precision, args.sustain_minutes)):
+            print(f"minute {minute + 1:3d}: {timing.steps_per_second:8.1f} steps per second")
+        return 0
+
+    # Each setting runs for the seconds asked plus a warm-up of at most 1 second.
+    estimate = len(args.sizes) * len(bench.PRECISIONS) * (args.seconds + 1.0)
+    print(f"Estimated run time: {format_duration(estimate)}")
+    if estimate > LONG_RUN_SECONDS:
+        print("Refusing to start: this is over 2 hours.", file=sys.stderr)
+        return 2
+    print("     n  precision  steps per second  hours per million steps")
+    for timing in bench.quick(args.sizes, args.seconds):
+        hours = 1e6 / timing.steps_per_second / 3600.0
+        print(
+            f"{timing.n:6d}  {timing.precision:9s}  {timing.steps_per_second:16.1f}  {hours:23.2f}"
         )
     return 0
 

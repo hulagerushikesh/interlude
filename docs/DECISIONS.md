@@ -132,3 +132,38 @@ Alternatives: a public repository (free hosting on GitHub Pages needs one); wait
 Why: private is the choice that can be undone, and the study notes record where the owner needed hints. Building now loses nothing because nothing is published.
 Revisit if: the owner wants the repository public, wants the site published, or wants the author named or the AI statement worded differently.
 Not done: the DESIGN.md step of showing the owner the pages at three widths, in both themes and in print, before the design is taken as accepted. The pages were checked that way by the build track only.
+
+## D-011  Sampler, copy test, network, and measured training speed
+Date: 2026-11-14
+Decided by: build, after the owner approved the first two strengthening proposals ("Yes, start both")
+Decision:
+- Sampler: the probability-flow ODE, dx/dt = −x − score, followed backwards with Heun's method on times that shrink by a fixed ratio, then one denoising step to remove the last noise. Tested against a case solved by hand; its error falls fourfold when the number of steps doubles.
+- Copy test: Bonnaire et al. eq. 6 with k = 1/3, as recorded in `RELATED_WORK.md` B1.
+- Network: three residual blocks of width 128, 103,304 parameters for d = 8, predicting the added noise. Starting weights come from the run's own random stream. It can run in single or double precision.
+- Training step: the whole training set at every step with fresh noise.
+- Reproduction R1 exists as tests of the sampler, not as a finding (request R-003).
+Measured on the owner's laptop (MacBook Air M2, 8 GB, CPU), command `uv run interlude time-training`, d = 8, momentum 0.95, learning rate 0.006:
+
+| n | Precision | Steps per second | Hours per million steps |
+|---|---|---|---|
+| 128 | single | 903 | 0.31 |
+| 128 | double | 544 | 0.51 |
+| 1024 | single | 257 | 1.08 |
+| 1024 | double | 119 | 2.34 |
+| 4096 | single | 69 | 4.01 |
+| 4096 | double | 30 | 9.41 |
+
+Each row is one 8-second measurement. A separate 20-minute run at n = 4096 in single precision (`--sizes 4096 --sustain-minutes 20`) started at about 83 steps per second and settled at about 69 over its last five minutes, 16% slower, so plan with the settled figure. Other programs were open on the laptop during both measurements.
+What this means: the source paper trained for up to 4 million steps. At n = 4096 that is about 16 hours here in single precision and about 38 hours in double. At n = 128 it is about 1.2 hours. So reproduction R2 fits on this laptop at small n, and its largest size needs either an overnight run the owner approves, fewer steps, or a free GPU notebook.
+Alternatives: a stochastic sampler (the source paper used 1,000 Euler–Maruyama steps); double precision everywhere; minibatches.
+Why: the ODE sampler is the one spec section 4.4 names. Single precision is more than twice as fast, and the network's output is converted to double before it is compared with the exact scores.
+Placeholders, for the research track to settle before any real run (request R-003): how training draws its times (log-uniform between 0.001 and 3) and the optimiser's numbers (copied from the source paper for timing only).
+Revisit if: R2 does not reproduce with the ODE sampler; single precision turns out to distort scores at low noise.
+Not measured: sampling time inside a training run, checkpoint saving, the laptop's GPU, and whether results differ between precisions.
+
+## D-012  Looking after the laptop
+Date: 2026-11-14
+Decided by: owner ("make sure that you will not break the laptop with higher computation").
+Decision: one heavy job at a time; the owner is asked before any job expected to keep the processor busy for more than 30 minutes; a job's memory stays well under 4 GB; nothing is left running when a session ends. The rule is in `CLAUDE.md` under "Money and compute". The 2-hour limit built into the command line stays as a second guard.
+Why: the laptop is a MacBook Air with 8 GB of memory and no fan. Heavy work does not damage it: the machine slows itself down when it gets hot (measured: 16% slower after 20 minutes, D-011). The real costs are a hot, slow laptop the owner cannot use meanwhile, and memory pressure if a job is too large.
+Revisit if: a free GPU notebook is adopted for long runs.
