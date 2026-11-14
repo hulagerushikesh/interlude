@@ -1,0 +1,12 @@
+---
+/** Inline mathematics, rendered at build time. */
+import { renderMath } from "../lib/math";
+
+interface Props {
+  tex: string;
+}
+
+const html = renderMath(Astro.props.tex, false);
+---
+
+<Fragment set:html={html} />

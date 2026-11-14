@@ -1,0 +1,18 @@
+---
+/**
+ * One row of the page grid: reading text in the left eight columns and, when
+ * given, a side note in the margin. On narrow screens the side note drops
+ * below its text.
+ */
+---
+
+<div class="row">
+  <div class="col-text"><slot /></div>
+  {
+    Astro.slots.has("side") && (
+      <aside class="col-side">
+        <slot name="side" />
+      </aside>
+    )
+  }
+</div>

@@ -1,0 +1,18 @@
+---
+import Row from "../components/Row.astro";
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/site";
+---
+
+<Base title="Page not found" description="There is no page at this address.">
+  <section class="section">
+    <Row>
+      <p class="kicker label">Error 404</p>
+      <h1>There is no page at this address</h1>
+      <p>
+        The address may be mistyped, or a note may have moved. <a href={href("/notes/")}>The list of notes</a>
+        shows everything that has been published.
+      </p>
+    </Row>
+  </section>
+</Base>

@@ -1,0 +1,15 @@
+---
+/** A citation: authors, linked title, year. */
+import type { Source } from "../data/plan";
+import { arxivUrl } from "../lib/site";
+
+interface Props {
+  source: Source;
+}
+
+const { authors, title, year, arxivId } = Astro.props.source;
+---
+
+<span class="cite"
+  >{authors}, <a href={arxivUrl(arxivId)}><cite>{title}</cite></a> ({year})</span
+>

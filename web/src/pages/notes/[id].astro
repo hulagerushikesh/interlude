@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from "astro:content";
+
+import Base from "../../layouts/Base.astro";
+import { formatDate } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes");
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const { title, type, date, status, summary } = note.data;
+---
+
+<Base title={title} description={summary}>
+  <article class="section">
+    <div class="row">
+      <div class="col-text">
+        <p class="kicker label">
+          {type} · <time datetime={date}>{formatDate(date)}</time>{status && ` · ${status}`}
+        </p>
+        <h1>{title}</h1>
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>

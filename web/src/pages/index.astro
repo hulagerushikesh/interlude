@@ -1,0 +1,126 @@
+---
+import { getCollection } from "astro:content";
+
+import Cite from "../components/Cite.astro";
+import Row from "../components/Row.astro";
+import { LOG, PLANNED_NOTES, SOURCES } from "../data/plan";
+import Base from "../layouts/Base.astro";
+import { papersRead } from "../lib/docs";
+import { REPO_URL, formatDate, href } from "../lib/site";
+
+const notes = (await getCollection("notes")).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const papers = papersRead();
+const nextNote = PLANNED_NOTES[0];
+---
+
+<Base
+  description="A research notebook on what a diffusion model has learned between the time it generates well and the time it starts copying its training data."
+>
+  <section class="section">
+    <Row>
+      <p class="kicker label">Research notebook</p>
+      <h1>What has a diffusion model learned between generating well and copying its training data?</h1>
+      <p class="lede">
+        A diffusion model trained for long enough on a fixed set of examples stops producing new samples and
+        starts reproducing the examples. Before that comes a stretch of training in which its samples are
+        good and are not copies.
+      </p>
+      <p>
+        Interlude studies that stretch: which function the model holds there, and why sample quality has
+        been reported to get worse and then better inside it. The experiments use small networks on
+        synthetic data, where the function the model should learn and the one that copies are both known by
+        formula, so a trained network can be measured against each. <a href={href("/question/")}
+          >The question and the three hypotheses</a
+        >.
+      </p>
+      <Fragment slot="side">
+        <dl class="facts">
+          <dt>Phase</dt>
+          <dd>Reading and instruments; foundations under way</dd>
+          <dt>Experiments</dt>
+          <dd>None run</dd>
+          <dt>Findings</dt>
+          <dd>None</dd>
+          <dt>Notes</dt>
+          <dd>{notes.length === 0 ? "None published" : `${notes.length} published`}</dd>
+          <dt>Papers read</dt>
+          <dd>{papers.length}, to the depth <a href={href("/reading/")}>recorded for each</a></dd>
+        </dl>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="latest">
+    <Row>
+      <h2 id="latest">Latest</h2>
+      {
+        notes.length === 0 ? (
+          <Fragment>
+            <p>
+              Nothing has been published yet. No network has been trained and no finding has been recorded.
+              The only run on disk is a check of the pipeline on made-up numbers, which is not a result and
+              is kept apart from the results tables.
+            </p>
+            <p>
+              The first note will be the study note for unit {nextNote?.id}: {nextNote?.subject.toLowerCase()}.
+            </p>
+          </Fragment>
+        ) : (
+          notes.slice(0, 1).map((note) => (
+            <Fragment>
+              <p class="kicker label">
+                {note.data.type} · <time datetime={note.data.date}>{formatDate(note.data.date)}</time>
+              </p>
+              <h3>
+                <a href={href(`/notes/${note.id}/`)}>{note.data.title}</a>
+              </h3>
+              <p>{note.data.summary}</p>
+            </Fragment>
+          ))
+        )
+      }
+      <Fragment slot="side">
+        <p>
+          <span class="label">What comes first</span>
+          Five study notes on the mathematics, then three reproductions of published results, then the
+          hypotheses. The reproductions come first so that a fault in the instruments shows up on a result
+          whose answer is known. <a href={href("/notes/")}>The planned notes</a>.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="record">
+    <Row>
+      <h2 id="record">Record</h2>
+      <ol class="log" reversed>
+        {
+          LOG.map((entry) => (
+            <li>
+              <time datetime={entry.date}>{formatDate(entry.date)}</time>
+              <span>{entry.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Starting point</span>
+          The two training times that bound the stretch were measured by <Cite source={SOURCES.bonnaire} />.
+          Reproducing that result on a Gaussian mixture is the gate before any hypothesis is tested.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="code">
+    <Row>
+      <h2 id="code">Code and paper</h2>
+      <p>
+        The code, the configuration of every run and the project's working documents are in
+        <a href={REPO_URL}>the repository</a>. There is no paper yet; one will be written only if a
+        hypothesis survives its confirmation runs.
+      </p>
+    </Row>
+  </section>
+</Base>

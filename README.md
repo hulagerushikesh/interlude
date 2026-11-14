@@ -13,9 +13,10 @@ What exists:
 - formulas for the three reference scores (true, copying, smoothed) for Gaussian mixtures, each tested against automatic differentiation;
 - Gaussian mixture data with seeded training-set draws, and one noise schedule;
 - a results store, a config format, and a command line;
-- a fake experiment that checks the pipeline end to end without training anything.
+- a fake experiment that checks the pipeline end to end without training anything;
+- the frame of the website, in `web/`: the question and hypotheses, the reading log, and empty shelves for notes. It is not published.
 
-What does not exist yet: the network, the training loop, the sampler, the measurements, the website and the paper.
+What does not exist yet: the network, the training loop, the sampler, the measurements, any note or result on the website, and the paper.
 
 The plan and its reasoning are in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md). Where things stand is in [docs/PROGRESS.md](docs/PROGRESS.md). The reading behind the project is in [docs/research/RELATED_WORK.md](docs/research/RELATED_WORK.md).
 
@@ -51,6 +52,18 @@ uv run interlude run configs/fake.yaml --seed 0
 
 This is a fake run. Nothing is trained, and its output goes to `results/fake/`, apart from where real results will go. Running the same command again does nothing, because a finished run is never repeated or overwritten. A run that was interrupted picks up where it stopped.
 
+## The website
+
+The site needs Node 22.23.4 or newer (`web/.nvmrc` names the version used).
+
+```bash
+npm --prefix web ci
+npm --prefix web run dev
+npm --prefix web run check
+```
+
+`check` runs the type check, builds the site, and then tests the built pages: text contrast in both themes, no JavaScript, the font budget, internal links, wording and heading order.
+
 ## Layout
 
 ```
@@ -65,6 +78,7 @@ src/interlude/
   fake.py           the fake experiment
   cli.py            the command line
 tests/
+web/                the website (Astro; pages in src/pages, notes in src/content/notes)
 ```
 
 ## Notation

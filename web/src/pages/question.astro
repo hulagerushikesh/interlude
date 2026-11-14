@@ -1,0 +1,410 @@
+---
+import Cite from "../components/Cite.astro";
+import Eq from "../components/Eq.astro";
+import M from "../components/M.astro";
+import Row from "../components/Row.astro";
+import { SOURCES } from "../data/plan";
+import Base from "../layouts/Base.astro";
+import { hypothesesRecord } from "../lib/docs";
+import { REPO_URL } from "../lib/site";
+
+// The wording below was written against this version of
+// docs/research/HYPOTHESES.md. If that file moves on, the build stops here
+// until this page has been brought up to date.
+const WRITTEN_AGAINST = "0.3";
+const record = hypothesesRecord();
+if (record.version !== WRITTEN_AGAINST) {
+  throw new Error(
+    `The question page describes hypotheses version ${WRITTEN_AGAINST}, but docs/research/HYPOTHESES.md is at ${record.version}. Update src/pages/question.astro.`,
+  );
+}
+const status = (id: string) => record.status[id] ?? "Open";
+
+const tex = {
+  noising: String.raw`x_t = a_t\,x_0 + s_t\,\varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I)`,
+  schedule: String.raw`a_t = e^{-t}, \qquad s_t = \sqrt{1 - e^{-2t}}`,
+  // The four long equations are set on two lines, aligned at the relation
+  // sign, so that they fit the text column instead of scrolling on a desktop.
+  mixtureRule: String.raw`\begin{aligned} \nabla_x \log p(x) &= \frac{\sum_k w_k\,\nabla_x p_k(x)}{p(x)} = \sum_k r_k(x)\,\nabla_x \log p_k(x), \\[0.6em] r_k(x) &= \frac{w_k\,p_k(x)}{p(x)} \end{aligned}`,
+  gaussian: String.raw`\nabla_x \log \mathcal{N}(x;\, m, C) = -\,C^{-1}(x - m)`,
+  trueScore: String.raw`\begin{aligned} \nabla_x \log p_t(x) &= -\sum_k r_k(x)\,C_k^{-1}\bigl(x - a_t\mu_k\bigr), \\[0.6em] C_k &= a_t^2\,\Sigma_k + s_t^2\,I \end{aligned}`,
+  copyScore: String.raw`\begin{aligned} \nabla_x \log \hat{p}_t(x) &= \frac{a_t \sum_{i=1}^{n} r_i(x)\,x_i \;-\; x}{s_t^2}, \\[0.6em] r_i(x) &\propto \exp\!\Bigl(-\frac{\lVert x - a_t x_i\rVert^2}{2 s_t^2}\Bigr) \end{aligned}`,
+  smoothScore: String.raw`\begin{aligned} \nabla_x \log \hat{p}_{t,h}(x) &= \frac{a_t \sum_{i=1}^{n} r_i(x)\,x_i \;-\; x}{a_t^2 h^2 + s_t^2}, \\[0.6em] r_i(x) &\propto \exp\!\Bigl(-\frac{\lVert x - a_t x_i\rVert^2}{2\,(a_t^2 h^2 + s_t^2)}\Bigr) \end{aligned}`,
+  rho: String.raw`\rho = \frac{\bigl\langle\, g - \nabla \log p_t,\;\; \nabla \log \hat{p}_t - \nabla \log p_t \,\bigr\rangle}{\bigl\lVert \nabla \log \hat{p}_t - \nabla \log p_t \bigr\rVert^2}`,
+};
+
+---
+
+<Base
+  title="The question"
+  description="The research question, the three hypotheses with their current status, and what would count as an answer."
+>
+  <section class="section">
+    <Row>
+      <p class="kicker label">The question · hypotheses version {record.version}</p>
+      <h1>What has a diffusion model learned between generating well and copying?</h1>
+      <p class="lede">
+        A diffusion model learns to generate by learning one function, the score. Trained for long enough on
+        a fixed set of examples, it ends up with the one score that reproduces those examples. This project
+        asks what score it holds before that, while its samples are still new.
+      </p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">State of the work</span>
+          No hypothesis has been tested and no experiment has been run. This page sets out what will be tested
+          and what would count against each claim.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="known">
+    <Row>
+      <h2 id="known">What is already known</h2>
+      <p>
+        Two training times have been measured. The first is the time at which samples become good; it does
+        not depend on the number of training examples. The second is the time at which the model starts to
+        reproduce its training examples; it grows roughly in proportion to that number. Between the two is
+        a window in which the model generates well and does not copy.
+      </p>
+      <p>
+        Three things about the window are open or partly open after the reading done for this project: which
+        function the model has learned there, why sample quality has been reported to get worse and then
+        better inside it, and in what order the different noise levels turn towards copying.
+      </p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Sources</span>
+          The two times: <Cite source={SOURCES.bonnaire} />, the result this project will first reproduce.
+        </p>
+        <p>
+          The unexplained change in quality: <Cite source={SOURCES.marion} />; <Cite source={SOURCES.urfin} />.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="setting">
+    <Row>
+      <h2 id="setting">The setting</h2>
+      <p>
+        Training starts from data points and adds noise to them. Write <M tex={"x_0"} /> for a data point
+        in <M tex="d" /> dimensions, <M tex={"\\varepsilon"} /> for Gaussian noise with independent
+        coordinates of variance one, and <M tex="t" /> for the time for which noise has been added. The noised
+        point is
+      </p>
+      <Eq
+        n={1}
+        tex={tex.noising}
+        reading="x at time t equals a t times x zero, plus s t times epsilon, where epsilon is standard Gaussian noise."
+      />
+      <p>
+        Here <M tex={"a_t"} /> is how much of the data point survives and <M tex={"s_t"} /> is the
+        standard deviation of the noise. The project uses
+      </p>
+      <Eq
+        n={2}
+        tex={tex.schedule}
+        reading="a t equals e to the minus t, and s t equals the square root of one minus e to the minus two t."
+        status="The schedule of Bonnaire et al. (2025), eq. 1"
+      />
+      <p>
+        so that <M tex={"a_t^2 + s_t^2 = 1"} /> at every time: at <M tex="t = 0" /> the point is the data,
+        and for large <M tex="t" /> it is noise alone.
+      </p>
+      <p>
+        The <em>score</em> of a density <M tex="p" /> is the gradient of its logarithm, <M
+          tex={"\\nabla_x \\log p(x)"}
+        />: at each point, an arrow towards higher probability. A diffusion model is a network trained to
+        output the score of the noised data at every time, and it generates by following those arrows from
+        noise back to data.
+      </p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Why synthetic data</span>
+          The data here are mixtures of Gaussians, for which the score the network should learn can be written
+          down exactly. With images it cannot, so a trained network could only be compared with other
+          networks.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="references">
+    <Row>
+      <h2 id="references">Three reference scores</h2>
+      <p>
+        Every measurement in the project compares a trained network with three scores that are known by
+        formula. All three are scores of mixtures, so one rule covers them. For a mixture <M
+          tex={"p(x) = \\sum_k w_k\\,p_k(x)"}
+        /> with weights <M tex={"w_k"} /> and components <M tex={"p_k"} />,
+      </p>
+      <Eq
+        n={3}
+        tex={tex.mixtureRule}
+        reading="The gradient of log p equals the sum over k of w k times the gradient of p k, divided by p; this equals the sum over k of r k times the gradient of log p k, where r k is w k times p k divided by p."
+        status="Derived here"
+      />
+      <p>
+        The first step differentiates the logarithm; the second uses <M
+          tex={"\\nabla p_k = p_k\\,\\nabla \\log p_k"}
+        />. The number <M tex={"r_k(x)"} /> is the probability that <M tex="x" /> came from component <M
+          tex="k"
+        />, and the mixture's score is the average of the components' scores with those weights. For a single
+        Gaussian with mean <M tex="m" /> and covariance <M tex="C" />,
+      </p>
+      <Eq
+        n={4}
+        tex={tex.gaussian}
+        reading="The gradient of the log of a Gaussian density with mean m and covariance C equals minus C inverse times the quantity x minus m."
+        status="Derived here"
+      />
+      <p>
+        because its log density is a constant minus <M
+          tex={"\\tfrac12 (x - m)^{\\top} C^{-1} (x - m)"}
+        />.
+      </p>
+
+      <h3>The true score</h3>
+      <p>
+        Let the data come from a mixture with weights <M tex={"w_k"} />, means <M tex={"\\mu_k"} /> and
+        covariances <M tex={"\\Sigma_k"} />. Noising by (1) scales each component and adds independent
+        noise, so the noised density <M tex={"p_t"} /> is again a mixture, with means <M
+          tex={"a_t\\mu_k"}
+        /> and covariances <M tex={"C_k"} />. By (3) and (4),
+      </p>
+      <Eq
+        n={5}
+        tex={tex.trueScore}
+        reading="The true score at x equals minus the sum over k of r k times C k inverse times the quantity x minus a t mu k, where C k equals a t squared times Sigma k plus s t squared times the identity."
+        status="Derived here · Checked numerically"
+      />
+      <p>This is the score a model would hold if it had learned the distribution and nothing else.</p>
+
+      <h3>The copying score</h3>
+      <p>
+        Now treat the <M tex="n" /> training points <M tex={"x_1, \\dots, x_n"} /> as the whole distribution:
+        a mixture with one component of zero width on each point. Its noised density <M
+          tex={"\\hat{p}_t"}
+        /> has a round Gaussian of variance <M tex={"s_t^2"} /> around each <M tex={"a_t x_i"} />, and
+      </p>
+      <Eq
+        n={6}
+        tex={tex.copyScore}
+        reading="The copying score at x equals a t times the sum over i of r i times x i, minus x, all divided by s t squared, where r i is proportional to the exponential of minus the squared distance from x to a t x i, divided by two s t squared."
+        status="Derived here · Checked numerically"
+      />
+      <p>
+        The weight <M tex={"r_i(x)"} /> is the share of training point <M tex="i" /> in explaining <M
+          tex="x"
+        />. At low noise the nearest training point takes almost all of it, and the arrows lead onto that
+        point. Reproduction R1 will check that sampling with this score returns training points.
+      </p>
+
+      <h3>The smoothed score</h3>
+      <p>
+        Blur each training point by a round Gaussian of standard deviation <M tex="h" /> before noising. The
+        result has the same form as (6) with a larger variance:
+      </p>
+      <Eq
+        n={7}
+        tex={tex.smoothScore}
+        reading="The smoothed score at x equals a t times the sum over i of r i times x i, minus x, all divided by a t squared h squared plus s t squared, with r i proportional to the exponential of minus the squared distance from x to a t x i, divided by twice that same variance."
+        status="Derived here · Checked numerically"
+      />
+      <p>
+        At <M tex="h = 0" /> this is the copying score. The width <M tex="h" /> is one of four one-number
+        families that hypothesis H1 compares.
+      </p>
+
+      <h3>Where a network sits between them</h3>
+      <p>
+        Let <M tex="g" /> be a trained network's output at one point and noise level. Its position <M
+          tex={"\\rho"}
+        /> is the part of (network − true) that lies along (copying − true):
+      </p>
+      <Eq
+        n={8}
+        tex={tex.rho}
+        reading="rho equals the inner product of g minus the true score with the copying score minus the true score, divided by the squared length of the copying score minus the true score."
+        status="Definition used by hypotheses H2 and H3"
+      />
+      <p>It is 0 when the network outputs the true score and 1 when it outputs the copying score.</p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Checked numerically</span>
+          Equations (5) to (7) are each tested against automatic differentiation of the corresponding log
+          density, in 2 and 8 dimensions, and (7) at <M tex="h = 0" /> against (6). The tests are in
+          <a href={`${REPO_URL}/blob/main/tests/test_exact_scores.py`}><code>tests/test_exact_scores.py</code></a
+          >.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="hypotheses">
+    <Row>
+      <h2 id="hypotheses">The hypotheses</h2>
+      <p>
+        Each has a statement, a prediction that could fail, and a condition under which it is reported as not
+        supported. The wording was narrowed after the reading and accepted on 14 November 2026. Two terms
+        are used throughout: the <em>window</em> is the stretch of training between the time samples first
+        become good and the time copying begins; the <em>informative band</em> is the range of noise levels
+        at which the true score and the copying score differ enough to be told apart.
+      </p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Full text</span>
+          The complete wording, with the papers each part rests on, is in
+          <a href={`${REPO_URL}/blob/main/docs/research/HYPOTHESES.md`}><code>HYPOTHESES.md</code></a>.
+        </p>
+      </Fragment>
+    </Row>
+
+    <article class="hyp" aria-labelledby="h1">
+      <Row>
+        <h3 id="h1"><span class="hyp-id">H1</span>One number describes the learned score in the window</h3>
+        <p>
+          For small networks on Gaussian mixtures in eight or more dimensions, one of four published
+          one-number smoothings of the training set describes the network's score in the informative band
+          better than the other three, and better than a straight-line mix of the true and copying scores.
+          Inside the window the fitted number stays near a floor set by <M tex="n" /> and <M tex="d" />, and
+          it leaves that floor at a training time proportional to <M tex="n" />.
+        </p>
+        <p>
+          The four candidates are a Gaussian blur of the training set (7), a Gaussian smoothing of the
+          copying score itself, tempered weights, and a mixture with a fixed number of components fitted
+          to the training set.
+        </p>
+        <Fragment slot="side">
+          <dl class="facts">
+            <dt>Status</dt>
+            <dd>{status("H1")}; not yet tested</dd>
+            <dt>Fails if</dt>
+            <dd>
+              on mixtures in 8 dimensions, across at least three training-set sizes and five seeds, no
+              candidate beats the straight-line mix on freshly drawn noised points.
+            </dd>
+          </dl>
+        </Fragment>
+      </Row>
+    </article>
+
+    <article class="hyp" aria-labelledby="h2">
+      <Row>
+        <h3 id="h2"><span class="hyp-id">H2</span>A dip in quality exists, and its recovery is copying</h3>
+        <p>
+          There are settings of training-set size, network width and optimiser in which the distance between
+          generated samples and the true distribution, followed over training, has a local maximum between
+          the time samples first become good and the time copying is complete. The fall after that maximum is the model moving onto its training points, not a
+          return to the true distribution: the distance settles at the value the training points themselves
+          have from the true distribution, which can be computed before any network is trained.
+        </p>
+        <p>
+          The one comparable synthetic study shows no such maximum, so finding none is a live outcome and
+          would be reported with the full grid of settings tried.
+        </p>
+        <Fragment slot="side">
+          <dl class="facts">
+            <dt>Status</dt>
+            <dd>{status("H2")}; not yet tested</dd>
+            <dt>Fails if</dt>
+            <dd>
+              no cell of a grid fixed in advance (two dimensions of data, four training-set sizes, two
+              widths, two optimisers, two samplers, five seeds each) shows a maximum larger than the spread
+              across seeds in at least four of the five.
+            </dd>
+          </dl>
+        </Fragment>
+      </Row>
+    </article>
+
+    <article class="hyp" aria-labelledby="h3">
+      <Row>
+        <h3 id="h3">
+          <span class="hyp-id">H3</span>Noise levels turn towards copying in an order that follows a power
+          law
+        </h3>
+        <p>
+          Inside the informative band, the training time at which <M tex={"\\rho"} /> first exceeds one
+          half is a monotone power law in the noise standard deviation <M tex={"s_t"} />, and is
+          proportional to <M tex="n" />. The direction is not assumed. One published scaling argument has
+          low noise turning last; a formula in a second theory, as read here, points to low noise turning
+          first. The sign of the measured slope decides between them.
+        </p>
+        <Fragment slot="side">
+          <dl class="facts">
+            <dt>Status</dt>
+            <dd>{status("H3")}; not yet tested</dd>
+            <dt>Fails if</dt>
+            <dd>
+              crossing times show no consistent order across five seeds and three training-set sizes. An
+              order that is consistent but not a power law is reported as measured and supports neither
+              picture.
+            </dd>
+            <dt>Caution</dt>
+            <dd>
+              "Low noise first" is an inference made in this project from a cited formula, not a statement
+              in that paper. It is to be checked against the paper's theorems before H3 is designed in
+              detail.
+            </dd>
+          </dl>
+          <p>
+            Low noise last: <Cite source={SOURCES.favero} />, eq. 18. The second theory: <Cite
+              source={SOURCES.latourelle}
+            />, section 3.2.
+          </p>
+        </Fragment>
+      </Row>
+    </article>
+  </section>
+
+  <section class="section" aria-labelledby="answer">
+    <Row>
+      <h2 id="answer">What would count as an answer</h2>
+      <p>
+        A hypothesis counts as supported only if its prediction holds on settings that were not used while
+        looking for the effect: new seeds, and at least one new training-set size and dimension. The
+        prediction and its analysis are written down before those runs start and are not changed
+        afterwards. Every seed is reported, and a result that is null or against a hypothesis is reported
+        as such.
+      </p>
+      <p>
+        The work stops at three gates, each decided by the project's owner. The first, on whether the
+        question was still open after the reading, was decided on 14 November 2026. The second requires
+        the two training times to be reproduced before any hypothesis is tested. The third, at week 16,
+        requires at least one hypothesis to show a clear signal across seeds; if none does, the
+        reproductions are published as a series and a different question is chosen.
+      </p>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="notation">
+    <Row>
+      <h2 id="notation">Notation</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="notation">
+        <table>
+          <thead>
+            <tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><M tex="d" /></td><td>Dimension of a data point</td></tr>
+            <tr><td><M tex="n" /></td><td>Number of training points</td></tr>
+            <tr><td><M tex={"x_0,\\; x_i"} /></td><td>A data point; the <M tex="i" />-th training point</td></tr>
+            <tr><td><M tex="t" /></td><td>Time for which noise has been added</td></tr>
+            <tr><td><M tex={"x_t"} /></td><td>The noised point at time <M tex="t" />, equation (1)</td></tr>
+            <tr><td><M tex={"\\varepsilon"} /></td><td>Gaussian noise, independent coordinates of variance one</td></tr>
+            <tr><td><M tex={"a_t,\\; s_t"} /></td><td>Share of the data kept; standard deviation of the noise, equation (2)</td></tr>
+            <tr><td><M tex={"w_k,\\; \\mu_k,\\; \\Sigma_k"} /></td><td>Weight, mean and covariance of mixture component <M tex="k" /></td></tr>
+            <tr><td><M tex={"r_k(x),\\; r_i(x)"} /></td><td>Probability that <M tex="x" /> came from component <M tex="k" />, or from training point <M tex="i" /></td></tr>
+            <tr><td><M tex={"p_t"} /></td><td>Density of the noised true distribution</td></tr>
+            <tr><td><M tex={"\\hat{p}_t,\\; \\hat{p}_{t,h}"} /></td><td>Density of the noised training set; the same after blurring by width <M tex="h" /></td></tr>
+            <tr><td><M tex="h" /></td><td>Width of the blur applied to the training set</td></tr>
+            <tr><td><M tex="g" /></td><td>Output of a trained network at one noise level</td></tr>
+            <tr><td><M tex={"\\rho"} /></td><td>Position of the network between the true score (0) and the copying score (1), equation (8)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </Row>
+  </section>
+</Base>

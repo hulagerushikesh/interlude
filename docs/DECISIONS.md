@@ -114,3 +114,21 @@ Decision:
 Alternatives: the discrete-step schedule of the original image papers; NumPy formulas with PyTorch only in tests; pyarrow; a command-line library; one file per table that grows.
 Why: the continuous schedule is the one used by the two papers R2 and R3 reproduce (Bonnaire et al. eq. 1; Biroli et al. eq. 1). PyTorch formulas can be compared directly with a network's output later and differentiated in tests. Single precision gives wrong copying scores at low noise without any warning. One file per part makes resuming and "never overwrite" simple.
 Revisit if: R2 needs a different schedule to match its source; evaluating scores on many points at once runs out of memory (the formulas hold all point-to-training-point differences at once).
+
+## D-010  Remote repository and website
+Date: 2026-11-14
+Decided by: build, on the owner's instruction ("create a git repo, push the local stuff and also create a website"). The owner was away, so the choices below were made without a plan being approved first. Each one is the owner's to change.
+Decision:
+- The repository is on GitHub and is private. Nothing is public.
+- The website is in `web/` and is not published anywhere. Publishing needs the owner's yes.
+- The site is built with Astro 7, which needs Node 22.23.4 or newer. This laptop's default Node is older, so the site commands are run with the Node 26 that Homebrew already installed. Nothing on the system was changed.
+- Mathematics is rendered when the site is built, with KaTeX, so pages ship no JavaScript. Astro 7's default Markdown processor does not render mathematics, so the site uses the `unified` processor from `@astrojs/markdown-remark`.
+- Additions beyond the spec's stack, all free and used only to build the site: `@astrojs/markdown-remark`, three `@fontsource` packages (the fonts DESIGN.md names, served from the site itself), and `@astrojs/check`, `typescript` and `@types/node` for the type check.
+- The site's address is not fixed. It is read from two environment variables when the site is built.
+- The site shows no figure and no result, because none exists that a script produces from stored runs. Pages for notes exist; no note is written. The reading table and the hypothesis statuses are read from `RELATED_WORK.md` and `HYPOTHESES.md` when the site is built, and the build stops if `HYPOTHESES.md` moves on from version 0.3.
+- The About page names no author and says that an AI model is used in the work.
+- `web/scripts/check-site.mjs` runs after every build and in the GitHub checks: text contrast in both themes, no JavaScript on any page, the font budget, internal links, banned wording, and heading order.
+Alternatives: a public repository (free hosting on GitHub Pages needs one); waiting for the owner before building; an older Astro that runs on the default Node; loading KaTeX in the browser; system fonts.
+Why: private is the choice that can be undone, and the study notes record where the owner needed hints. Building now loses nothing because nothing is published.
+Revisit if: the owner wants the repository public, wants the site published, or wants the author named or the AI statement worded differently.
+Not done: the DESIGN.md step of showing the owner the pages at three widths, in both themes and in print, before the design is taken as accepted. The pages were checked that way by the build track only.

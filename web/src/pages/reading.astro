@@ -1,0 +1,98 @@
+---
+import Row from "../components/Row.astro";
+import Base from "../layouts/Base.astro";
+import { papersRead } from "../lib/docs";
+import { REPO_URL, arxivUrl } from "../lib/site";
+
+const papers = papersRead();
+const planned = papers.filter((paper) => paper.planned);
+const found = papers.filter((paper) => !paper.planned);
+---
+
+<Base
+  title="Reading log"
+  description="The papers read for this project, how much of each was read, and the weekly watch for new work."
+>
+  <section class="section">
+    <Row>
+      <p class="kicker label">Reading log</p>
+      <h1>Reading log</h1>
+      <p class="lede">
+        What has been read for this project, and how much of each paper. A paper is described here only to
+        the depth it was actually read.
+      </p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Why the depth is listed</span>
+          Several groups work on this question and the field moves quickly. A claim that a gap is open is
+          only as good as the reading behind it, so the reading is shown, including where it stopped at an
+          abstract.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="first-pass">
+    <Row>
+      <h2 id="first-pass">First reading, 13 and 14 November 2026</h2>
+      <p>
+        {planned.length} papers were on the reading list when the project started; {found.length} more were
+        found by following their citations. No proof appendix has been read for any of them. The reading left
+        the three gaps behind the hypotheses open or partly open.
+      </p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Full entries</span>
+          For each paper, what it did, its main result with equation numbers, and how it bears on the
+          hypotheses:
+          <a href={`${REPO_URL}/blob/main/docs/research/RELATED_WORK.md`}><code>RELATED_WORK.md</code></a>.
+        </p>
+      </Fragment>
+    </Row>
+    <div class="row">
+      <div class="col-wide">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="first-pass">
+          <table>
+            <caption>
+              Table 1. Papers read, in the order recorded. "On the list" means the paper was named in the
+              project's plan before reading began.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Paper</th>
+                <th scope="col">arXiv</th>
+                <th scope="col">On the list</th>
+                <th scope="col">Read</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                papers.map((paper) => (
+                  <tr>
+                    <th scope="row">{paper.paper}</th>
+                    <td class="id">
+                      <a href={arxivUrl(paper.arxivId)}>{paper.arxivId}</a>
+                    </td>
+                    <td>{paper.planned ? "Yes" : "No"}</td>
+                    <td>{paper.depth}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="watch">
+    <Row>
+      <h2 id="watch">Weekly watch</h2>
+      <p>
+        The weekly watch for new papers has not started, so there are no entries yet. Each entry will give
+        the date, the search terms used, the new papers found with one line on each, and whether any of them
+        changes the plan.
+      </p>
+    </Row>
+  </section>
+</Base>

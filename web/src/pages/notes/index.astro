@@ -1,0 +1,123 @@
+---
+import { getCollection } from "astro:content";
+
+import Cite from "../../components/Cite.astro";
+import Row from "../../components/Row.astro";
+import { PLANNED_NOTES } from "../../data/plan";
+import Base from "../../layouts/Base.astro";
+import { formatDate, href } from "../../lib/site";
+
+const notes = (await getCollection("notes")).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const written = new Set(notes.map((note) => note.data.fulfils).filter(Boolean));
+const planned = PLANNED_NOTES.filter((note) => !written.has(note.id));
+---
+
+<Base title="Notes" description="Every note published so far, by type and date, and the notes still to be written.">
+  <section class="section">
+    <Row>
+      <p class="kicker label">Notes</p>
+      <h1>Notes</h1>
+      <p class="lede">
+        Each note states one result, shows the derivation or the experiment behind it, and says what it does
+        not show.
+      </p>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Four kinds</span>
+          A <em>study note</em> works through known mathematics. A <em>reproduction</em> repeats a published
+          result and says what matched and what did not. A <em>finding</em> is a result of this project. A
+          note marked <em>set aside</em> records an idea that was dropped, and why.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="published">
+    <Row>
+      <h2 id="published">Published</h2>
+      {
+        notes.length === 0 ? (
+          <p>None yet.</p>
+        ) : (
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="published">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {notes.map((note) => (
+                  <tr>
+                    <td class="id">
+                      <time datetime={note.data.date}>{formatDate(note.data.date)}</time>
+                    </td>
+                    <td class="nowrap">{note.data.type}</td>
+                    <td>
+                      <a href={href(`/notes/${note.id}/`)}>{note.data.title}</a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="planned">
+    <Row>
+      <h2 id="planned">Still to be written</h2>
+      <p>
+        The project committed to these notes before it started. They are listed so that a note which never
+        appears is visible as missing.
+      </p>
+    </Row>
+    <div class="row">
+      <div class="col-wide">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="planned">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Id</th>
+                <th scope="col">Type</th>
+                <th scope="col">What it will cover</th>
+                <th scope="col">State</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                planned.map((note) => (
+                  <tr>
+                    <td class="id">{note.id}</td>
+                    <td class="nowrap">{note.type}</td>
+                    <td>
+                      {note.subject}
+                      {note.sources && (
+                        <span class="soft">
+                          {" "}
+                          After{" "}
+                          {note.sources.map((source, index) => (
+                            <Fragment>
+                              {index > 0 && "; "}
+                              <Cite source={source} />
+                            </Fragment>
+                          ))}
+                          .
+                        </span>
+                      )}
+                    </td>
+                    <td>{note.state}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

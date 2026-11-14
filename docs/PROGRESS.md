@@ -2,7 +2,7 @@
 
 Read this at the start of every session. Update it at the end.
 
-Last updated: 14 November 2026, research track, session 1.
+Last updated: 14 November 2026, build track (website).
 
 ## Where things stand
 
@@ -38,7 +38,9 @@ Build
 - [x] Fake experiment that runs end to end in under a second and writes to every table
 - [x] Command line: `plan` (estimate, starts nothing) and `run` (resumable)
 - [ ] Measure how long one training run takes on the laptop and set the sizes in `configs/` (needs the training loop, which is not built)
-- [ ] Push to a remote and see the GitHub Actions workflow pass (written, never exercised; no remote exists)
+- [x] Push to a remote and see the GitHub Actions workflow pass (14 Nov: private GitHub repository; D-010)
+- [x] Website frame in `web/`: home, notes list and note page, the question, reading log, about (14 Nov; built and checked, not published; no note, figure or result on it yet; D-010)
+- [ ] Owner looks at the site at phone, tablet and desktop widths, both themes and print, and accepts or changes the design (DESIGN.md process step 4)
 
 Owner
 - [x] Hardware: MacBook Air, Apple M2, 8 GB (D-006)
@@ -87,3 +89,4 @@ Owner
 - 14 Nov 2026, study, U1 session 2. Conditional probability and Bayes' rule (no hints), variance of a mixture, typical distance √d in d dimensions, responsibilities in a mixture (full working given on request). Explain-back done and corrected. Exercise set 2 and a plotting script (`docs/study/U1/mixture_plot.py`, run once to check) saved.
 - 14 Nov 2026, study, U1 session 3 (stopped early by the owner). Covariance of three small cases correct without hints; covariance matrices and σ²I needed the full answers. One check question left open; no explain-back. Next session should start by asking whether matrices are new.
 - 14 Nov 2026, study (reading material, owner away). Wrote `docs/study/U1/primer_matrices.md` (covariance matrices, slowly, with self-check) and, ahead of U2, `docs/study/U2/preview.md` and a checked `docs/study/U2/reading.md`. Every number in them was checked by simulation. U1 session 4 not started.
+- 14 Nov 2026, build (owner away, on the owner's instruction). Created a private GitHub repository and pushed; the GitHub checks passed. Built the website in `web/`: six pages, mathematics rendered at build time, no JavaScript, fonts 137 KB. Checked at 375, 768 and 1440 pixels, light and dark, and in print. Not published. Choices recorded in D-010. Open for the owner: public or private, whether and where to publish, author name, wording of the AI statement.

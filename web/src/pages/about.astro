@@ -1,0 +1,79 @@
+---
+import Row from "../components/Row.astro";
+import Base from "../layouts/Base.astro";
+import { REPO_URL } from "../lib/site";
+---
+
+<Base
+  title="About"
+  description="Who writes Interlude, how it is funded, how the work is checked, and how to report an error."
+>
+  <section class="section">
+    <Row>
+      <p class="kicker label">About</p>
+      <h1>About this notebook</h1>
+      <p class="lede">
+        Interlude is one person's research project and study programme, done part-time on a laptop and paid
+        for by nobody.
+      </p>
+      <p>
+        The author is learning the mathematics of diffusion models through the project, by deriving the
+        known results before using them and by reproducing published experiments before testing anything
+        new. The notes are written at that level: every symbol is defined, and steps are shown.
+      </p>
+      <Fragment slot="side">
+        <dl class="facts">
+          <dt>Funding</dt>
+          <dd>None. No paid computing or services are used.</dd>
+          <dt>Hardware</dt>
+          <dd>One laptop. Runs are sized to fit it.</dd>
+          <dt>Affiliation</dt>
+          <dd>None.</dd>
+        </dl>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="method">
+    <Row>
+      <h2 id="method">How the work is checked</h2>
+      <ul>
+        <li>
+          Every formula used in an experiment is first tested against an independent calculation, and is not
+          used until the test passes.
+        </li>
+        <li>
+          Every mathematical statement is marked as derived here, checked numerically, or taken from a named
+          source with its equation number. Nothing is called proven without a written argument.
+        </li>
+        <li>
+          Runs made while looking for an effect are kept apart from the runs that confirm it. A prediction is
+          written down before its confirmation runs start.
+        </li>
+        <li>Every seed is reported. Results that are null or against a hypothesis are reported.</li>
+        <li>A paper is described only to the depth it was read.</li>
+      </ul>
+      <Fragment slot="side">
+        <p>
+          <span class="label">Use of AI</span>
+          An AI model is used for reading papers, writing code and checking derivations, under the
+          rules above. It is not a source: a claim about a paper rests on the paper, and a number rests on
+          a stored run.
+        </p>
+      </Fragment>
+    </Row>
+  </section>
+
+  <section class="section" aria-labelledby="errors">
+    <Row>
+      <h2 id="errors">Reporting an error</h2>
+      <p>
+        If something here is wrong, whether a derivation, a description of a paper or a number, please
+        <a href={`${REPO_URL}/issues`}>open an issue in the repository</a> and say which page and which line.
+        Corrections are made in the open, in the repository's history. A finding that turns out to be wrong
+        stays listed, marked as withdrawn, with the reason.
+      </p>
+      <p>The repository's issue tracker is also the way to get in touch about anything else.</p>
+    </Row>
+  </section>
+</Base>

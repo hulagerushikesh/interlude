@@ -1,0 +1,70 @@
+/*
+ * Design tokens. Source of truth: docs/DESIGN.md sections 2, 4 and 5.
+ * Every colour, size and space on the site comes from here.
+ * scripts/check-site.mjs reads this file and fails the build check if a text
+ * and background pair falls below WCAG AA contrast in either theme.
+ */
+
+:root {
+  /* Colour: paper and ink, plus one accent with one meaning. */
+  --paper: #f7f4ee;
+  --paper-sunk: #eeeae0;
+  --ink: #1b1a17;
+  --ink-soft: #6b675e;
+  --rule: #d8d3c6;
+  --learned: #b43a0e; /* what the trained network does, and nothing else */
+  --true: #1b1a17; /* the true distribution or score: solid ink */
+  --copy: #2f5d8a; /* the copying (training-set) solution */
+  --smooth: #6b675e; /* smoothed references: grey, dashed */
+
+  /* Type families. */
+  --serif: "STIX Two Text", "STIX Two Text Fallback", serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --label: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+
+  /* Modular scale, ratio 1.25. */
+  --t-13: 0.8125rem;
+  --t-16: 1rem;
+  --t-18: 1.125rem;
+  --t-22: 1.375rem;
+  --t-28: 1.75rem;
+  --t-35: 2.1875rem;
+  --t-44: 2.75rem;
+
+  /* Spacing scale. */
+  --s-4: 0.25rem;
+  --s-8: 0.5rem;
+  --s-12: 0.75rem;
+  --s-16: 1rem;
+  --s-24: 1.5rem;
+  --s-32: 2rem;
+  --s-48: 3rem;
+  --s-72: 4.5rem;
+  --s-112: 7rem;
+
+  /* Layout. */
+  --page-max: 70rem; /* 1,120px */
+  --gutter: var(--s-24);
+  --eq-indent: var(--s-32);
+
+  /*
+   * KaTeX sets mathematics in Computer Modern, whose x-height is lower than
+   * STIX Two Text's. This factor brings inline mathematics up to the x-height
+   * of the surrounding text. Checked by eye at 18px; see DESIGN.md section 2.
+   */
+  --math-scale: 1.09;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171612;
+    --paper-sunk: #201f1a;
+    --ink: #ece8dd;
+    --ink-soft: #a39e92;
+    --rule: #37352e;
+    --learned: #f0703a;
+    --true: #ece8dd;
+    --copy: #7faedb;
+    --smooth: #a39e92;
+  }
+}

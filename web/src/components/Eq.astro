@@ -1,0 +1,27 @@
+---
+/**
+ * A displayed equation: left-aligned at a fixed indent, with an optional
+ * number in the right margin, a written reading for screen readers, and an
+ * optional status line saying where the statement comes from.
+ */
+import { renderMath } from "../lib/math";
+
+interface Props {
+  tex: string;
+  /** How the equation is read aloud. Required: see DESIGN.md section 3. */
+  reading: string;
+  /** Equation number, for equations referred to elsewhere on the page. */
+  n?: number;
+  /** "Derived here", "Checked numerically", or "From <source>, eq. N". */
+  status?: string;
+}
+
+const { tex, reading, n, status } = Astro.props;
+const html = renderMath(tex, true);
+---
+
+<div class="eq" id={n ? `eq-${n}` : undefined}>
+  <div class="eq-body" role="math" aria-label={reading} tabindex="0" set:html={html} />
+  {n && <span class="eq-num" aria-label={`Equation ${n}`}>({n})</span>}
+  {status && <p class="eq-status label">{status}</p>}
+</div>

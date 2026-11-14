@@ -118,8 +118,12 @@ uv run interlude --help         # CLI
 uv run interlude plan configs/fake.yaml --seed 0   # what would run and for how long; starts nothing
 uv run interlude run  configs/fake.yaml --seed 0   # run it; resumes if interrupted; --seed is required
 uv run pre-commit install       # once per clone: lint, format and type checks before each commit
-npm --prefix web run dev        # site, once it exists
+npm --prefix web ci             # site: install (needs Node 22.23.4 or newer)
+npm --prefix web run dev        # site: local preview
+npm --prefix web run check      # site: types, build, then checks on the built pages
 ```
+
+On this laptop the default Node is too old for the site. Put the Homebrew one first: `PATH=/opt/homebrew/opt/node@26/bin:$PATH npm --prefix web run check`.
 
 Fake runs write under `results/fake/`, apart from real results.
 
