@@ -82,3 +82,32 @@ Why points avoid the centre in high dimensions (density per unit volume) was giv
 
 Owner: "the nearer bump has bigger density so it wins."
 Correct as far as it goes. Missing: (a) the share is that bump's weight × density divided by the total over all bumps, so it is a fraction, not a winner-takes-all; (b) "by so much" comes from the squared distance inside the exp: distances 1 and 3 become 1 and 9, so the gap grows very fast.
+
+## Session 3, 14 November 2026 (stopped early by the owner)
+
+### 1. Covariance of three small cases (all correct, no hints)
+
+Each outcome equally likely, both means 0.
+
+    Case A: (1, 1), (−1, −1)                    Cov = 1
+    Case B: (1, −1), (−1, 1)                    Cov = −1
+    Case C: (1, 1), (1, −1), (−1, 1), (−1, −1)  Cov = 0
+
+The picture of each case (line up, line down, square) was given in the session.
+
+### 2. Covariance matrices
+
+[Two hints, then the owner asked for the full answers. Not the owner's own work.]
+
+    case A: [[1, 1], [1, 1]]   case B: [[1, −1], [−1, 1]]   case C: [[1, 0], [0, 1]] = I
+    σ²I in 2 dimensions: [[σ², 0], [0, σ²]], a round cloud with equal spread in every direction
+    the session 2 script gives each bump Σ = 1·I
+
+### Open when the session stopped
+
+Check question, unanswered (one hint given): Var(X) = 4, Var(Y) = 1, Cov = 0. Write Σ; is the cloud round, stretched or tilted?
+No explain-back this session.
+
+### Note for the next session
+
+The owner needed full answers for most matrix questions. Matrix notation may be new; the owner has not yet answered the background question. Start the next session by asking about it, and re-introduce a matrix as "a table of numbers" with more small worked cases before going on.
