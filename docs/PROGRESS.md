@@ -2,7 +2,7 @@
 
 Read this at the start of every session. Update it at the end.
 
-Last updated: 14 November 2026, build track (website).
+Last updated: 15 November 2026, research track (answers to R-003).
 
 ## Where things stand
 
@@ -12,7 +12,7 @@ Phase 0. Gate G0 was decided on 14 November 2026: proceed with the narrowed hypo
 
 - **Owner:** answer the remaining questions in `docs/research/G0_RECOMMENDATION.md` part 4 (background first; the first study session needs it) and decide the two proposals in its addendum.
 - **Research:** start `docs/research/LITERATURE_WATCH.md`, then define "generalisation time" and "memorisation time" before R2. The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
-- **Build:** the sampler, copy test, network and training step exist (D-011). Next is a real training experiment: a config kind, saved checkpoints, resuming, and the measurements against the reference scores. That waits on three open requests to the research track in `docs/REQUESTS.md` (R-001, R-002, R-003).
+- **Build:** the sampler, copy test, network and training step exist (D-011). Next is request R-004 (match the source paper's network) and the new time draw agreed in D-013, then a real training experiment: a config kind, saved checkpoints, resuming, the measured copy baseline, and the measurements against the reference scores. The experiment also waits on R-001 (it needs a baseline column) and R-002.
 
 ## Phase 0: reading and scaffold
 
@@ -62,7 +62,7 @@ Owner
 
 ## Phase 2: reproductions (one note each)
 
-- [ ] R1 Sampling with the exact copying score returns training points; with the true score, new points
+- [ ] R1 Sampling with the exact copying score returns training points; with the true score, new points (15 Nov: finding F-001 proposed, exploratory, no sceptic pass yet; the note is still to write)
 - [ ] R2 Two training timescales on a Gaussian mixture
 - [ ] R3 The time during generation when a sample commits to a class, and how it moves with dimension
 - [ ] **Gate G1:** R2 reproduces in kind
@@ -95,3 +95,5 @@ Owner
 - 14 Nov 2026, build (owner away, on the owner's instruction). Created a private GitHub repository and pushed; the GitHub checks passed. Built the website in `web/`: six pages, mathematics rendered at build time, no JavaScript, fonts 137 KB. Checked at 375, 768 and 1440 pixels, light and dark, and in print. Not published. Choices recorded in D-010. Open for the owner: public or private, whether and where to publish, author name, wording of the AI statement.
 - 14 Nov 2026 (later). Owner chose to keep the repository private and the site unpublished. Wrote a private design document for the owner, "Interlude: research product design" (https://claude.ai/artifact/7i5vsVK8nfmr2abSCokuoX): the product, hypotheses, method, system, rules, plan, current state, and ten ranked proposals to strengthen the project. The first two proposals were then approved by the owner.
 - 14 Nov 2026, build. Built the sampler, the copy test, a small network, the training step and a speed command (D-011). With the copying score in 8 dimensions every one of 2,000 samples landed on a training point and all 64 training points were reached, over three seeds; with the true score fewer than 0.5% counted as copies. In 2 dimensions about 1 fresh point in 9 passes the copy test by chance, so the copy share needs a baseline there (request R-003). Training speed measured: reproduction R2 fits at small n; its largest size would take about 16 hours. 117 tests, lint and types pass. Not committed.
+- 15 Nov 2026, research. Proposed answers to request R-003, after reading Bonnaire et al. appendices A.1 and B.1: store each copy share next to a measured chance baseline and make copy claims only at d = 8 or above; draw training times over the paper's 1,000 DDPM steps (an inference: the paper does not say how it draws them); write R1 up as a small exploratory finding. Found that the paper's network has layer normalisation and adds time to every block, unlike ours; filed request R-004 to the build track. Waiting on the owner's agreement. No runs.
+- 15 Nov 2026, research (continued). Owner agreed all three answers (D-013; R-003 accepted). Wrote `configs/r1.yaml` and `scripts/r1_exact_scores.py` and ran R1: in d = 8 the copying score gave copy share 1.0 on all three seeds and the true score at most 0.0005, equal to fresh draws; in d = 2 fresh draws pass the copy test about 1 time in 10. Entered as finding F-001 (proposed, exploratory). Run time 11 s, memory 0.3 GB.

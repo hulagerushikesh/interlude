@@ -167,3 +167,13 @@ Decided by: owner ("make sure that you will not break the laptop with higher com
 Decision: one heavy job at a time; the owner is asked before any job expected to keep the processor busy for more than 30 minutes; a job's memory stays well under 4 GB; nothing is left running when a session ends. The rule is in `CLAUDE.md` under "Money and compute". The 2-hour limit built into the command line stays as a second guard.
 Why: the laptop is a MacBook Air with 8 GB of memory and no fan. Heavy work does not damage it: the machine slows itself down when it gets hot (measured: 16% slower after 20 minutes, D-011). The real costs are a hot, slow laptop the owner cannot use meanwhile, and memory pressure if a job is too large.
 Revisit if: a free GPU notebook is adopted for long runs.
+
+## D-013  Copy baseline, training times, and writing up R1
+Date: 2026-11-15
+Decided by: owner, agreeing the research track's proposed answers to request R-003 ("Yes, agree all").
+Decision:
+- Every copy share is stored next to a chance baseline measured on fresh draws from the true distribution, with the same training set and the same test. Copying is claimed only where the share is clearly above its baseline across seeds, and only at d = 8 or higher. d = 2 is for exploration and pictures.
+- Training draws one of 1,000 DDPM steps evenly, with the noise rate rising evenly from 0.0001 to 0.02, and converts it to Interlude's time by t = −½ log ᾱ (Bonnaire et al. eq. 21, appendix A.1). The paper does not say how its mixture experiment drew times; this is an inference from its face experiments. It replaces the placeholder in D-011.
+- Reproduction R1 is written up as an exploratory finding at the small size the tests use.
+Why: the k^d chance rate is only a guide for real samples; the placeholder time draw put far more weight on low noise than the paper's setup and none above t = 3; R1 costs seconds.
+Revisit if: R2 does not reproduce. The time draw is the first thing to vary.
