@@ -11,7 +11,7 @@ Phase 0. Gate G0 was decided on 14 November 2026: proceed with the narrowed hypo
 ## Next step for each track
 
 - **Owner:** answer the remaining questions in `docs/research/G0_RECOMMENDATION.md` part 4 (background first; the first study session needs it) and decide the two proposals in its addendum.
-- **Research:** start `docs/research/LITERATURE_WATCH.md`. The two times are defined (D-014). The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
+- **Research:** check the "low noise first" inference behind H3 against Latourelle-Vigeant et al. (and now Urfin et al. B12, which points the other way). Next weekly watch due 22 November. The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
 - **Build:** the sampler, copy test, network and training step exist (D-011). Next is request R-004 (match the source paper's network) and the new time draw agreed in D-013, then a real training experiment: a config kind, saved checkpoints, resuming, the measured copy baseline, and the measurements against the reference scores. The experiment also waits on R-001 (it needs a baseline column) and R-002.
 
 ## Phase 0: reading and scaffold
@@ -28,7 +28,7 @@ Research
 - [x] Confirm the copy criterion's exact definition (Bonnaire et al. eq. 6; recorded in `RELATED_WORK.md` B1)
 - [x] Write a Gate G0 recommendation (`docs/research/G0_RECOMMENDATION.md`)
 - [x] Write `docs/research/HYPOTHESES.md` (proposed version 0.2)
-- [ ] Start `docs/research/LITERATURE_WATCH.md` with the first weekly entry
+- [x] Start `docs/research/LITERATURE_WATCH.md` with the first weekly entry (15 Nov)
 - [x] Define "generalisation time" and "memorisation time" operationally, before R2 (15 Nov: `docs/research/TIMESCALES.md`, agreed as D-014)
 
 Build
@@ -98,3 +98,5 @@ Owner
 - 15 Nov 2026, research. Proposed answers to request R-003, after reading Bonnaire et al. appendices A.1 and B.1: store each copy share next to a measured chance baseline and make copy claims only at d = 8 or above; draw training times over the paper's 1,000 DDPM steps (an inference: the paper does not say how it draws them); write R1 up as a small exploratory finding. Found that the paper's network has layer normalisation and adds time to every block, unlike ours; filed request R-004 to the build track. Waiting on the owner's agreement. No runs.
 - 15 Nov 2026, research (continued). Owner agreed all three answers (D-013; R-003 accepted). Wrote `configs/r1.yaml` and `scripts/r1_exact_scores.py` and ran R1: in d = 8 the copying score gave copy share 1.0 on all three seeds and the true score at most 0.0005, equal to fresh draws; in d = 2 fresh draws pass the copy test about 1 time in 10. Entered as finding F-001 (proposed, exploratory). Run time 11 s, memory 0.3 GB.
 - 15 Nov 2026, research (continued). Re-read Bonnaire et al. for how they measure the two times: by eye from curves, with no numeric threshold. Proposed mechanical definitions in `docs/research/TIMESCALES.md`: memorisation time from copy share against the measured chance baseline, generalisation time from sliced Wasserstein distance against a measured floor, both fixed before R2. Owner agreed (D-014). No runs, nothing committed.
+- 15 Nov 2026, research (continued). First literature watch (15 Sep to 14 Nov), abstracts only. Eleven new papers. Two overlap hypotheses: Urfin et al. 2609.35377 (the tangent-kernel spectrum explains the two timescales; bears on H1) and Verma et al. 2610.11670 (basins around training points form before copies appear, onset proportional to n, on a Gaussian mixture too; bears on H2 P2c and H1 (c)). No hypothesis changed; both added to the reading list. No runs.
+- 15 Nov 2026, research (continued). Read both overlapping papers (main text and relevant appendices; `RELATED_WORK.md` B12, B13). Neither answers H1, H2 or H3: Urfin et al. is for frozen noise copies and a kernel limit; Verma et al. never compare with the true or copying score. Verma et al. used exactly the Bonnaire et al. mixture settings, including the linear 1,000-step schedule behind D-013. Inference noted: for frozen noise, Urfin et al.'s formula suggests lower noise memorises later, which bears on the H3 check. No runs, nothing committed.

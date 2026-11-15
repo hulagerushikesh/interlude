@@ -261,6 +261,40 @@ For about the first 1,000 training steps a CIFAR-10 denoiser does as well on rea
 
 Linear networks on Gaussian data; two regimes according to whether n is below or above d. Not read further. Listed because Marion and Wu cite it as the place where data structure and training dynamics interact.
 
+### B12. Urfin, Bonnaire, Biroli, Mézard, "First learn, then memorize: the spectral bias of diffusion models" (arXiv 2609.35377, v1 of 28 September 2026). Not in the spec. Found by the literature watch.
+
+Read 15 Nov: main text (sections 1 to 4) and the parts of appendices B to D in the first two thirds of the HTML version. Proofs and the fixed-point equations of appendix D.9 not read.
+
+**Setting.** Denoising score matching at one fixed diffusion time t, with each of the n training points noised m times and the m noise draws frozen for the whole of training (N = nm points). A network in the lazy, infinite-width regime, so training is kernel regression with the tangent kernel and training time acts as a cut-off on the kernel matrix's eigenvalues (eq. 5): a group of eigenvalues λ is fitted on a timescale of order nm/(dλ). Theory in the limit d, n → ∞ with n/d fixed (Theorems 2.1, 2.2) and for n of order d^k (Theorem 2.3), with round Gaussian data. Experiments: CelebA 32×32 greyscale with a convolutional tangent kernel, and one finite-width U-Net (n = 256, m = 8).
+
+**Main result.** The kernel matrix has two groups of eigenvalues (Theorem 2.1). A large group, λ_gen of order nm/d, whose directions are the training points projected onto the data's main directions; these are fitted first and carry "the component of the score carried by the population covariance". A small group, λ_mem ≃ μ_I + μ_B(m − 1)Δ_t/λ_t of order m, whose directions are the noise differences between copies of the same point; these are fitted much later and carry "the irregularity of the empirical score close to each data point". Here λ_t = e^(−2t)λ + Δ_t, Δ_t = 1 − e^(−2t), and μ_I, μ_B are coefficients of the kernel. The small group exists only because m > 1: the repeated noising creates it. Bias and variance (Theorem 2.2, Result 2.1): the first group removes the approximation error; the second drives the memorisation error. In experiments, cutting the kernel at rank r moves the transition, with the generalisation threshold "essentially independent of n" and the memorisation threshold growing with n (Fig. 4); an L₂ penalty aimed at the second group keeps the copy fraction at exactly zero for 10,000 steps in the U-Net.
+
+**What it does not cover.** The authors' list: the lazy regime, one fixed t, and a finite m frozen through training; the feature-learning regime is open; image data gives n generalisation eigenvalues where the theory predicts d. In addition: fresh noise at every step (m effectively infinite), which is how Bonnaire et al. and Interlude's training loop work, is not analysed; appendix C.3 points to Latourelle-Vigeant et al. (B4) for that case. No sweep over t was found, although footnote 1 says section 3 has one. No Gaussian mixture, no quality curve over training time, and no statement about the score's shape between the two times beyond the two quotations above.
+
+**An inference of mine, not in the paper.** For round data with variance 1, λ_t = 1 and Δ_t/λ_t = Δ_t, which grows with t. If μ_I and μ_B do not themselves change with t (not checked), λ_mem is larger at higher noise, so memorisation would come sooner at higher noise and later at lower noise. That is the direction of B2 eq. 18, not of the inference from B4 noted under B4.
+
+**Bearing.**
+- H1: gives the mechanism of the window, not its shape. Its picture of the generalising part (the population-covariance score) is family 4 of H1 with K = 1, and the true score for a single Gaussian; H1's comparison already covers both. Not a reason to change H1.
+- H2: nothing on a dip.
+- H3: a formula with a noise-level dependence (λ_mem above), for frozen noise only. One more published picture to set beside the results; not a test.
+- R2: our training draws fresh noise every step, outside this paper's theory.
+
+### B13. Verma, Dileep, Singh, Sastry, Hebbalaguppe, Ranu, Krishnan, "Early signatures of memorization in diffusion models via basin geometry and cyclic denoising" (arXiv 2610.11670, v1 of 8 October 2026). Not in the spec. Found by the literature watch.
+
+Read 15 Nov: main text and the appendices on the Gaussian mixture (G.1, H) in the HTML version. Proof of Theorem 1 not read.
+
+**Setting.** Three data sets: the same two-blob Gaussian mixture in d = 8 as Bonnaire et al. appendix B, CelebA 32×32, and CIFAR-10. For the mixture (appendix H): a residual MLP with three blocks and sinusoidal time codes, 102,024 parameters, full-batch SGD with momentum 0.95 and learning rate 6×10⁻³, up to 4×10⁶ steps, a linear noise schedule from 10⁻⁴ to 2×10⁻² over 1,000 steps, n from 128 to 4096, samples by DDIM with 200 steps, copies by Bonnaire et al. eq. 6 with k = 1/3. No seed count was found.
+
+**Main result.** Before any generated sample is a copy, the learned landscape already has small basins around training points. Measured by the divergence of the learned score near training points against held-out points (section 2.1, estimated by the flux through a small sphere) and by a basin volume from a recovery radius. On CelebA with n = 1024 (Fig. 2): held-out loss is lowest at step 45,000, the divergence separates at 65,000, the first copy appears at 90,000; onsets for n = 512, 1024, 2048 line up against τ/n. On the mixture (Fig. 6): both onsets come later for larger n and line up against τ/n (inset, by eye, n = 1024, 2048, 4096; no slope or spread given), and "the lag between this separation and the rise in f_mem is smaller than on CelebA". The signal is at low noise: basins are reachable only for small noising amplitudes, and the divergence returns towards zero at higher noise (Fig. 7, 11 amplitudes from 0.001 to 0.35). Repeated partial noising and denoising (cyclic denoising) pulls training images out of checkpoints whose ordinary samples have no copies. Theorem 1: under the exact copying score, cycling that starts close to an isolated training point returns to it with probability close to 1 for small noising, with an explicit bound.
+
+**What it does not cover.** The learned score is never compared with the true or the copying score at any noise level, although the mixture's true score is known. No dip is discussed; the mixture's quality is shown as a KL curve (Fig. 6A) with no comment on its shape. Authors' list (appendix C): small images and models trained from scratch; a basin's presence does not show where it came from; the divergence estimate is noisy and fades at larger noise; the theory is for the exact copying score only.
+
+**Bearing.**
+- H2 P2c (the score leaves the true score before samples land on training points): related but not the same. They see a change in the landscape near training points before copies, at low noise, measured without the true or copying score; on the mixture the lead is small. P2c measures position between the exact true and copying scores in the informative band. The novelty claim for P2c must cite this paper and say the difference.
+- H1 (c) (the smoothing parameter leaves its floor at a time proportional to n): their onset is also proportional to n, by eye. Consistent, not a test.
+- R2 and D-013: an independent group used exactly the Bonnaire et al. mixture settings, including the linear schedule of 1,000 steps from 10⁻⁴ to 2×10⁻², which supports the inference behind the time draw of D-013.
+- Possible extra measurement, not proposed yet: score divergence at training versus held-out points, as a second early sign of memorisation.
+
 ---
 
 ## C. Which noise levels matter (bears on H3)
@@ -402,6 +436,7 @@ Opened but shallow, and worth a proper read before the work they bear on starts.
 - Before H1 is designed in detail: Latourelle-Vigeant et al. sections 4 and 5; Wang and Vastola sections 4.4 and 5 in full; Biroli and Mézard sections 3 onward; Shen, Hsieh, He.
 - Before H2: Wang and Pehlevan (what the generated distribution does over training for linear denoisers); Urfin et al. appendices B.3 and B.6; Zhang et al. (probability flow distance) in full.
 - Before R2: Bonnaire et al. appendix A; George, Veiga, Macris.
+- Added 15 Nov from the literature watch. Before any confirmation run: Majhi and Bagchi (arXiv 2610.00251) on null distributions for copy tests. (The other two added that day, 2609.35377 and 2610.11670, were read the same day: B12 and B13.)
 
 Proof appendices have not been read for any paper.
 
