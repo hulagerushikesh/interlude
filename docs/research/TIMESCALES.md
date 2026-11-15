@@ -38,7 +38,7 @@ Notation: checkpoints are saved at training steps τ_1 < τ_2 < … < τ_K, spac
 3. τ_gen is the first checkpoint at which W(τ) ≤ F, and this still holds at the next two checkpoints.
 4. Bracket and "later than τ_K" as for τ_mem.
 
-**Reported alongside, not used for Gate G1.** The step of the smallest W(τ); the first step at which W(τ) falls within 10% of the way from its smallest value to W(τ_1); the step at which test loss first rises while training loss keeps falling; and, for mixtures, the KL estimate of eq. 28 with the caveat above. These are there to show whether the main reading depends on the choice of rule.
+**Reported alongside, not used for Gate G1.** The step of the smallest W(τ); the first step at which W(τ) falls within 10% of the way from its smallest value to W(τ_1); the step at which test loss first rises while training loss keeps falling; and, for mixtures, a KL estimate (eq. 28 when agreed; replaced on 15 Nov by the ODE sampler's exact density, D-018, because of the caveat above). These are there to show whether the main reading depends on the choice of rule.
 
 ## Choices made, and why
 

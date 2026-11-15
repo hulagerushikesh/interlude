@@ -1,6 +1,6 @@
 # Reproduction R2: design proposal
 
-Status: **proposed**, 15 November 2026, research track. Not agreed. Nothing here can run yet: it needs the build track's training experiment (config kind, checkpoints, resuming, per-checkpoint measurements; `PROGRESS.md`) and requests R-001, R-002 and R-004.
+Status: **proposed**, 15 November 2026, research track. Not agreed. Updated the same day: the network now matches the source (R-004, D-015), the training experiment exists (D-016), and the measurements are defined (D-018). Nothing can run until the build track implements D-018.
 
 R2 (spec section 5): on a Gaussian mixture, the generalisation time does not depend on n while the memorisation time grows roughly in proportion to n. Gate G1 is passed if this reproduces in kind (spec section 6), read with the rules of D-014.
 
@@ -9,7 +9,7 @@ R2 (spec section 5): on a Gaussian mixture, the generalisation time does not dep
 From Bonnaire et al. (arXiv 2505.17638 v2) appendix B, and confirmed independently by Verma et al. (B13), who used the same settings:
 
 - Data: two equal unit-variance blobs at ±(1, …, 1) in d = 8 (eq. 23).
-- Network: three residual blocks, width W = 128, 102,024 parameters (B.1, Fig. 8). Ours differs (request R-004).
+- Network: three residual blocks, width W = 128, 102,024 parameters (B.1, Fig. 8). Ours now matches the parameter count (D-015); three details not fixed by the record are still to be checked against Fig. 8.
 - Optimiser: full-batch SGD, learning rate 6×10⁻³, momentum 0.95, up to 4 million steps.
 - Training-time draw: the 1,000-step linear DDPM schedule (D-013; used explicitly by Verma et al.).
 - n: 256 to 4096 in Fig. 9 (128 to 4096 in the text).
@@ -29,7 +29,11 @@ Measured speeds (D-011, single precision, training only): 0.31 hours per million
 
 ## Proposed plan
 
-**Stage 1, pilot (exploratory, one seed).** n = 128 and n = 256, run until the copy share passes the D-014 rule or 4 million steps, whichever comes first. Checkpoints at 40 log-spaced steps, as in A.1. At each: 2,000 ODE samples, copy share against the D-013 baseline, sliced Wasserstein distance against the D-014 floor. Purpose: find where the two times fall in steps, and measure the real cost per checkpoint. Expected cost: about 1.2 hours and 2 hours of training at most, plus sampling; each run asked for separately before it starts.
+**Stage 1, pilot (exploratory, one seed).** n = 128 and n = 256, run until the copy share passes the D-014 rule or 4 million steps, whichever comes first. Checkpoints at 40 log-spaced steps, as in A.1. At each: 10,000 ODE samples (D-018), copy share against the D-013 baseline, sliced Wasserstein distance against the D-014 floor. Purpose: find where the two times fall in steps, and measure the real cost per checkpoint. Expected cost: about 1.2 hours and 2 hours of training at most, plus sampling; each run asked for separately before it starts.
+
+Configs written 15 Nov: `configs/r2_pilot_n128.yaml` and `configs/r2_pilot_n256.yaml`, seed 0. Checkpoints at 40 steps log-spaced from 1,000 to 4,000,000. Both use the authors' network and equal-blob training sets (D-020). Re-estimated after D-020: **about 2.2 hours for n = 128** and **about 2.9 hours for n = 256** (training about 1.6 to 2 hours depending on how warm the laptop is, KL about 21 minutes, other measurements about 6 minutes). Both are over the 2-hour hard rule, so each needs the owner's explicit approval. The code cannot stop early when the D-014 rules are met, so each run goes to its last checkpoint. Order: n = 128 first. Its result decides the length of the n = 256 run: if copying starts well before 4 million steps at n = 128, the n = 256 run is cut to about six times that step (three times the step expected at n = 256 if it doubles with n), which brings it under 2 hours. Otherwise the n = 256 run as written needs approval beyond the 2-hour hard rule.
+
+Status 15 Nov, evening: R-006 is built (D-020), all tests pass, and nothing in the build track blocks the pilot. It waits only on the owner approving the n = 128 run.
 
 **Stage 2, the reproduction (exploratory).** From the pilot's memorisation step at n = 128, set each n's budget to 3 times its expected memorisation step if it grows like n, capped by what the owner approves. Values of n: 128, 256, 512, then 1024 only if the budget allows. Five seeds each (spec 4.3). Gate G1 asks whether the memorisation step grows with n while the generalisation step does not; four values of n over a factor of 8 are the least that can show a slope.
 
