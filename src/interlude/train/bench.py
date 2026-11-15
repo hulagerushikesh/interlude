@@ -5,8 +5,9 @@ second. Nothing is saved and nothing here is a result: the trained weights are
 thrown away. The point is to size real experiments before starting them.
 
 The settings match the synthetic experiment of Bonnaire et al., appendix B
-(two blobs in d = 8, a network of about 10^5 parameters, the whole training
-set at every step, momentum 0.95, learning rate 0.006), as recorded in
+(two blobs in d = 8, the paper's network of 102,024 parameters, its 1,000-step
+time draw, the whole training set at every step, momentum 0.95, learning rate
+0.006), as recorded in
 RELATED_WORK.md entry B1, because that is the run reproduction R2 has to fit.
 """
 
@@ -18,10 +19,9 @@ import torch
 from interlude.data.mixtures import GaussianMixture
 from interlude.models.mlp import build_score_net, count_parameters
 from interlude.seeding import generator_for
-from interlude.train.loop import train
+from interlude.train.loop import ddpm_times, train
 
 D = 8
-T_MIN, T_MAX = 1e-3, 3.0
 PRECISIONS = {"single": torch.float32, "double": torch.float64}
 
 
@@ -58,6 +58,7 @@ class Trainer:
         )
         self.optimiser = torch.optim.SGD(self.model.parameters(), lr=0.006, momentum=0.95)
         self.generator = generator_for(0, "bench-noise")
+        self.grid = ddpm_times()
         self.parameters = count_parameters(self.model)
 
     def run_for(self, seconds: float, chunk: int = 20) -> Timing:
@@ -65,7 +66,7 @@ class Trainer:
         steps = 0
         started = time.perf_counter()
         while time.perf_counter() - started < seconds:
-            train(self.model, self.train_set, self.optimiser, chunk, self.generator, T_MIN, T_MAX)
+            train(self.model, self.train_set, self.optimiser, chunk, self.generator, self.grid)
             steps += chunk
         return Timing(self.n, self.precision, steps, time.perf_counter() - started)
 

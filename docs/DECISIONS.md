@@ -160,6 +160,7 @@ Why: the ODE sampler is the one spec section 4.4 names. Single precision is more
 Placeholders, for the research track to settle before any real run (request R-003): how training draws its times (log-uniform between 0.001 and 3) and the optimiser's numbers (copied from the source paper for timing only).
 Revisit if: R2 does not reproduce with the ODE sampler; single precision turns out to distort scores at low noise.
 Not measured: sampling time inside a training run, checkpoint saving, the laptop's GPU, and whether results differ between precisions.
+Superseded in part (15 Nov): the network, the time-draw placeholder and the speed table are replaced by D-015.
 
 ## D-012  Looking after the laptop
 Date: 2026-11-14
@@ -187,3 +188,29 @@ Decision: the rules in `docs/research/TIMESCALES.md`, fixed before any R2 run.
 - Both are recorded as a bracket between two checkpoints, or as "later than the last checkpoint". The step of the smallest distance, a 10%-of-the-way reading, the train/test loss split and the KL estimate (Bonnaire et al. eq. 28) are reported beside them but do not decide Gate G1.
 Why: Bonnaire et al. read both times by eye, with no numeric threshold (sections 2 and B.2). A rule written before the data cannot be tuned to it. Sliced Wasserstein needs no assumption that the learned score is accurate, which the paper's KL estimate does.
 Revisit if: the floor is never reached for any n at sizes the laptop can train. Any change is a new decision, and every run is then re-read with the new rule.
+
+## D-015  The source paper's network and the agreed time draw
+Date: 2026-11-15
+Decided by: build, doing request R-004 and answer (b) of D-013.
+Decision:
+- Network: one layer in (d to W), three residual blocks, one layer out (W to d). Each block first adds the time code to its input h, then returns LayerNorm(h + second(silu(first(h)))), where first and second are fully connected W-to-W layers. Parameter count W(2d + 13) + d + 6W², equal to Bonnaire et al.'s formula (appendix B.1, as recorded in `RELATED_WORK.md` B1) for every d and W tested: d = 1, 2, 8, 16, 50 and W = 2, 16, 64, 128, 256. 102,024 for d = 8, W = 128 (was 103,304).
+- Time code: W fixed waves, sines and cosines of (frequency × log t), frequencies spaced evenly on a log scale from 1/8 to 16. It has no weights, which the paper's count requires: every parameter in the formula is accounted for by the layers and the three layer norms.
+- Training times: each point's time is one of 1,000 DDPM steps picked evenly; β rises evenly from 0.0001 to 0.02; t = −½ log ᾱ with ᾱ the running product of (1 − β). Times run from 0.00005 to about 5.03. Tested against a step-by-step product and for evenness over steps.
+Choices the record does not fix, made here and open for the research track to confirm against Fig. 8: the time code is fed log t rather than t or the step number; the activation is SiLU, inside the block between the two layers only; the layer norm acts on the sum after the skip. The parameter count is the same under every one of these alternatives, so the count test cannot tell them apart.
+Alternatives: a learned layer on the time code (breaks the count); the step number as the time input (ties the network to one schedule, and the sampler uses continuous times); keeping log-uniform times (D-013 replaced it).
+Measured on the owner's laptop with `uv run interlude time-training` (d = 8, momentum 0.95, learning rate 0.006, the new network and time draw), peak memory 0.5 GB:
+
+| n | Precision | Steps per second | Hours per million steps |
+|---|---|---|---|
+| 128 | single | 876 | 0.32 |
+| 128 | double | 531 | 0.52 |
+| 1024 | single | 285 | 0.98 |
+| 1024 | double | 111 | 2.51 |
+| 4096 | single | 51 | 5.42 |
+| 4096 | double | 31 | 9.08 |
+
+Each row is one 8-second measurement with other programs open. Against D-011 the small sizes are unchanged within noise; n = 4096 in single precision is about a quarter slower (51 against 69 steps per second), which the extra layer-norm work may explain but one 8-second measurement cannot separate from noise. The 20-minute warm-up check was not repeated; D-011 found the settled rate 16% below the first minutes, so the n = 4096 figure may settle lower still.
+What this means: 4 million steps at n = 4096 is now about 22 hours in single precision (was 16); at n = 128 about 1.3 hours, unchanged.
+Why: R-004 (a different network may learn on a different timescale) and D-013.
+Revisit if: the research track reads Fig. 8 differently on any of the three open choices; R2 does not reproduce.
+

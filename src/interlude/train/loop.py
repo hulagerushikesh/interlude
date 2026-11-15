@@ -10,14 +10,13 @@ The function that minimises this loss exactly, over the fixed training set,
 is the copying score (in its noise-guess form). That is why a network trained
 for long enough copies.
 
-Two settings here are placeholders, chosen so that speed can be measured, and
-are the research track's to fix before any real run: how times are drawn
-(log-uniform between t_min and t_max) and the optimiser's numbers. The whole
-training set is used at every step with fresh noise, as in Bonnaire et al.,
-appendix B.
+Times are drawn as decision D-013 agreed: one of 1,000 DDPM steps, evenly,
+converted to Interlude's time (see `ddpm_times`). The optimiser's numbers are
+still placeholders for the research track to fix before any real run. The
+whole training set is used at every step with fresh noise, as in Bonnaire et
+al., appendix B.
 """
 
-import math
 from collections.abc import Callable
 
 import torch
@@ -33,12 +32,36 @@ def scales(t: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     return torch.exp(-t), torch.sqrt(-torch.expm1(-2.0 * t))
 
 
-def draw_times(m: int, t_min: float, t_max: float, generator: torch.Generator) -> torch.Tensor:
-    """m times whose logarithm is uniform between log t_min and log t_max (float64)."""
-    if not 0 < t_min < t_max:
-        raise ValueError("need 0 < t_min < t_max")
-    u = torch.rand(m, generator=generator, dtype=torch.float64)
-    return torch.exp(math.log(t_min) + u * (math.log(t_max) - math.log(t_min)))
+DDPM_STEPS = 1000
+BETA_FIRST, BETA_LAST = 1e-4, 2e-2
+
+
+def ddpm_times(
+    steps: int = DDPM_STEPS, beta_first: float = BETA_FIRST, beta_last: float = BETA_LAST
+) -> torch.Tensor:
+    """The time t_k of each DDPM step k = 1 .. steps, in float64, increasing.
+
+    The noise rate beta_k rises evenly from beta_first to beta_last. The share
+    of signal left after step k is abar_k = (1 - beta_1)(1 - beta_2)...(1 - beta_k),
+    and t_k = -1/2 log abar_k, so that a_t = exp(-t) = sqrt(abar_k) as in
+    process/schedule.py. Source: Bonnaire et al., arXiv 2505.17638, appendix
+    A.1 and eq. 21; agreed for training in decision D-013.
+
+    log abar_k is summed as log1p(-beta) because 1 - beta loses digits when
+    beta is tiny.
+    """
+    if steps < 2 or not 0 < beta_first < beta_last < 1:
+        raise ValueError("need steps >= 2 and 0 < beta_first < beta_last < 1")
+    beta = torch.linspace(beta_first, beta_last, steps, dtype=torch.float64)
+    return -0.5 * torch.cumsum(torch.log1p(-beta), dim=0)
+
+
+def draw_times(m: int, grid: torch.Tensor, generator: torch.Generator) -> torch.Tensor:
+    """m times, each one entry of `grid` picked evenly at random (float64)."""
+    if grid.ndim != 1 or grid.numel() < 1:
+        raise ValueError("grid must be a non-empty list of times")
+    picks = torch.randint(0, grid.numel(), (m,), generator=generator)
+    return grid.to(torch.float64)[picks]
 
 
 def noise_guess_loss(
@@ -68,21 +91,22 @@ def train(
     optimiser: torch.optim.Optimizer,
     steps: int,
     generator: torch.Generator,
-    t_min: float,
-    t_max: float,
+    grid: torch.Tensor | None = None,
     first_step: int = 1,
     after_step: Callable[[int, float], None] | None = None,
 ) -> None:
     """Run training steps first_step .. first_step + steps - 1.
 
-    All noise and all times come from `generator`. `after_step(step, loss)` is
-    called after each step; it is where a caller saves checkpoints.
+    Each point's time is drawn evenly from `grid`, by default the 1,000 DDPM
+    step times of `ddpm_times`. All noise and all times come from `generator`.
+    `after_step(step, loss)` is called after each step; it is where a caller saves checkpoints.
     """
     dtype = next(model.parameters()).dtype
     x0 = train_set.to(dtype)
     n, d = x0.shape
+    times = ddpm_times() if grid is None else grid
     for step in range(first_step, first_step + steps):
-        t = draw_times(n, t_min, t_max, generator).to(dtype)
+        t = draw_times(n, times, generator).to(dtype)
         eps = torch.randn(n, d, generator=generator, dtype=torch.float64).to(dtype)
         loss = noise_guess_loss(model, x0, t, eps)
         optimiser.zero_grad()

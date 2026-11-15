@@ -1,14 +1,29 @@
 """Tests for the network, the training step and the speed measurement."""
 
+import math
+
 import pytest
 import torch
 
 from interlude import cli
-from interlude.models.mlp import ScoreNet, build_score_net, count_parameters, network_score
+from interlude.models.mlp import (
+    ScoreNet,
+    build_score_net,
+    count_parameters,
+    network_score,
+    paper_parameter_count,
+)
 from interlude.process.schedule import VPSchedule
 from interlude.seeding import generator_for
 from interlude.train.bench import Trainer
-from interlude.train.loop import draw_times, log_spaced_steps, noise_guess_loss, scales, train
+from interlude.train.loop import (
+    ddpm_times,
+    draw_times,
+    log_spaced_steps,
+    noise_guess_loss,
+    scales,
+    train,
+)
 
 
 def small_net(seed: int = 0, dtype: torch.dtype = torch.float64) -> ScoreNet:
@@ -16,12 +31,37 @@ def small_net(seed: int = 0, dtype: torch.dtype = torch.float64) -> ScoreNet:
 
 
 def test_parameter_count_by_hand() -> None:
-    # d = 8, width 128, 3 blocks, 16 time inputs:
-    #   in:     (8 + 16) * 128 + 128            =   3,200
-    #   blocks: 3 * 2 * (128 * 128 + 128)       =  99,072
-    #   out:    128 * 8 + 8                     =   1,032
+    # d = 8, width 128, 3 blocks; the time code has no weights:
+    #   in:     8 * 128 + 128                         =   1,152
+    #   blocks: 3 * (2 * (128 * 128 + 128) + 2 * 128) =  99,840
+    #   out:    128 * 8 + 8                           =   1,032
     model = build_score_net(8, generator_for(0, "test-init"))
-    assert count_parameters(model) == 3_200 + 99_072 + 1_032 == 103_304
+    assert count_parameters(model) == 1_152 + 99_840 + 1_032 == 102_024
+
+
+@pytest.mark.parametrize("d", [1, 2, 8, 16, 50])
+@pytest.mark.parametrize("width", [2, 16, 64, 128, 256])
+def test_parameter_count_matches_the_paper_formula(d: int, width: int) -> None:
+    """W(2d + 13) + d + 6W^2, Bonnaire et al. appendix B.1 (request R-004)."""
+    model = ScoreNet(d, width=width, blocks=3)
+    assert count_parameters(model) == paper_parameter_count(d, width)
+    assert paper_parameter_count(8, 128) == 102_024
+
+
+def test_odd_width_is_refused() -> None:
+    with pytest.raises(ValueError):
+        ScoreNet(8, width=127)
+
+
+def test_time_enters_every_block() -> None:
+    """Changing t alone changes each block's output, not only the first."""
+    model = build_score_net(2, generator_for(0, "test-init"), width=16, dtype=torch.float64)
+    x = torch.randn(3, 2, generator=generator_for(0, "test-x"), dtype=torch.float64)
+    early, late = (torch.full((3,), t, dtype=torch.float64) for t in (0.01, 1.0))
+    h = model.enter(x)
+    for block in model.blocks:
+        assert not torch.allclose(block(h, model.time_code(early)), block(h, model.time_code(late)))
+        h = block(h, model.time_code(early))
 
 
 def test_same_stream_gives_the_same_starting_weights() -> None:
@@ -51,14 +91,38 @@ def test_scales_match_the_schedule() -> None:
         assert s[index].item() == pytest.approx(schedule.s(t), rel=1e-12)
 
 
-def test_times_stay_in_range_and_are_log_uniform() -> None:
-    t = draw_times(20000, 1e-3, 1.0, generator_for(0, "test-times"))
-    assert t.min().item() >= 1e-3 and t.max().item() <= 1.0
-    # Log-uniform between 1e-3 and 1: half the draws fall below the geometric
-    # middle, sqrt(1e-3 * 1) = 0.0316.
-    assert (t < 10**-1.5).double().mean().item() == pytest.approx(0.5, abs=0.02)
+def test_ddpm_times_match_a_step_by_step_product() -> None:
+    """t_k = -1/2 log((1 - beta_1)...(1 - beta_k)), beta rising evenly 1e-4 to 2e-2 (D-013)."""
+    grid = ddpm_times()
+    assert grid.shape == (1000,) and grid.dtype == torch.float64
+    abar = 1.0
+    expected = []
+    for k in range(1000):
+        beta = 1e-4 + (2e-2 - 1e-4) * k / 999
+        abar *= 1.0 - beta
+        expected.append(-0.5 * math.log(abar))
+    assert torch.allclose(grid, torch.tensor(expected, dtype=torch.float64), rtol=1e-10, atol=0)
+    assert grid[0].item() == pytest.approx(-0.5 * math.log(1 - 1e-4), rel=1e-12)
+    assert bool((grid[1:] > grid[:-1]).all())
+    # Sum of the betas is 1000 * (1e-4 + 2e-2) / 2 = 10.05, so the last time is
+    # a little above 10.05 / 2; the schedule ends with almost no signal left.
+    assert 5.0 < grid[-1].item() < 5.1
     with pytest.raises(ValueError):
-        draw_times(5, 1.0, 0.5, generator_for(0, "test-times"))
+        ddpm_times(beta_first=0.1, beta_last=0.01)
+
+
+def test_times_are_drawn_evenly_from_the_grid() -> None:
+    grid = ddpm_times()
+    t = draw_times(100_000, grid, generator_for(0, "test-times"))
+    assert t.dtype == torch.float64
+    assert bool(torch.isin(t, grid).all())
+    # Even over steps: each step is drawn about 100 times, and half the draws
+    # fall in steps 1 to 500.
+    counts = torch.bincount(torch.searchsorted(grid, t), minlength=1000)
+    assert counts.min().item() > 50 and counts.max().item() < 150
+    assert (t <= grid[499]).double().mean().item() == pytest.approx(0.5, abs=0.01)
+    with pytest.raises(ValueError):
+        draw_times(5, torch.tensor([]), generator_for(0, "test-times"))
 
 
 def test_log_spaced_steps() -> None:
@@ -96,8 +160,6 @@ def test_training_is_repeatable_and_lowers_the_loss() -> None:
             optimiser,
             steps=300,
             generator=generator_for(0, "test-train"),
-            t_min=0.05,
-            t_max=2.0,
             after_step=lambda step, loss: losses.append(loss),
         )
         return model, losses
@@ -122,8 +184,6 @@ def test_training_can_resume_at_a_later_step_number() -> None:
         optimiser,
         steps=3,
         generator=generator_for(0, "test-resume"),
-        t_min=0.1,
-        t_max=1.0,
         first_step=11,
         after_step=lambda step, loss: seen.append(step),
     )
