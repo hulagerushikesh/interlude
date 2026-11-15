@@ -69,9 +69,20 @@ def read_table[R: Row](root: Path, row_type: type[R]) -> list[R]:
     names = [name for name, _ in _columns(row_type)]
     connection = duckdb.connect()
     try:
-        selected = ", ".join(f'"{name}"' for name in names)
         pattern = _quote(directory / "*" / "*.parquet")
-        fetched = connection.execute(f"SELECT {selected} FROM read_parquet({pattern})").fetchall()
+        # union_by_name: parts written before a column was added lack it. Such
+        # a column is read back as missing rather than failing, because stored
+        # results are never rewritten to add it.
+        source = f"read_parquet({pattern}, union_by_name = true)"
+        present = {
+            column[0]
+            for column in connection.execute(f"SELECT * FROM {source} LIMIT 0").description
+        }
+        selected = ", ".join(
+            f'"{name}"' if name in present else f'NULL AS "{name}"' for name in names
+        )
+        query = f"SELECT {selected} FROM {source}"
+        fetched = connection.execute(query).fetchall()
     finally:
         connection.close()
     return [row_type(**dict(zip(names, values, strict=True))) for values in fetched]

@@ -2,6 +2,9 @@
 
 interlude plan <config> --seed N     print what would run and for how long; start nothing
 interlude run  <config> --seed N     run it, resuming if it was interrupted
+
+A config's experiment kind picks what runs: "fake" checks the pipeline without
+training (writes under results/fake/); "train" trains the network (train/run.py).
 interlude time-training              measure training speed on this machine; saves nothing
 """
 
@@ -10,10 +13,11 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from interlude import fake
 from interlude.config import RunConfig, load_config
-from interlude.fake import LONG_RUN_SECONDS, estimate_seconds, fake_root, run_fake
+from interlude.fake import LONG_RUN_SECONDS, fake_root
 from interlude.store.records import ALL_TABLES
-from interlude.train import bench
+from interlude.train import bench, run
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -55,7 +59,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return time_training(args)
 
     config = load_config(args.config)
-    estimate = estimate_seconds(config, args.seed)
+    training = config.experiment.kind == "train"
+    estimate = (
+        run.estimate_seconds(config, args.seed)
+        if training
+        else fake.estimate_seconds(config, args.seed)
+    )
     print_plan(config, args.seed, args.results_root, estimate)
 
     if args.command == "plan":
@@ -70,7 +79,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 2
 
-    outcome = run_fake(config, args.seed, args.results_root)
+    outcome = (
+        run.run_training(config, args.seed, args.results_root)
+        if training
+        else fake.run_fake(config, args.seed, args.results_root)
+    )
     if outcome.status == "already_complete":
         print(f"Run {outcome.run_id} is already complete. Nothing was run or changed.")
     else:
@@ -120,7 +133,25 @@ def print_plan(config: RunConfig, seed: int, results_root: Path, estimate: float
         else f"fixed, {noise.draws_per_point} draws per point"
     )
     print(f"Run id:        {config.run_id(seed)}")
-    print(f"Experiment:    {config.experiment.kind} (no training; pipeline check only)")
+    experiment = config.experiment
+    if experiment.kind == "train":
+        optimiser = experiment.optimiser
+        sampler = experiment.sampler
+        print(
+            f"Experiment:    train, network width {experiment.width}, "
+            f"{experiment.blocks} blocks, {experiment.precision} precision"
+        )
+        print(
+            f"Optimiser:     {optimiser.kind}, learning rate {optimiser.learning_rate}, "
+            f"momentum {optimiser.momentum}, whole training set every step"
+        )
+        print("Times drawn:   1,000 DDPM steps, evenly (D-013)")
+        print(
+            f"Sampling:      {experiment.samples} samples per checkpoint, ODE from "
+            f"t = {sampler.t_start} to {sampler.t_end} in {sampler.steps} steps"
+        )
+    else:
+        print(f"Experiment:    {experiment.kind} (no training; pipeline check only)")
     print(f"Labelled:      {config.run_kind}")
     print(
         f"Data:          {mixture.kind}, {len(mixture.weights)} components, "
@@ -129,8 +160,12 @@ def print_plan(config: RunConfig, seed: int, results_root: Path, estimate: float
     print(f"Noise levels:  {len(config.process.times)} times: {config.process.times}")
     print(f"Training noise: {noise_text}")
     print(f"Checkpoints:   {len(steps)} at steps {steps}")
-    print(f"Tables:        {', '.join(row.table for row in ALL_TABLES)}")
-    print(f"Writes under:  {fake_root(results_root)}")
+    if experiment.kind == "train":
+        print("Tables:        runs, checkpoints, sample_metrics (copy share and baseline only)")
+        print(f"Writes under:  {results_root}")
+    else:
+        print(f"Tables:        {', '.join(row.table for row in ALL_TABLES)}")
+        print(f"Writes under:  {fake_root(results_root)}")
     print(f"Estimated run time: {format_duration(estimate)}")
 
 

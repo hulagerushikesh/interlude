@@ -25,7 +25,7 @@ from typing import Literal
 
 import torch
 
-from interlude.config import RunConfig
+from interlude.config import FakeExperimentConfig, RunConfig
 from interlude.data.draws import draw_training_set, load_or_draw_training_set
 from interlude.data.mixtures import GaussianMixture, mixture_from_config
 from interlude.exact.scores import score_copying, score_smoothed, score_true
@@ -63,13 +63,19 @@ def fake_root(results_root: Path) -> Path:
     return results_root / "fake"
 
 
+def fake_experiment(config: RunConfig) -> FakeExperimentConfig:
+    if not isinstance(config.experiment, FakeExperimentConfig):
+        raise ValueError(f"not a fake config: experiment kind {config.experiment.kind!r}")
+    return config.experiment
+
+
 def width_at(config: RunConfig, step: int) -> float:
     """Blur width pretended at a checkpoint: falls linearly to 0 at the last one."""
-    steps = config.experiment.checkpoint_steps
+    steps = fake_experiment(config).checkpoint_steps
     index = steps.index(step)
     if len(steps) == 1:
         return 0.0
-    return config.experiment.width_start * (1.0 - index / (len(steps) - 1))
+    return fake_experiment(config).width_start * (1.0 - index / (len(steps) - 1))
 
 
 def compute_step(
@@ -83,7 +89,7 @@ def compute_step(
     """All the numbers for one checkpoint. Depends only on (config, seed, step)."""
     schedule = VPSchedule()
     h = width_at(config, step)
-    points = config.experiment.eval_points
+    points = fake_experiment(config).eval_points
 
     score_errors: list[ScoreErrorRow] = []
     for t in config.process.times:
@@ -134,16 +140,18 @@ def estimate_seconds(config: RunConfig, seed: int) -> float:
     mixture = mixture_from_config(config.data.mixture)
     train = draw_training_set(mixture, config.data.n, seed)
     started = time.perf_counter()
-    compute_step(config, seed, "estimate", config.experiment.checkpoint_steps[0], mixture, train)
+    compute_step(
+        config, seed, "estimate", fake_experiment(config).checkpoint_steps[0], mixture, train
+    )
     one_step = time.perf_counter() - started
-    return one_step * len(config.experiment.checkpoint_steps)
+    return one_step * len(fake_experiment(config).checkpoint_steps)
 
 
 def run_fake(config: RunConfig, seed: int, results_root: Path) -> RunOutcome:
     """Run the fake experiment, picking up where an interrupted run stopped."""
     root = fake_root(results_root)
     run_id = config.run_id(seed)
-    steps = config.experiment.checkpoint_steps
+    steps = fake_experiment(config).checkpoint_steps
 
     if part_exists(root, TimescaleRow.table, run_id, "final"):
         return RunOutcome(run_id, "already_complete", steps_run=[], steps_skipped=list(steps))

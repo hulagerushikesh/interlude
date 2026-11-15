@@ -96,13 +96,70 @@ class FakeExperimentConfig(Strict):
         return self
 
 
+class OptimiserConfig(Strict):
+    """Full-batch gradient descent with momentum (torch.optim.SGD)."""
+
+    kind: Literal["sgd"] = "sgd"
+    learning_rate: float = Field(gt=0)
+    momentum: float = Field(ge=0, lt=1)
+
+
+class SamplerConfig(Strict):
+    """The probability-flow ODE sampler (sample/ode.py): Heun steps on a geometric grid."""
+
+    t_start: float = Field(gt=0, description="start from noise at this time")
+    t_end: float = Field(gt=0, description="stop here, then remove the last noise")
+    steps: int = Field(gt=0, description="Heun steps from t_start down to t_end")
+
+    @model_validator(mode="after")
+    def _start_after_end(self) -> Self:
+        if not self.t_start > self.t_end:
+            raise ValueError("t_start must be larger than t_end")
+        return self
+
+
+class TrainExperimentConfig(Strict):
+    """Train the score network and measure its samples at each checkpoint.
+
+    Training times are drawn as decision D-013 agreed (train/loop.py,
+    `ddpm_times`); they are not a setting here yet.
+    """
+
+    kind: Literal["train"]
+    width: int = Field(default=128, ge=2, description="W, units per hidden layer; even")
+    blocks: int = Field(default=3, ge=1)
+    precision: Literal["single", "double"] = "single"
+    optimiser: OptimiserConfig
+    checkpoint_steps: list[int] = Field(min_length=1)
+    samples: int = Field(gt=0, description="M, samples drawn at each checkpoint")
+    sampler: SamplerConfig
+    copy_threshold: float = Field(
+        default=1.0 / 3.0, gt=0, lt=1, description="k in Bonnaire et al. eq. 6"
+    )
+
+    @model_validator(mode="after")
+    def _valid(self) -> Self:
+        steps = self.checkpoint_steps
+        if any(step <= 0 for step in steps) or sorted(set(steps)) != steps:
+            raise ValueError("checkpoint_steps must be positive and strictly increasing")
+        if self.width % 2:
+            raise ValueError("width must be even: the time code is half sines, half cosines")
+        return self
+
+
 class RunConfig(Strict):
     name: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
     run_kind: Literal["exploratory", "confirmation"]
     data: DataConfig
     process: ProcessConfig
     training_noise: TrainingNoiseConfig = TrainingNoiseConfig()
-    experiment: FakeExperimentConfig
+    experiment: FakeExperimentConfig | TrainExperimentConfig = Field(discriminator="kind")
+
+    @model_validator(mode="after")
+    def _training_noise_supported(self) -> Self:
+        if self.experiment.kind == "train" and self.training_noise.mode != "fresh":
+            raise ValueError("training with fixed noise is not built yet; use mode 'fresh'")
+        return self
 
     def config_hash(self) -> str:
         """Twelve hex characters that change whenever any setting changes."""

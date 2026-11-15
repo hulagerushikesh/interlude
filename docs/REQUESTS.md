@@ -40,3 +40,10 @@ Need: confirmation that measurement columns may be empty. The scaffold stores `b
 Why: the spec lists them without saying. Some cannot always exist (a KL estimate applies only to mixtures; a run may end before copying starts). The alternative is to store a placeholder number, which the integrity rules forbid.
 Acceptance: the owner or the research track says yes, or names the columns that must always hold a value.
 Status: open
+
+## R-005  build -> research
+Need: exact definitions for the measurements the training experiment (D-016) leaves missing, so it can fill every column of `sample_metrics` and `score_errors`. (a) Sliced Wasserstein distance (spec 4.4, D-014): how many random directions, which power (1 or 2), whether the directions are fixed per run or redrawn at each checkpoint, and where the floor F of D-014 is stored (a new column or table). (b) Score error: which points it is averaged over and how it is scaled across noise levels; this is items M4 and M5 of R-001, so answering R-001 answers this. (c) `dist_to_train` and `dist_to_true` (spec 4.4, novelty and fidelity): the formula for each, for example the average distance from a sample to its nearest training point, and to what reference for the true distribution. (d) The KL estimate: whether to build Bonnaire et al. eqs. 26 to 28 as a secondary column (D-014 lists it), with its sample size. (e) Two smaller confirmations: sampling starts from a standard Gaussian at t_start, not from noised true draws (D-016 explains why), and whether the training-time draw should become a config setting, since `R2_DESIGN.md` names it the first thing to vary if R2 fails.
+Why: reproduction R2 and Gate G1 need τ_gen from sliced Wasserstein (D-014); H1 needs the score errors. Metric definitions are the research track's (TRACKS.md), and stored results are never rewritten, so they should be fixed before the first real run.
+Acceptance: a written definition of each, with formula and source where one exists, agreed by the owner. Build then implements each with a test on a case whose answer is known.
+Status: open
+

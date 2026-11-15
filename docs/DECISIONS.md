@@ -214,3 +214,19 @@ What this means: 4 million steps at n = 4096 is now about 22 hours in single pre
 Why: R-004 (a different network may learn on a different timescale) and D-013.
 Revisit if: the research track reads Fig. 8 differently on any of the three open choices; R2 does not reproduce.
 
+## D-016  The training experiment: checkpoints, resuming, copy share and its baseline
+Date: 2026-11-15
+Decided by: build, under a plan the owner approved ("Yes, build it").
+Decision:
+- A new config kind, `experiment: kind: train`, holds the network size and precision, the optimiser (full-batch SGD: learning rate, momentum), the checkpoint steps, the number of samples M per checkpoint, the sampler's start time, end time and step count, and the copy threshold k. Every number in it is the research track's to set in `configs/`. Training noise must be "fresh"; "fixed" is refused until it is built. The time draw is D-013's and is not a setting yet (R-005 asks whether it should be).
+- `interlude plan` and `interlude run` take the new kind; real runs write under `results/`, not `results/fake/`. The 2-hour guard (D-012) applies unchanged.
+- A checkpoint holds the weights, the optimiser's momentum and the position of the training random stream, written under a temporary name and renamed, never overwritten. A stopped run started again loads its latest checkpoint and finishes with exactly the same weights and numbers as a run that never stopped (tested by stopping at step 5 both before and after the checkpoint is saved).
+- At each checkpoint: M samples from the network by the probability-flow ODE, starting from a standard Gaussian at t_start, then one denoising step at t_end; their copy share by Bonnaire et al. eq. 6. The chance baseline (D-013) is the copy share of M fresh draws from the true distribution against the same training set; it does not depend on the step, so it is measured once per run, from its own random stream, and stored in every row.
+- One new column, `sample_metrics.copy_baseline`, as D-013 requires. Parts stored before it existed read back with it missing; nothing stored is rewritten.
+- Score errors, sliced Wasserstein, the distances and the KL estimate stay missing until their definitions are agreed (R-005). No `timescales` row is written: the two times are read afterwards by the D-014 rule, which is analysis.
+- The run-time estimate times 20 training steps and one round of sampling on a throwaway network, scales training by the last checkpoint step and sampling by the number of checkpoints, and adds a fifth to training for the warm-laptop slowdown measured in D-011.
+Alternatives: start sampling from noised true draws, as R1 did with exact scores (it would give the sampler knowledge of the true distribution that a trained model lacks; a_t is 0.05 at t = 3, so the difference is small either way); measure the baseline at every checkpoint (same number, more time); save only the weights (resuming would not reproduce the run, because momentum and the random stream would restart).
+Measured once on the owner's laptop (CPU, single precision, d = 8, W = 128): sampling 2,000 points with 300 ODE steps takes about 1.1 seconds per checkpoint, so 40 checkpoints add under a minute. For R2's pilot at n = 128 (4 million steps, 40 log-spaced checkpoints, D-015 speeds) `interlude plan` estimates about 91 minutes. A 2,000-step run at that size finished in about 7 seconds of work, peak memory 0.4 GB. These are sizing checks, not results.
+Why: `PROGRESS.md` and `R2_DESIGN.md`: R2 cannot run without checkpoints, resuming and per-checkpoint measurements.
+Revisit if: R-005 changes what is stored; the research track wants the time draw or the sampler start as settings.
+

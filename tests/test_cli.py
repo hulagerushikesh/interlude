@@ -41,7 +41,7 @@ def test_a_long_run_is_refused_without_approval(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(cli, "estimate_seconds", lambda config, seed: 3 * 3600.0)
+    monkeypatch.setattr(cli.fake, "estimate_seconds", lambda config, seed: 3 * 3600.0)
     results = tmp_path / "results"
     arguments = ["run", str(small_config_path), "--seed", "0", "--results-root", str(results)]
     assert cli.main(arguments) == 2

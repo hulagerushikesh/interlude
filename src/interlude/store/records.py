@@ -55,6 +55,10 @@ class SampleMetricRow(Row):
     run_id: str
     step: int = Field(gt=0)
     copy_share: float | None
+    copy_baseline: float | None = Field(
+        default=None,
+        description="copy share of fresh draws from the true distribution, same test (D-013)",
+    )
     sliced_wasserstein: float | None
     kl_estimate: float | None
     dist_to_train: float | None

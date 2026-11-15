@@ -2,7 +2,7 @@
 
 Read this at the start of every session. Update it at the end.
 
-Last updated: 15 November 2026, build track (R-004 and the D-013 time draw; D-015).
+Last updated: 15 November 2026, build track (training experiment, D-016; request R-005).
 
 ## Where things stand
 
@@ -11,8 +11,8 @@ Phase 0. Gate G0 was decided on 14 November 2026: proceed with the narrowed hypo
 ## Next step for each track
 
 - **Owner:** answer the remaining questions in `docs/research/G0_RECOMMENDATION.md` part 4 (background first; the first study session needs it) and decide the two proposals in its addendum.
-- **Research:** confirm or change the three network details D-015 lists as not fixed by the record (time-code input, activation, layer-norm position) against Bonnaire et al. Fig. 8, and refresh `R2_DESIGN.md`, which still says our network differs. R2's design is proposed (`docs/research/R2_DESIGN.md`) and waits on the owner and on the build track's training experiment. Next weekly watch due 22 November; the reads "before H1" in `RELATED_WORK.md` part F can be done meanwhile. The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
-- **Build:** the network now matches the source paper and training draws its times as D-013 agreed (D-015; R-004 done). Next is a real training experiment: a config kind, saved checkpoints, resuming, the measured copy baseline, and the measurements against the reference scores. The experiment also waits on R-001 (it needs a baseline column) and R-002.
+- **Research:** answer request R-005 (definitions of sliced Wasserstein, score error, the two distances and the KL estimate), and write the R2 pilot config in the new `train` kind; the pilot at n = 128 is estimated at about 91 minutes and needs the owner's approval. Also confirm or change the three network details D-015 lists as not fixed by the record (time-code input, activation, layer-norm position) against Bonnaire et al. Fig. 8, and refresh `R2_DESIGN.md`, which still says our network differs. R2's design is proposed (`docs/research/R2_DESIGN.md`) and waits on the owner and on the build track's training experiment. Next weekly watch due 22 November; the reads "before H1" in `RELATED_WORK.md` part F can be done meanwhile. The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
+- **Build:** the training experiment exists (D-016): `train` configs, checkpoints, exact resuming, and the copy share with its measured baseline at each checkpoint. The other measurements wait on request R-005 (definitions) and R-001; R-002 (missing values allowed) is still open, and the experiment already leaves those columns missing. Nothing real has been run.
 
 ## Phase 0: reading and scaffold
 
@@ -41,7 +41,9 @@ Build
 - [x] Match the source paper's network (R-004) and draw training times over the 1,000 DDPM steps (D-013); speed re-measured (15 Nov; D-015: 0.32 hours per million steps at n = 128, 5.4 at n = 4096, single precision)
 - [ ] Set the sizes in `configs/` from those speeds (research track's call; waits on request R-003)
 - [x] Sampler (probability-flow ODE) and the copy test, with tests; reproduction R1 passes in miniature as tests (14 Nov; D-011)
-- [x] Small network and training step, with tests (14 Nov; D-011). Not yet a runnable experiment: no config kind, no saved checkpoints, no measurements against the reference scores
+- [x] Small network and training step, with tests (14 Nov; D-011)
+- [x] Training experiment: config kind, checkpoints, exact resuming, copy share and measured baseline per checkpoint (15 Nov; D-016)
+- [ ] The remaining per-checkpoint measurements: score errors, sliced Wasserstein and its floor, distances, KL estimate (waits on R-005 and R-001)
 - [x] Push to a remote and see the GitHub Actions workflow pass (14 Nov: private GitHub repository; D-010)
 - [x] Website frame in `web/`: home, notes list and note page, the question, reading log, about (14 Nov; built and checked, not published; no note, figure or result on it yet; D-010)
 - [ ] Owner looks at the site at phone, tablet and desktop widths, both themes and print, and accepts or changes the design (DESIGN.md process step 4)
@@ -105,3 +107,4 @@ Owner
 - 15 Nov 2026, research (continued). Opened the seven never-fetched papers of part F (`RELATED_WORK.md` D3). Read properly: Wu et al. (a large learning rate keeps SGD off the copying score at low noise; threshold scales with σ²) and Farghly et al. (test loss stays bounded up to a training time of order 1/s_t², longest at low noise); main text of Song et al. on selective underfitting; the rest at abstract depth. No hypothesis changed. H3 now has three "low noise last" sources against one, and the learning rate must be fixed and varied deliberately when H3 is designed. Nothing committed.
 - 15 Nov 2026, research (continued). Read Bonnaire et al. appendix A in full and George, Veiga, Macris (main text). Neither gives the step at which either time falls for the mixture; that number is only in a figure image. Proposed an R2 design in `docs/research/R2_DESIGN.md`: a one-seed pilot at n = 128 and 256 to find the two times and the real cost, then n = 128 to 512 (1024 if affordable) with five seeds. Cost grows roughly like n². Waiting on the owner and the build track. Nothing committed.
 - 15 Nov 2026, build. Did request R-004 and answer (b) of D-013 (D-015). The network now has three residual blocks with layer normalisation and a weight-free time code added to every block; its parameter count equals Bonnaire et al.'s formula for 25 combinations of d and W (102,024 at d = 8, W = 128). Training now picks one of 1,000 DDPM steps evenly, β from 0.0001 to 0.02, t = −½ log ᾱ. Speed re-measured: unchanged at n = 128, about a quarter slower at n = 4096 single precision (51 steps per second; one 8-second reading each, peak memory 0.5 GB). Three network details the record does not fix are listed in D-015 for the research track. 145 tests, lint and types pass. Not committed.
+- 15 Nov 2026, build. Built the training experiment under an approved plan (D-016): a `train` config kind, checkpoints that hold weights, momentum and the random stream's position, resuming that reproduces an uninterrupted run exactly, and at each checkpoint the copy share of M ODE samples next to a once-per-run chance baseline (new column `copy_baseline`). The other measurements are left missing; their definitions are asked for in R-005. Sizing: sampling costs about 1.1 seconds per checkpoint; R2's pilot at n = 128 plans at about 91 minutes. No real run. 155 tests, lint and types pass. Not committed.
