@@ -130,6 +130,8 @@ This is very likely the unnamed "CVPR 2026 paper" in spec section 2.1. Earlier a
 
 **Added 15 Nov, how the two times are read (sections 2, B.2; Figs. 2, 3, 9).** By eye: τ_gen where the FID reaches its minimum or the mixture KL falls "to near zero", τ_mem where f_mem (or KL) begins to rise, and the scalings from curves collapsing under rescaled time. No numeric threshold on FID, KL or f_mem was found. f_mem is given with 95% bootstrap intervals. Interlude's mechanical version is proposed in `TIMESCALES.md`.
 
+**Added 15 Nov, appendix A read in full (A.1 to A.3).** Faces: SGD at learning rate 0.01, momentum 0.95, batch min(n, 512), no moving average or warm-up, at least 2 million steps; DDIM sampler with 200 steps; 10,000 samples at each of 40 milestones (spacing not stated); FID averaged over 5 runs with disjoint test sets; copy share with bootstrap standard errors; losses over 5 repeated evaluations on n training and 2,048 test points; U-Nets of 1 to 16 million parameters. A.2: full batch for n from 128 to 512, so at step τ each point has been seen τ times. A.3: Adam at learning rate 10⁻⁴, otherwise the same. The time draw is not stated in appendix A either. Fig. 9 (mixture) shows n = 256 to 4096 at W = 128, and W = 64, 128, 256 at n = 2048; no number for either time is given in the text, only in the figure image, which was not examined.
+
 **Leaves open.** Their list: other optimisers (Adam gives the same picture with fewer steps), conditioning, a wider range of p, and theory for richer data such as Gaussian mixtures. What the score looks like inside the window is described only in words (a smooth interpolation that "closely approximates the population score") and one cartoon (Fig. 1).
 
 **Bearing.**
@@ -403,7 +405,9 @@ None of these is in spec section 2.1. Read depth is given for each and is shallo
 
 **Wang and Pehlevan, "An analytical theory of spectral bias in the learning dynamics of diffusion models" (arXiv 2503.03206, v3 of 5 April 2026).** Abstract only. For linear and some convolutional denoisers they solve training and sampling together and get the generated distribution at each training time; the time for a direction of the data to reach its right variance scales as one over that variance. Bearing: the linear-network counterpart of B4's first phase, and a second source for "largest directions first". A text search found mentions of non-monotone dynamics of weights, which were not read.
 
-**George, Veiga, Macris, "Denoising score matching with random features" (arXiv 2502.00336; AISTATS 2026).** Abstract only. Exact train and test errors for a random-features model as functions of n/d, p/d and the number m of noise draws per sample. It is the base that B1 and B8 extend.
+**George, Veiga, Macris, "Denoising score matching with random features" (arXiv 2502.00336; AISTATS 2026).** Exact train and test errors for a random-features model as functions of n/d, p/d and the number m of noise draws per sample. It is the base that B1 and B8 extend.
+Read 15 Nov: main text and appendices up to E (v3, first 100,000 characters of the HTML); appendix G (comparison with Bonnaire et al.) not reached. Setting: round Gaussian data N(0, I_d) (a Gaussian on a subspace in the appendices), a random-features score s_A(x) = (A/√p)ϱ(Wx/√d) with only A learned, a separate model for each t, ridge penalty λ > 0, d, n, p → ∞ with n/d and p/d fixed. Only the minimiser of the regularised loss is analysed, not gradient descent or training time. Results: closed-form errors for m = ∞ (Theorem 3.2; "infinite noise draws", that is the expected loss over noise) and m = 1 (Theorem 3.6); for small t the switch from generalising to memorising is at p = n ("ψ_p = ψ_n acts as a crossover point", section 3.1); more noise draws help when p < n and make memorisation worse when p > n (section 1.1); with m = 1 "the model does not display memorization behavior" at small t (section 3.2). Their section 5 notes that in practice m grows with training epochs.
+Bearing: R2 runs all have p ≈ 10⁵ above n ≤ 4096, the memorising side of the crossover, as in the source. Fresh noise at every step is the m = ∞ case here, which memorises most for p > n; that fills the case B12 leaves out (B12 analyses finite m only). No training time, so nothing on the window itself.
 
 **Buchanan, Pai, Ma, De Bortoli, "On the edge of memorization in diffusion models" (arXiv 2508.17689).** Abstract only. Proposes that whether an under-sized model memorises is decided by which of a memorising and a generalising model has lower training loss, and predicts the model size at which that flips. About model size, not training time.
 
@@ -461,7 +465,7 @@ Not fetched at all: none left. The seven listed here on 14 November were opened 
 Opened but shallow, and worth a proper read before the work they bear on starts.
 - Before H1 is designed in detail: Latourelle-Vigeant et al. sections 4 and 5; Wang and Vastola sections 4.4 and 5 in full; Biroli and Mézard sections 3 onward; Shen, Hsieh, He.
 - Before H2: Wang and Pehlevan (what the generated distribution does over training for linear denoisers); Urfin et al. appendices B.3 and B.6; Zhang et al. (probability flow distance) in full.
-- Before R2: Bonnaire et al. appendix A; George, Veiga, Macris.
+- Before R2: Bonnaire et al. appendix A; George, Veiga, Macris. (Both read 15 Nov; B1 and D2. Still open: the numbers in the image of Bonnaire et al. Fig. 9.)
 - Added 15 Nov from the literature watch. Before any confirmation run: Majhi and Bagchi (arXiv 2610.00251) on null distributions for copy tests. (The other two added that day, 2609.35377 and 2610.11670, were read the same day: B12 and B13.)
 
 Proof appendices have not been read for any paper.
