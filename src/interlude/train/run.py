@@ -8,18 +8,24 @@ For one config and one seed:
    step in turn. At each checkpoint, save everything needed to carry on: the
    weights, the optimiser's momentum, and the position of the random stream.
 3. At each checkpoint, draw M samples with the probability-flow ODE and the
-   network's score, and record the copy share (Bonnaire et al. eq. 6) next to
-   its chance baseline (decision D-013).
+   network's score, and record the measurements of D-018: the copy share
+   (Bonnaire et al. eq. 6) next to its chance baseline (D-013), the sliced
+   Wasserstein distance to a reference set next to its floor, the distances
+   to the training set and to fresh draws, the KL estimate from the
+   sampler's exact density (every few checkpoints), and the score errors at
+   16 noise levels on three sets of points.
 
 Resuming: every checkpoint file is final once written. A run that stopped is
 started again with the same command; it loads the latest checkpoint and
 carries on, and the numbers come out exactly as if it had never stopped,
 because the random stream's position is part of the checkpoint.
 
-Not measured yet (request R-005): score errors against the reference scores,
-sliced Wasserstein distance and its floor, distances to the training set and
-to the true distribution, and the KL estimate. Their columns are left missing.
-The two training times are read afterwards from the stored rows by the rule in
+Everything that should not change from one checkpoint to the next (the
+directions, the reference sets, the evaluation points, the start of the
+sampler paths for the "path" set) is drawn once per run from the seed, so
+that a change across checkpoints is a change in the network. The best-width
+columns of `score_errors` stay missing: D-018 defers them to H1. The two
+training times are read afterwards from the stored rows by the rule in
 D-014, which is the research track's analysis, so no `timescales` row is
 written here.
 """
@@ -36,15 +42,22 @@ import torch
 from interlude.config import RunConfig, TrainExperimentConfig
 from interlude.data.draws import load_or_draw_training_set
 from interlude.data.mixtures import GaussianMixture, mixture_from_config
+from interlude.exact.densities import log_density_true
+from interlude.exact.scores import score_copying, score_true
 from interlude.fake import current_git_commit
 from interlude.measure.copies import copy_share
+from interlude.measure.density import kl_estimate, network_score_jacobian, sample_with_log_density
+from interlude.measure.samples import mean_nearest_distance, random_directions, sliced_wasserstein
+from interlude.measure.score_errors import score_errors, score_times
 from interlude.models.mlp import ScoreNet, build_score_net, count_parameters, network_score
 from interlude.process.schedule import VPSchedule
-from interlude.sample.ode import denoise, sample_ode, time_grid
+from interlude.sample.ode import denoise, sample_ode, sample_ode_keeping, time_grid, with_times
 from interlude.seeding import generator_for
-from interlude.store.records import CheckpointRow, RunRow, SampleMetricRow
+from interlude.store.records import CheckpointRow, RunRow, SampleMetricRow, ScoreErrorRow
 from interlude.store.tables import part_exists, write_part
-from interlude.train.loop import ddpm_times, train
+from interlude.train.loop import TimeDraw, log_uniform_draw, train, training_times
+
+EvalSet = Literal["train", "fresh", "path"]
 
 PRECISIONS = {"single": torch.float32, "double": torch.float64}
 
@@ -125,63 +138,223 @@ def load_checkpoint(session: Session, path: Path) -> None:
     session.step = int(state["step"])
 
 
-def draw_samples(
-    model: ScoreNet, experiment: TrainExperimentConfig, d: int, generator: torch.Generator
-) -> torch.Tensor:
-    """M samples from the network: ODE from t_start down to t_end, then one denoising step.
+def time_draw_of(experiment: TrainExperimentConfig) -> torch.Tensor | TimeDraw:
+    """The training-time draw the config names: D-013's grid, or log-uniform (D-018)."""
+    draw = experiment.time_draw
+    if draw.kind == "ddpm":
+        return training_times()
+    return log_uniform_draw(draw.t_low, draw.t_high)
 
-    The start is a standard Gaussian, which is the noised distribution at
-    large t whatever the data (a_t = exp(-t) is 0.05 at t = 3). Starting from
-    noised true draws instead would hand the sampler knowledge of the true
-    distribution that a trained model does not have.
-    """
-    schedule = VPSchedule()
+
+def measured_times(experiment: TrainExperimentConfig) -> list[float]:
+    """The noise levels at which score errors are measured (D-018: 16, log-spaced)."""
+    m = experiment.measure
+    return score_times(m.score_t_low, m.score_t_high, m.score_levels)
+
+
+def sampler_grid(experiment: TrainExperimentConfig) -> list[float]:
+    """The sampler's geometric grid with the score-error times added, so paths pass them."""
     sampler = experiment.sampler
+    grid = time_grid(sampler.t_start, sampler.t_end, sampler.steps)
+    return with_times(grid, measured_times(experiment))
+
+
+def sample_start(experiment: TrainExperimentConfig, d: int, seed: int, step: int) -> torch.Tensor:
+    """Standard Gaussian starts for the M samples of one checkpoint.
+
+    A standard Gaussian is the noised distribution at large t whatever the
+    data (a_t = exp(-t) is 0.05 at t = 3). Starting from noised true draws
+    instead would hand the sampler knowledge of the true distribution that a
+    trained model does not have (D-016, confirmed in D-018).
+    """
+    generator = generator_for(seed, f"train-samples:{step}")
+    return torch.randn(experiment.samples, d, generator=generator, dtype=torch.float64)
+
+
+def draw_samples(
+    model: ScoreNet, experiment: TrainExperimentConfig, start: torch.Tensor
+) -> torch.Tensor:
+    """Samples from the network: ODE from t_start down to t_end, then one denoising step."""
+    schedule = VPSchedule()
     score = network_score(model, schedule)
-    start = torch.randn(experiment.samples, d, generator=generator, dtype=torch.float64)
-    end = sample_ode(score, start, time_grid(sampler.t_start, sampler.t_end, sampler.steps))
-    t1 = sampler.t_end
+    end = sample_ode(score, start, sampler_grid(experiment))
+    t1 = experiment.sampler.t_end
     return denoise(end, score(end, t1), schedule.a(t1), schedule.s(t1))
 
 
-def chance_baseline(
+@dataclass(frozen=True)
+class EvalPoints:
+    """Clean points behind one evaluation set and the noise added at each time."""
+
+    clean: torch.Tensor  # (P, d)
+    noise: dict[float, torch.Tensor]  # time -> (P, d)
+
+    def at(self, t: float) -> torch.Tensor:
+        schedule = VPSchedule()
+        return schedule.a(t) * self.clean + schedule.s(t) * self.noise[t]
+
+
+@dataclass(frozen=True)
+class Fixtures:
+    """Everything a run measures against that stays the same at every checkpoint."""
+
+    copy_baseline: float
+    directions: torch.Tensor
+    reference: torch.Tensor
+    sw_floor: float
+    true_set: torch.Tensor
+    eval_sets: dict[EvalSet, EvalPoints]  # "train" and "fresh"
+    path_start: torch.Tensor
+
+
+def spread_indices(n: int, count: int, generator: torch.Generator) -> torch.Tensor:
+    """`count` indices into n points, using every point as evenly as possible.
+
+    Random orderings of all n are joined until there are enough, so with
+    count < n each point is used at most once, and with count > n each is
+    used count / n times, give or take one.
+    """
+    rounds = -(-count // n)
+    orders = [torch.randperm(n, generator=generator) for _ in range(rounds)]
+    return torch.cat(orders)[:count]
+
+
+def build_fixtures(
+    experiment: TrainExperimentConfig,
     mixture: GaussianMixture,
     train_set: torch.Tensor,
-    experiment: TrainExperimentConfig,
     seed: int,
-) -> float:
-    """Copy share of M fresh draws from the true distribution, same test (D-013).
+) -> Fixtures:
+    """Draw the run's fixed sets. Each has its own stream, from the seed only."""
+    m, d, n = experiment.samples, mixture.dimension, train_set.shape[0]
+    settings = experiment.measure
+    p = settings.eval_points
 
-    It does not depend on the training step, so it is measured once per run
-    and stored next to every checkpoint's copy share.
-    """
-    fresh, _ = mixture.sample(experiment.samples, generator_for(seed, "copy-baseline"))
-    return copy_share(fresh, train_set, experiment.copy_threshold)
+    # Copy share of M fresh draws from the true distribution, same test (D-013).
+    fresh, _ = mixture.sample(m, generator_for(seed, "copy-baseline"))
+    baseline = copy_share(fresh, train_set, experiment.copy_threshold)
+
+    # Sliced Wasserstein (D-018 a): directions and reference set drawn once;
+    # the floor F of D-014 is the largest distance of fresh sets to the reference.
+    directions = random_directions(settings.sw_directions, d, generator_for(seed, "sw-directions"))
+    reference, _ = mixture.sample(m, generator_for(seed, "sw-reference"))
+    floor = max(
+        sliced_wasserstein(
+            mixture.sample(m, generator_for(seed, f"sw-floor:{j}"))[0], reference, directions
+        )
+        for j in range(settings.sw_floor_sets)
+    )
+
+    # Fidelity reference (D-018 c): n fresh draws, the same size as the training set.
+    true_set, _ = mixture.sample(n, generator_for(seed, "dist-true"))
+
+    # Score-error points (D-018, R-001): P per set and time, noise per time.
+    times = measured_times(experiment)
+    picks = spread_indices(n, p, generator_for(seed, "score-train-points"))
+    fresh_clean, _ = mixture.sample(p, generator_for(seed, "score-fresh-points"))
+    eval_sets: dict[EvalSet, EvalPoints] = {}
+    named: list[tuple[EvalSet, torch.Tensor]] = [
+        ("train", train_set[picks]),
+        ("fresh", fresh_clean),
+    ]
+    for name, clean in named:
+        noise = {
+            t: torch.randn(
+                p, d, generator=generator_for(seed, f"score-noise:{name}:{k}"), dtype=torch.float64
+            )
+            for k, t in enumerate(times)
+        }
+        eval_sets[name] = EvalPoints(clean, noise)
+    path_start = torch.randn(
+        p, d, generator=generator_for(seed, "score-path-start"), dtype=torch.float64
+    )
+    return Fixtures(baseline, directions, reference, floor, true_set, eval_sets, path_start)
+
+
+def kl_due(index: int, count: int, every: int) -> bool:
+    """KL at checkpoints 1, 1 + every, 1 + 2 every, ... and always at the last."""
+    return index % every == 0 or index == count - 1
+
+
+def measure_kl(
+    model: ScoreNet,
+    experiment: TrainExperimentConfig,
+    mixture: GaussianMixture,
+    start: torch.Tensor,
+) -> float | None:
+    """KL(model || true) from the sampler's exact density at the same starts (D-018 d)."""
+    schedule = VPSchedule()
+    jacobian = network_score_jacobian(model, schedule)
+    y, log_q = sample_with_log_density(jacobian, start, sampler_grid(experiment), schedule)
+    if log_q is None:
+        return None
+    return kl_estimate(log_q, log_density_true(y, mixture, 1.0, 0.0))
+
+
+def measure_scores(
+    model: ScoreNet,
+    experiment: TrainExperimentConfig,
+    mixture: GaussianMixture,
+    train_set: torch.Tensor,
+    fixtures: Fixtures,
+    run_id: str,
+    step: int,
+) -> list[ScoreErrorRow]:
+    """Score errors at every measured time on the train, fresh and path sets (D-018, R-001)."""
+    schedule = VPSchedule()
+    network = network_score(model, schedule)
+    times = measured_times(experiment)
+    _, path = sample_ode_keeping(network, fixtures.path_start, sampler_grid(experiment), keep=times)
+    rows = []
+    order: list[EvalSet] = ["train", "fresh", "path"]
+    for name in order:
+        for t in times:
+            x = path[t] if name == "path" else fixtures.eval_sets[name].at(t)
+            a, s = schedule.a(t), schedule.s(t)
+            errors = score_errors(
+                network(x, t), score_true(x, mixture, a, s), score_copying(x, train_set, a, s), s
+            )
+            rows.append(
+                ScoreErrorRow(
+                    run_id=run_id,
+                    step=step,
+                    noise_level=t,
+                    err_true=errors.err_true,
+                    err_copy=errors.err_copy,
+                    best_width=None,
+                    err_after_fit=None,
+                    eval_set=name,
+                    gap=errors.gap,
+                    rho=errors.rho,
+                )
+            )
+    return rows
 
 
 def measure(
     session: Session,
     experiment: TrainExperimentConfig,
+    mixture: GaussianMixture,
     train_set: torch.Tensor,
-    baseline: float,
+    fixtures: Fixtures,
+    with_kl: bool,
     run_id: str,
     seed: int,
 ) -> SampleMetricRow:
-    samples = draw_samples(
-        session.model,
-        experiment,
-        train_set.shape[1],
-        generator_for(seed, f"train-samples:{session.step}"),
-    )
+    """The sample measurements of one checkpoint (D-016, D-018)."""
+    start = sample_start(experiment, train_set.shape[1], seed, session.step)
+    samples = draw_samples(session.model, experiment, start)
+    kl = measure_kl(session.model, experiment, mixture, start) if with_kl else None
     return SampleMetricRow(
         run_id=run_id,
         step=session.step,
         copy_share=copy_share(samples, train_set, experiment.copy_threshold),
-        copy_baseline=baseline,
-        sliced_wasserstein=None,
-        kl_estimate=None,
-        dist_to_train=None,
-        dist_to_true=None,
+        copy_baseline=fixtures.copy_baseline,
+        sliced_wasserstein=sliced_wasserstein(samples, fixtures.reference, fixtures.directions),
+        sw_floor=fixtures.sw_floor,
+        kl_estimate=kl,
+        dist_to_train=mean_nearest_distance(samples, train_set),
+        dist_to_true=mean_nearest_distance(samples, fixtures.true_set),
     )
 
 
@@ -200,7 +373,7 @@ def run_training(config: RunConfig, seed: int, results_root: Path) -> TrainOutco
 
     mixture = mixture_from_config(config.data.mixture)
     train_set = load_or_draw_training_set(
-        root / "datasets" / run_id / "train.npy", mixture, config.data.n, seed
+        root / "datasets" / run_id / "train.npy", mixture, config.data.n, seed, config.data.split
     )
     session = new_session(config, seed)
 
@@ -230,8 +403,8 @@ def run_training(config: RunConfig, seed: int, results_root: Path) -> TrainOutco
             ],
         )
 
-    baseline = chance_baseline(mixture, train_set, experiment, seed)
-    grid = ddpm_times()
+    fixtures = build_fixtures(experiment, mixture, train_set, seed)
+    draw = time_draw_of(experiment)
     steps_run: list[int] = []
     steps_skipped: list[int] = []
     for index, step in enumerate(steps):
@@ -250,7 +423,7 @@ def run_training(config: RunConfig, seed: int, results_root: Path) -> TrainOutco
                 session.optimiser,
                 step - session.step,
                 session.noise,
-                grid,
+                draw,
                 first_step=session.step + 1,
             )
             session.step = step
@@ -262,38 +435,68 @@ def run_training(config: RunConfig, seed: int, results_root: Path) -> TrainOutco
         if metrics_done(step):
             steps_skipped.append(step)
             continue
+        if not part_exists(root, ScoreErrorRow.table, run_id, part):
+            write_part(
+                root,
+                run_id,
+                part,
+                measure_scores(
+                    session.model, experiment, mixture, train_set, fixtures, run_id, step
+                ),
+            )
+        with_kl = kl_due(index, len(steps), experiment.measure.kl_every)
+        row = measure(session, experiment, mixture, train_set, fixtures, with_kl, run_id, seed)
         # Written last, so its presence means the whole checkpoint finished.
-        write_part(
-            root, run_id, part, [measure(session, experiment, train_set, baseline, run_id, seed)]
-        )
+        write_part(root, run_id, part, [row])
         steps_run.append(step)
     return TrainOutcome(run_id, "completed", steps_run=steps_run, steps_skipped=steps_skipped)
+
+
+# The KL estimate is timed on this many samples and scaled up to M, because
+# timing it on all M would take over a minute at M = 10,000.
+KL_TIMING_SAMPLES = 256
 
 
 def estimate_seconds(config: RunConfig, seed: int, timed_steps: int = 20) -> float:
     """Estimated run time from scratch, from a short timing in memory. Writes nothing.
 
-    Times `timed_steps` training steps and one round of sampling on a
-    throwaway network of the configured size, then scales up: training time
-    grows with the last checkpoint step, sampling with the number of
-    checkpoints. Training time gets the warm-laptop margin.
+    On a throwaway network of the configured size, times `timed_steps`
+    training steps, the run's fixed sets, one checkpoint's measurements
+    without KL, and the KL estimate on a few samples. Then scales up: training
+    grows with the last checkpoint step (plus the warm-laptop margin),
+    measurements with the number of checkpoints, KL with M and with the
+    number of checkpoints that get it.
     """
     experiment = experiment_of(config)
     mixture = mixture_from_config(config.data.mixture)
     train_set, _ = mixture.sample(config.data.n, generator_for(seed, "estimate-train"))
     session = new_session(config, seed)
-    grid = ddpm_times()
+    draw = time_draw_of(experiment)
 
-    train(session.model, train_set, session.optimiser, 2, session.noise, grid)  # warm-up
+    train(session.model, train_set, session.optimiser, 2, session.noise, draw)  # warm-up
     started = time.perf_counter()
-    train(session.model, train_set, session.optimiser, timed_steps, session.noise, grid)
+    train(session.model, train_set, session.optimiser, timed_steps, session.noise, draw)
     per_step = (time.perf_counter() - started) / timed_steps
+    session.step = 1  # result rows need a positive step; nothing is stored
 
     started = time.perf_counter()
-    draw_samples(
-        session.model, experiment, config.data.mixture.dimension, generator_for(seed, "estimate")
-    )
+    fixtures = build_fixtures(experiment, mixture, train_set, seed)
+    once = time.perf_counter() - started
+
+    started = time.perf_counter()
+    measure_scores(session.model, experiment, mixture, train_set, fixtures, "estimate", 1)
+    measure(session, experiment, mixture, train_set, fixtures, False, "estimate", seed)
     per_checkpoint = time.perf_counter() - started
 
-    training = per_step * experiment.checkpoint_steps[-1] * WARM_LAPTOP_MARGIN
-    return training + per_checkpoint * len(experiment.checkpoint_steps)
+    few = min(experiment.samples, KL_TIMING_SAMPLES)
+    start = torch.randn(
+        few, mixture.dimension, generator=generator_for(seed, "estimate"), dtype=torch.float64
+    )
+    started = time.perf_counter()
+    measure_kl(session.model, experiment, mixture, start)
+    per_kl = (time.perf_counter() - started) * experiment.samples / few
+
+    steps = experiment.checkpoint_steps
+    kl_count = sum(kl_due(i, len(steps), experiment.measure.kl_every) for i in range(len(steps)))
+    training = per_step * steps[-1] * WARM_LAPTOP_MARGIN
+    return training + once + per_checkpoint * len(steps) + per_kl * kl_count

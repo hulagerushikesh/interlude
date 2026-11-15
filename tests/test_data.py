@@ -78,3 +78,60 @@ def test_mixture_rejects_weights_that_do_not_sum_to_one() -> None:
             means=torch.zeros(2, 2, dtype=torch.float64),
             covariances=torch.eye(2, dtype=torch.float64).expand(2, 2, 2).clone(),
         )
+
+
+def two_blob_config(n: int, split: str = "equal") -> dict:
+    return {
+        "mixture": {
+            "kind": "gaussian_mixture",
+            "weights": [0.5, 0.5],
+            "means": [[3.0, 0.0], [-3.0, 0.0]],
+            "stds": [0.5, 0.5],
+        },
+        "n": n,
+        "split": split,
+    }
+
+
+def test_equal_split_puts_exactly_half_in_each_blob() -> None:
+    """R-006 e: exactly n/2 points per blob, as in the authors' code (D-020)."""
+    from interlude.config import DataConfig
+
+    data = DataConfig.model_validate(two_blob_config(128))
+    mixture = mixture_from_config(data.mixture)
+    for seed in range(5):
+        train = draw_training_set(mixture, 128, seed, data.split)
+        # The blobs sit at x = +3 and -3 with spread 0.5, so the sign of x tells them apart.
+        assert int((train[:, 0] > 0).sum()) == 64
+    # A random split almost never lands on exactly 64 for all five seeds.
+    random_counts = [
+        int((draw_training_set(mixture, 128, seed)[:, 0] > 0).sum()) for seed in range(5)
+    ]
+    assert random_counts != [64] * 5
+
+
+def test_equal_split_needs_equal_weights_and_a_fitting_n() -> None:
+    from pydantic import ValidationError
+
+    from interlude.config import DataConfig
+
+    with pytest.raises(ValidationError, match="multiple"):
+        DataConfig.model_validate(two_blob_config(127))
+    unequal = two_blob_config(128)
+    unequal["mixture"]["weights"] = [0.25, 0.75]
+    with pytest.raises(ValidationError, match="equal component weights"):
+        DataConfig.model_validate(unequal)
+    assert DataConfig.model_validate(two_blob_config(127, "random")).split == "random"
+
+
+def test_random_split_draws_what_it_drew_before() -> None:
+    """The default draw is the same algorithm as before D-020, so R1's training
+    sets (finding F-001) are unaffected: labels by weight, then one Gaussian draw each."""
+    from interlude.config import DataConfig
+
+    mixture = mixture_from_config(DataConfig.model_validate(two_blob_config(64)).mixture)
+    generator = generator_for(3, "training-set")
+    labels = torch.multinomial(mixture.weights, 64, replacement=True, generator=generator)
+    eps = torch.randn(64, 2, generator=generator, dtype=torch.float64)
+    before = mixture.means[labels] + 0.5 * eps
+    assert torch.allclose(draw_training_set(mixture, 64, 3), before, rtol=0, atol=1e-15)

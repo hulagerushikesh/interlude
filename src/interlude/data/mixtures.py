@@ -58,10 +58,22 @@ class GaussianMixture:
         if n <= 0:
             raise ValueError("n must be positive")
         labels = torch.multinomial(self.weights, n, replacement=True, generator=generator)
-        eps = torch.randn(n, self.dimension, generator=generator, dtype=torch.float64)
+        return self.sample_from(labels, generator), labels
+
+    def sample_equal(self, n: int, generator: torch.Generator) -> tuple[torch.Tensor, torch.Tensor]:
+        """Draw exactly n / K points from each of the K components, in random order."""
+        k = self.components
+        if n <= 0 or n % k:
+            raise ValueError("n must be a positive multiple of the number of components")
+        labels = torch.arange(k).repeat_interleave(n // k)
+        labels = labels[torch.randperm(n, generator=generator)]
+        return self.sample_from(labels, generator), labels
+
+    def sample_from(self, labels: torch.Tensor, generator: torch.Generator) -> torch.Tensor:
+        """One point from component labels[i] for each i: x = mu_k + L_k eps."""
+        eps = torch.randn(labels.shape[0], self.dimension, generator=generator, dtype=torch.float64)
         factors = torch.linalg.cholesky(self.covariances)[labels]
-        points = self.means[labels] + (factors @ eps.unsqueeze(-1)).squeeze(-1)
-        return points, labels
+        return self.means[labels] + (factors @ eps.unsqueeze(-1)).squeeze(-1)
 
 
 def mixture_from_config(config: MixtureConfig) -> GaussianMixture:

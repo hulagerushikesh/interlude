@@ -10,23 +10,26 @@ because the score of the noised data is the average of -(x_t - a_t x_0) / s_t^2
 identity as in sample/ode.py, `denoise`).
 
 Layout, following Bonnaire et al., arXiv 2505.17638, appendix B.1 and Fig. 8,
-as recorded in RELATED_WORK.md entry B1 (decision D-015):
+and the authors' code (`TinyModels.SimpleTimeModel`), as recorded in
+RELATED_WORK.md entry B1 (decisions D-015 and D-020):
 
-    h = enter(x)                                  one layer, d -> W
+    h = enter(x)                                          one layer, d -> W
     for each of the 3 blocks:
-        h = h + time_code(t)                      fixed waves, no weights
-        h = LayerNorm(h + second(silu(first(h))))  two layers, skip, norm
-    eps_guess = leave(h)                          one layer, W -> d
+        h = LayerNorm(h + second(gelu(first(h + code(t)))))  skip without the code
+    eps_guess = leave(h)                                  one layer, W -> d
 
 Parameter count: enter W*d + W, each block 2(W^2 + W) for its layers and 2W
 for its norm, leave W*d + d. With 3 blocks that is W(2d + 13) + d + 6W^2,
 the paper's formula (102,024 for d = 8, W = 128).
 
-The record says the time code is "sinusoidal" and "added to the first feature
-of each block" and the count leaves no room for learned time weights, so the
-code here is W fixed waves added to the block's input. Which function of t
-feeds the waves, where the activation sits and which activation is used are
-not in the record; the choices below are this project's (D-015).
+The time code has no weights. It is the authors' table on the zero-based
+DDPM step k: column j is cos (even j) or sin (odd j) of
+
+    k * MIN_FREQUENCY^(2 floor(j/2) / W),       MIN_FREQUENCY = 1e-4.
+
+The authors index it by whole steps only. The ODE sampler needs times between
+steps, where k is fractional (process/ddpm.py, `step_of_time`; an inference,
+D-020). GELU is PyTorch's default, exact form, as in their code.
 """
 
 import math
@@ -35,12 +38,22 @@ from collections.abc import Callable
 import torch
 from torch import nn
 
+from interlude.process.ddpm import ddpm_times, step_of_time
 from interlude.process.schedule import VPSchedule
 
-# The waves are sines and cosines of (frequency x log t). log t is used because
-# training times run from about 5e-5 to about 5 (D-013), five orders of
-# magnitude. Frequencies run geometrically from LOW to HIGH.
-LOW_FREQUENCY, HIGH_FREQUENCY = 1.0 / 8.0, 16.0
+MIN_FREQUENCY = 1e-4  # `min_freq` of the authors' PositionalEncoding
+
+
+def step_code(k: torch.Tensor, width: int) -> torch.Tensor:
+    """The authors' table at steps k (m,), float64: shape (m, width).
+
+    Column j is cos (even j) or sin (odd j) of k * 1e-4^(2 floor(j/2) / width).
+    """
+    j = torch.arange(width, dtype=torch.float64)
+    frequencies = MIN_FREQUENCY ** (2.0 * torch.div(j, 2, rounding_mode="floor") / width)
+    angles = k.to(torch.float64)[:, None] * frequencies[None, :]
+    even = (j % 2 == 0)[None, :]
+    return torch.where(even, torch.cos(angles), torch.sin(angles))
 
 
 def paper_parameter_count(d: int, width: int) -> int:
@@ -49,7 +62,7 @@ def paper_parameter_count(d: int, width: int) -> int:
 
 
 class ResidualBlock(nn.Module):
-    """h -> LayerNorm(h + second(silu(first(h)))), after the time code is added."""
+    """h -> LayerNorm(h + second(gelu(first(h + code)))): the skip carries h without the code."""
 
     def __init__(self, width: int) -> None:
         super().__init__()
@@ -58,8 +71,8 @@ class ResidualBlock(nn.Module):
         self.norm = nn.LayerNorm(width)
 
     def forward(self, h: torch.Tensor, time_code: torch.Tensor) -> torch.Tensor:
-        h = h + time_code
-        return self.norm(h + self.second(torch.nn.functional.silu(self.first(h))))
+        inner = self.second(torch.nn.functional.gelu(self.first(h + time_code)))
+        return self.norm(h + inner)
 
 
 class ScoreNet(nn.Module):
@@ -75,24 +88,25 @@ class ScoreNet(nn.Module):
         self.enter = nn.Linear(d, width)
         self.blocks = nn.ModuleList(ResidualBlock(width) for _ in range(blocks))
         self.leave = nn.Linear(width, d)
-        waves = width // 2
-        ratio = HIGH_FREQUENCY / LOW_FREQUENCY
-        exponents = torch.arange(waves, dtype=torch.float64) / max(waves - 1, 1)
-        frequencies = LOW_FREQUENCY * ratio**exponents
-        self.frequencies: torch.Tensor
-        self.register_buffer("frequencies", frequencies)
+        self.width = width
+        # A plain attribute, not a buffer, so that model.to(float32) leaves the
+        # step times in double precision.
+        self.step_times = ddpm_times()
 
     def time_code(self, t: torch.Tensor) -> torch.Tensor:
-        """sin and cos of (frequency x log t); shape (m, width)."""
-        angles = torch.log(t)[:, None] * self.frequencies[None, :].to(t.dtype)
-        return torch.cat([torch.sin(angles), torch.cos(angles)], dim=1)
+        """The table at the (fractional) DDPM step of each time, in the weights' precision."""
+        dtype = self.enter.weight.dtype
+        return step_code(step_of_time(t, self.step_times), self.width).to(dtype)
 
-    def forward(self, x: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
-        code = self.time_code(t)
+    def forward_with_code(self, x: torch.Tensor, code: torch.Tensor) -> torch.Tensor:
+        """The network given the time code already worked out, (m, d) and (m, width)."""
         h = self.enter(x)
         for block in self.blocks:
             h = block(h, code)
         return self.leave(h)
+
+    def forward(self, x: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
+        return self.forward_with_code(x, self.time_code(t))
 
 
 def build_score_net(
@@ -137,9 +151,11 @@ def network_score(
     dtype = next(model.parameters()).dtype
 
     def score(x: torch.Tensor, t: float) -> torch.Tensor:
-        times = torch.full((x.shape[0],), t, dtype=dtype)
+        # Every point shares the time, so the code is worked out once and
+        # repeated: the same numbers as model(x, t), without M copies of the trig.
+        code = model.time_code(torch.tensor([t], dtype=torch.float64)).expand(x.shape[0], -1)
         with torch.no_grad():
-            eps_guess = model(x.to(dtype), times)
+            eps_guess = model.forward_with_code(x.to(dtype), code)
         return -eps_guess.to(torch.float64) / schedule.s(t)
 
     return score

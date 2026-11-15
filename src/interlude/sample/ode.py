@@ -53,6 +53,20 @@ def time_grid(t_start: float, t_end: float, steps: int) -> list[float]:
     return times
 
 
+def with_times(grid: Sequence[float], extra: Sequence[float]) -> list[float]:
+    """The decreasing grid with the times in `extra` added, so the sampler passes them exactly.
+
+    A grid time within a relative 1e-9 of an extra time is replaced by it,
+    so that no step is vanishingly short. Every extra time must lie between
+    the grid's first and last times.
+    """
+    first, last = grid[0], grid[-1]
+    if any(not last <= t <= first for t in extra):
+        raise ValueError("every extra time must lie between the grid's first and last times")
+    kept = [t for t in grid if all(abs(t - e) > 1e-9 * e for e in extra)]
+    return sorted({*kept, *extra}, reverse=True)
+
+
 def velocity(score: ScoreFn, x: torch.Tensor, t: float) -> torch.Tensor:
     """The probability-flow velocity v(x, t) = -x - score(x, t)."""
     return -x - score(x, t)
@@ -66,11 +80,29 @@ def sample_ode(score: ScoreFn, x_start: torch.Tensor, times: Sequence[float]) ->
     redo the step with the average of the velocities at the start and at the
     trial end. Its error per step shrinks with the cube of the step size.
     """
+    x, _ = sample_ode_keeping(score, x_start, times, keep=())
+    return x
+
+
+def sample_ode_keeping(
+    score: ScoreFn, x_start: torch.Tensor, times: Sequence[float], keep: Sequence[float]
+) -> tuple[torch.Tensor, dict[float, torch.Tensor]]:
+    """`sample_ode`, also returning the points as they were at each time in `keep`.
+
+    Every time in `keep` must be one of `times` (see `with_times`).
+    """
     if len(times) < 2 or any(later >= earlier for earlier, later in pairwise(times)):
         raise ValueError("times must be strictly decreasing and have at least two entries")
     if times[-1] <= 0:
         raise ValueError("the last time must be positive: scores are undefined at t = 0")
+    missing = set(keep) - set(times)
+    if missing:
+        raise ValueError(f"times to keep are not on the grid: {sorted(missing)}")
+    wanted = set(keep)
     x = x_start
+    kept: dict[float, torch.Tensor] = {}
+    if times[0] in wanted:
+        kept[times[0]] = x
     with torch.no_grad():
         for t_now, t_next in pairwise(times):
             dt = t_next - t_now  # negative: we move backwards in time
@@ -78,7 +110,9 @@ def sample_ode(score: ScoreFn, x_start: torch.Tensor, times: Sequence[float]) ->
             trial = x + dt * v_now
             v_next = velocity(score, trial, t_next)
             x = x + dt * 0.5 * (v_now + v_next)
-    return x
+            if t_next in wanted:
+                kept[t_next] = x
+    return x, kept
 
 
 def denoise(x: torch.Tensor, score_at_x: torch.Tensor, a: float, s: float) -> torch.Tensor:

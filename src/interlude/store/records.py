@@ -48,6 +48,15 @@ class ScoreErrorRow(Row):
     err_copy: float
     best_width: float | None
     err_after_fit: float | None
+    eval_set: Literal["train", "fresh", "path"] | None = Field(
+        default=None, description="which points the row was measured on (D-018, item M5)"
+    )
+    gap: float | None = Field(
+        default=None, description="scaled error of the copying score against the true score"
+    )
+    rho: float | None = Field(
+        default=None, description="position rho of HYPOTHESES.md, a ratio of sums (D-018)"
+    )
 
 
 class SampleMetricRow(Row):
@@ -60,6 +69,9 @@ class SampleMetricRow(Row):
         description="copy share of fresh draws from the true distribution, same test (D-013)",
     )
     sliced_wasserstein: float | None
+    sw_floor: float | None = Field(
+        default=None, description="the D-014 floor F for sliced_wasserstein (D-018)"
+    )
     kl_estimate: float | None
     dist_to_train: float | None
     dist_to_true: float | None

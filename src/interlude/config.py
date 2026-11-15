@@ -9,7 +9,7 @@ typo in a config stops the run instead of being silently ignored.
 import hashlib
 import json
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -46,8 +46,28 @@ class MixtureConfig(Strict):
 
 
 class DataConfig(Strict):
+    """The training set: n points from the mixture.
+
+    `split` "random" picks each point's component at random. "equal" puts
+    exactly n/K points in each of the K components, as the authors' code does
+    for two blobs (R-006 e, D-020); it needs equal weights and n a multiple of K.
+    """
+
     mixture: MixtureConfig
     n: int = Field(gt=0, description="number of training points")
+    split: Literal["random", "equal"] = "random"
+
+    @model_validator(mode="after")
+    def _split_possible(self) -> Self:
+        if self.split == "equal":
+            weights = self.mixture.weights
+            if max(weights) - min(weights) > 1e-12:
+                raise ValueError("split 'equal' needs equal component weights")
+            if self.n % len(weights):
+                raise ValueError(
+                    "split 'equal' needs n to be a multiple of the number of components"
+                )
+        return self
 
 
 class ProcessConfig(Strict):
@@ -118,12 +138,59 @@ class SamplerConfig(Strict):
         return self
 
 
-class TrainExperimentConfig(Strict):
-    """Train the score network and measure its samples at each checkpoint.
+class DdpmTimeDraw(Strict):
+    """Training times as D-013 agreed: one of DDPM steps 1 to 999, evenly (D-020)."""
 
-    Training times are drawn as decision D-013 agreed (train/loop.py,
-    `ddpm_times`); they are not a setting here yet.
+    kind: Literal["ddpm"] = "ddpm"
+
+
+class LogUniformTimeDraw(Strict):
+    """Training times log-uniform between t_low and t_high: log t is drawn evenly.
+
+    The only alternative to the D-013 draw (D-018), kept so that R2 can vary
+    the draw without new code if it fails to reproduce.
     """
+
+    kind: Literal["log_uniform"]
+    t_low: float = Field(gt=0)
+    t_high: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if not self.t_high > self.t_low:
+            raise ValueError("t_high must be larger than t_low")
+        return self
+
+
+TimeDrawConfig = Annotated[DdpmTimeDraw | LogUniformTimeDraw, Field(discriminator="kind")]
+
+
+class MeasureConfig(Strict):
+    """What is measured at each checkpoint, besides the copy share (D-018).
+
+    The defaults are the values the owner agreed in D-018. They are settings so
+    that a smaller test or a later change is a new config, not new code.
+    """
+
+    score_t_low: float = Field(default=0.001, gt=0, description="lowest score-error time")
+    score_t_high: float = Field(default=3.0, gt=0, description="highest score-error time")
+    score_levels: int = Field(default=16, ge=2, description="score-error times, log-spaced")
+    eval_points: int = Field(default=1024, gt=0, description="points per evaluation set and time")
+    sw_directions: int = Field(default=512, gt=0, description="L, sliced Wasserstein directions")
+    sw_floor_sets: int = Field(default=20, gt=0, description="fresh sets behind the floor F")
+    kl_every: int = Field(
+        default=4, gt=0, description="KL at checkpoints 1, 1 + kl_every, ... and the last"
+    )
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if not self.score_t_high > self.score_t_low:
+            raise ValueError("score_t_high must be larger than score_t_low")
+        return self
+
+
+class TrainExperimentConfig(Strict):
+    """Train the score network and measure its samples at each checkpoint."""
 
     kind: Literal["train"]
     width: int = Field(default=128, ge=2, description="W, units per hidden layer; even")
@@ -136,6 +203,8 @@ class TrainExperimentConfig(Strict):
     copy_threshold: float = Field(
         default=1.0 / 3.0, gt=0, lt=1, description="k in Bonnaire et al. eq. 6"
     )
+    time_draw: TimeDrawConfig = DdpmTimeDraw()
+    measure: MeasureConfig = MeasureConfig()
 
     @model_validator(mode="after")
     def _valid(self) -> Self:
@@ -144,6 +213,11 @@ class TrainExperimentConfig(Strict):
             raise ValueError("checkpoint_steps must be positive and strictly increasing")
         if self.width % 2:
             raise ValueError("width must be even: the time code is half sines, half cosines")
+        measure, sampler = self.measure, self.sampler
+        # The "path" score errors are taken where the sampler passes, so every
+        # score-error time must lie on the sampler's way down.
+        if not (sampler.t_end <= measure.score_t_low and measure.score_t_high <= sampler.t_start):
+            raise ValueError("score-error times must lie between the sampler's t_end and t_start")
         return self
 
 

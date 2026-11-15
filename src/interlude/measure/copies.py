@@ -35,10 +35,13 @@ def nearest_ratio(samples: torch.Tensor, train: torch.Tensor) -> torch.Tensor:
         raise ValueError("samples and train must be (m, d) and (n, d) with the same d")
     if train.shape[0] < 2:
         raise ValueError("the copy criterion needs at least two training points")
-    distances = torch.cdist(samples, train)
-    two_smallest = distances.topk(2, dim=1, largest=False).values
-    nearest, second = two_smallest[:, 0], two_smallest[:, 1]
-    return torch.where(second > 0, nearest / second, torch.ones_like(nearest))
+    ratios = []
+    # A thousand samples at a time, so the full table of distances is never in memory.
+    for chunk in torch.split(samples, 1024):
+        two_smallest = torch.cdist(chunk, train).topk(2, dim=1, largest=False).values
+        nearest, second = two_smallest[:, 0], two_smallest[:, 1]
+        ratios.append(torch.where(second > 0, nearest / second, torch.ones_like(nearest)))
+    return torch.cat(ratios)
 
 
 def copy_share(

@@ -19,7 +19,7 @@ import torch
 from interlude.data.mixtures import GaussianMixture
 from interlude.models.mlp import build_score_net, count_parameters
 from interlude.seeding import generator_for
-from interlude.train.loop import ddpm_times, train
+from interlude.train.loop import train, training_times
 
 D = 8
 PRECISIONS = {"single": torch.float32, "double": torch.float64}
@@ -58,7 +58,7 @@ class Trainer:
         )
         self.optimiser = torch.optim.SGD(self.model.parameters(), lr=0.006, momentum=0.95)
         self.generator = generator_for(0, "bench-noise")
-        self.grid = ddpm_times()
+        self.grid = training_times()
         self.parameters = count_parameters(self.model)
 
     def run_for(self, seconds: float, chunk: int = 20) -> Timing:

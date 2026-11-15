@@ -13,10 +13,10 @@ from pydantic import ValidationError
 
 from interlude import cli
 from interlude.config import RunConfig
-from interlude.store.records import CheckpointRow, RunRow, SampleMetricRow
+from interlude.store.records import CheckpointRow, RunRow, SampleMetricRow, ScoreErrorRow
 from interlude.store.tables import read_table, write_part
 from interlude.train import run
-from interlude.train.loop import ddpm_times, train
+from interlude.train.loop import train, training_times
 from interlude.train.run import checkpoint_path, run_training
 
 TRAIN_CONFIG: dict[str, Any] = {
@@ -41,6 +41,13 @@ TRAIN_CONFIG: dict[str, Any] = {
         "checkpoint_steps": [1, 5, 12],
         "samples": 64,
         "sampler": {"t_start": 3.0, "t_end": 0.001, "steps": 10},
+        "measure": {
+            "score_levels": 4,
+            "eval_points": 32,
+            "sw_directions": 16,
+            "sw_floor_sets": 3,
+            "kl_every": 2,
+        },
     },
 }
 
@@ -75,6 +82,11 @@ def test_train_config_is_validated() -> None:
         train_config(sampler={"t_start": 0.001, "t_end": 3.0, "steps": 10})
     with pytest.raises(ValidationError):
         train_config(unknown_setting=1)
+    with pytest.raises(ValidationError, match="between the sampler"):
+        train_config(measure={"score_t_low": 0.0001})
+    with pytest.raises(ValidationError):
+        train_config(time_draw={"kind": "log_uniform", "t_low": 3.0, "t_high": 0.001})
+    assert run.experiment_of(train_config()).time_draw.kind == "ddpm"
     fixed = copy.deepcopy(TRAIN_CONFIG)
     fixed["training_noise"] = {"mode": "fixed", "draws_per_point": 4}
     with pytest.raises(ValidationError, match="not built yet"):
@@ -99,10 +111,28 @@ def test_run_writes_rows_and_checkpoints(tmp_path: Path) -> None:
     assert [row.step for row in rows] == steps
     for row in rows:
         assert row.copy_share is not None and 0.0 <= row.copy_share <= 1.0
-        assert row.sliced_wasserstein is None and row.dist_to_train is None
-    # The baseline does not depend on the step: one measurement, stored in every row.
+        assert row.sliced_wasserstein is not None and row.sliced_wasserstein > 0
+        assert row.dist_to_train is not None and row.dist_to_train > 0
+        assert row.dist_to_true is not None and row.dist_to_true > 0
+    # KL at checkpoints 1, 1 + kl_every, ... and the last: here the first and the third.
+    assert [row.kl_estimate is not None for row in rows] == [True, False, True]
+    # The baseline and the floor do not depend on the step: measured once, stored in every row.
     assert len({row.copy_baseline for row in rows}) == 1
+    assert len({row.sw_floor for row in rows}) == 1
     assert rows[0].copy_baseline is not None and 0.0 <= rows[0].copy_baseline <= 1.0
+    assert rows[0].sw_floor is not None and rows[0].sw_floor > 0
+
+    errors = read_table(tmp_path, ScoreErrorRow)
+    assert len(errors) == 3 * 3 * 4  # checkpoints x point sets x noise levels
+    assert {(row.step, row.eval_set) for row in errors} == {
+        (step, name) for step in steps for name in ("train", "fresh", "path")
+    }
+    for row in errors:
+        assert row.gap is not None and row.gap > 0 and row.rho is not None
+        assert row.best_width is None and row.err_after_fit is None
+    # The copying-versus-true gap needs no network: the same at every checkpoint.
+    gaps = {(row.eval_set, row.noise_level, row.gap) for row in errors if row.eval_set != "path"}
+    assert len(gaps) == 2 * 4
 
 
 def test_checkpoint_matches_plain_training(tmp_path: Path) -> None:
@@ -111,7 +141,7 @@ def test_checkpoint_matches_plain_training(tmp_path: Path) -> None:
     run_training(config, seed=0, results_root=tmp_path)
     session = run.new_session(config, 0)
     train_set = torch.from_numpy(np.load(tmp_path / "datasets" / config.run_id(0) / "train.npy"))
-    train(session.model, train_set, session.optimiser, 12, session.noise, ddpm_times())
+    train(session.model, train_set, session.optimiser, 12, session.noise, training_times())
     for name, value in session.model.state_dict().items():
         assert torch.equal(value, final_weights(tmp_path, config)[name])
 
@@ -166,9 +196,13 @@ def test_interrupted_run_resumes_to_the_same_numbers(
     clean, resumed = final_weights(clean_root, config), final_weights(broken_root, config)
     for name in clean:
         assert torch.equal(clean[name], resumed[name])
-    first = [(row.step, row.copy_share, row.copy_baseline) for row in metric_rows(clean_root)]
-    again = [(row.step, row.copy_share, row.copy_baseline) for row in metric_rows(broken_root)]
-    assert first == again
+    assert metric_rows(clean_root) == metric_rows(broken_root)
+
+    def score_rows(root: Path) -> list[ScoreErrorRow]:
+        key = lambda row: (row.step, row.eval_set or "", row.noise_level)  # noqa: E731
+        return sorted(read_table(root, ScoreErrorRow), key=key)
+
+    assert score_rows(clean_root) == score_rows(broken_root)
 
 
 def test_checkpoints_are_never_overwritten(tmp_path: Path) -> None:
@@ -225,6 +259,16 @@ def test_plan_and_run_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str
     assert cli.main(["run", *base]) == 0
     assert "3 checkpoints computed" in capsys.readouterr().out
     assert len(read_table(results, SampleMetricRow)) == 3
+
+
+def test_log_uniform_time_draw_trains_differently(tmp_path: Path) -> None:
+    config = train_config(time_draw={"kind": "log_uniform", "t_low": 0.001, "t_high": 3.0})
+    assert config.run_id(0) != train_config().run_id(0)
+    run_training(config, seed=0, results_root=tmp_path / "log")
+    run_training(train_config(), seed=0, results_root=tmp_path / "ddpm")
+    log_weights = final_weights(tmp_path / "log", config)
+    ddpm_weights = final_weights(tmp_path / "ddpm", train_config())
+    assert any(not torch.equal(log_weights[k], ddpm_weights[k]) for k in log_weights)
 
 
 def test_estimate_scales_with_the_last_step() -> None:

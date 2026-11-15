@@ -7,12 +7,14 @@ import torch
 
 from interlude import cli
 from interlude.models.mlp import (
+    ResidualBlock,
     ScoreNet,
     build_score_net,
     count_parameters,
     network_score,
     paper_parameter_count,
 )
+from interlude.process.ddpm import step_of_time, training_times
 from interlude.process.schedule import VPSchedule
 from interlude.seeding import generator_for
 from interlude.train.bench import Trainer
@@ -197,7 +199,7 @@ def test_network_score_is_minus_the_noise_guess_over_s() -> None:
     t = 0.3
     score = network_score(model, schedule)(x, t)
     with torch.no_grad():
-        guess = model(x.float(), torch.full((4,), t, dtype=torch.float32))
+        guess = model(x.float(), torch.full((4,), t, dtype=torch.float64))
     assert score.dtype == torch.float64
     assert torch.allclose(score, -guess.double() / schedule.s(t), atol=1e-12)
 
@@ -213,3 +215,85 @@ def test_time_training_command(capsys: pytest.CaptureFixture[str]) -> None:
     printed = capsys.readouterr().out
     assert "Estimated run time" in printed and "steps per second" in printed
     assert "single" in printed and "double" in printed
+
+
+# The authors' network details (request R-006, decision D-020)
+
+
+def test_block_uses_gelu_and_a_skip_without_the_time_code() -> None:
+    """block(h, code) = LayerNorm(h + second(gelu(first(h + code)))), exactly."""
+    block = small_net().blocks[0]
+    assert isinstance(block, ResidualBlock)
+    h = torch.randn(5, 16, generator=generator_for(0, "block-h"), dtype=torch.float64)
+    code = torch.randn(5, 16, generator=generator_for(0, "block-code"), dtype=torch.float64)
+    first, second, norm = block.first, block.second, block.norm
+    expected = norm(h + second(torch.nn.functional.gelu(first(h + code))))
+    assert torch.equal(block(h, code), expected)
+    # Not SiLU, and not a skip that carries the code.
+    with_silu = norm(h + second(torch.nn.functional.silu(first(h + code))))
+    code_in_skip = norm(h + code + second(torch.nn.functional.gelu(first(h + code))))
+    assert not torch.allclose(block(h, code), with_silu)
+    assert not torch.allclose(block(h, code), code_in_skip)
+
+
+def test_time_code_is_the_authors_table_at_whole_steps() -> None:
+    """Column j: cos (even j) or sin (odd j) of k * 1e-4^(2 floor(j/2) / W), exact at step k."""
+    model = small_net()
+    grid = ddpm_times()
+    steps = [0, 1, 7, 500, 998, 999]
+    code = model.time_code(grid[steps])
+    width = 16
+    for row, k in enumerate(steps):
+        for j in range(width):
+            angle = k * 1e-4 ** (2 * (j // 2) / width)
+            expected = math.cos(angle) if j % 2 == 0 else math.sin(angle)
+            assert code[row, j].item() == pytest.approx(expected, abs=1e-12)
+
+
+def test_whole_steps_give_whole_step_numbers() -> None:
+    grid = ddpm_times()
+    assert torch.equal(step_of_time(grid), torch.arange(1000, dtype=torch.float64))
+
+
+def test_time_code_is_continuous_between_steps() -> None:
+    """Between steps the step number moves in proportion to t, so the code has no jumps."""
+    grid = ddpm_times()
+    k = 400
+    middle = (grid[k] + grid[k + 1]) / 2
+    assert step_of_time(middle[None]).item() == pytest.approx(k + 0.5, abs=1e-12)
+    model = small_net()
+    just_below = model.time_code((grid[k + 1] - 1e-12)[None])
+    at = model.time_code(grid[k + 1][None])
+    assert torch.allclose(just_below, at, atol=1e-6)
+    fine = torch.linspace(grid[3].item(), grid[6].item(), 1001, dtype=torch.float64)
+    jumps = (model.time_code(fine)[1:] - model.time_code(fine)[:-1]).abs().max()
+    assert jumps.item() < 1e-2
+
+
+def test_times_outside_the_steps_have_no_code() -> None:
+    with pytest.raises(ValueError, match="outside the DDPM steps"):
+        step_of_time(torch.tensor([1e-6], dtype=torch.float64))
+    with pytest.raises(ValueError, match="outside the DDPM steps"):
+        step_of_time(torch.tensor([6.0], dtype=torch.float64))
+
+
+def test_training_never_draws_step_zero() -> None:
+    grid = ddpm_times()
+    assert torch.equal(training_times(), grid[1:])
+    seen: list[torch.Tensor] = []
+
+    class Spy(ScoreNet):
+        def forward(self, x: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
+            seen.append(t)
+            return super().forward(x, t)
+
+    model = Spy(2, width=16, blocks=1).double()
+    optimiser = torch.optim.SGD(model.parameters(), lr=0.0)
+    train_set = torch.zeros(500, 2, dtype=torch.float64)
+    train(model, train_set, optimiser, steps=40, generator=generator_for(0, "no-step-0"))
+    drawn = torch.cat(seen)
+    assert drawn.dtype == torch.float64 and drawn.numel() == 20_000
+    steps = step_of_time(drawn)
+    assert steps.min().item() >= 1 and steps.max().item() <= 999
+    assert torch.equal(steps, steps.round())
+    assert len(set(steps.tolist())) > 990  # every step 1 to 999 turns up, step 0 never

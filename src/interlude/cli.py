@@ -145,10 +145,21 @@ def print_plan(config: RunConfig, seed: int, results_root: Path, estimate: float
             f"Optimiser:     {optimiser.kind}, learning rate {optimiser.learning_rate}, "
             f"momentum {optimiser.momentum}, whole training set every step"
         )
-        print("Times drawn:   1,000 DDPM steps, evenly (D-013)")
+        draw = experiment.time_draw
+        if draw.kind == "ddpm":
+            print("Times drawn:   DDPM steps 1 to 999, evenly (D-013, D-020)")
+        else:
+            print(f"Times drawn:   log-uniform from t = {draw.t_low} to {draw.t_high} (D-018)")
         print(
             f"Sampling:      {experiment.samples} samples per checkpoint, ODE from "
             f"t = {sampler.t_start} to {sampler.t_end} in {sampler.steps} steps"
+        )
+        measure = experiment.measure
+        print(
+            f"Measured:      score errors at {measure.score_levels} times from "
+            f"t = {measure.score_t_low} to {measure.score_t_high}, {measure.eval_points} points "
+            f"per set; sliced Wasserstein over {measure.sw_directions} directions; "
+            f"KL every {measure.kl_every} checkpoints and at the last (D-018)"
         )
     else:
         print(f"Experiment:    {experiment.kind} (no training; pipeline check only)")
@@ -161,7 +172,7 @@ def print_plan(config: RunConfig, seed: int, results_root: Path, estimate: float
     print(f"Training noise: {noise_text}")
     print(f"Checkpoints:   {len(steps)} at steps {steps}")
     if experiment.kind == "train":
-        print("Tables:        runs, checkpoints, sample_metrics (copy share and baseline only)")
+        print("Tables:        runs, checkpoints, score_errors, sample_metrics")
         print(f"Writes under:  {results_root}")
     else:
         print(f"Tables:        {', '.join(row.table for row in ALL_TABLES)}")

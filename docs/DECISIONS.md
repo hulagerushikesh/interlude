@@ -190,6 +190,7 @@ Why: Bonnaire et al. read both times by eye, with no numeric threshold (sections
 Revisit if: the floor is never reached for any n at sizes the laptop can train. Any change is a new decision, and every run is then re-read with the new rule.
 
 ## D-015  The source paper's network and the agreed time draw
+(Superseded in part by D-020: the activation, the skip, the time code and the draw of step 0 now follow the authors' code.)
 Date: 2026-11-15
 Decided by: build, doing request R-004 and answer (b) of D-013.
 Decision:
@@ -230,3 +231,56 @@ Measured once on the owner's laptop (CPU, single precision, d = 8, W = 128): sam
 Why: `PROGRESS.md` and `R2_DESIGN.md`: R2 cannot run without checkpoints, resuming and per-checkpoint measurements.
 Revisit if: R-005 changes what is stored; the research track wants the time draw or the sampler start as settings.
 
+## D-017  Measurement columns may be empty
+Date: 2026-11-15
+Decided by: the owner ("Yes, allow empty"), answering request R-002.
+Decision: the measurement columns stored as "value or missing" may stay empty when no honest value exists: `best_width` and `err_after_fit` in `score_errors`, all five measurements in `sample_metrics` (and `copy_baseline`), and both steps in `timescales`. An empty column means "not measured" or "does not exist for this run" (for example a KL estimate on data that is not a mixture, or a memorisation time for a run that ends before copying starts). It never stands for zero, and no placeholder number is ever stored in its place.
+Alternatives: store a placeholder number such as 0 or -1 (forbidden by the integrity rules, and easy to mistake for a result); require every column to hold a value (impossible for the cases above).
+Why: R-002; spec section 11 does not say; the integrity rules forbid invented numbers.
+Revisit if: the research track names a column that must always hold a value for a given experiment kind; then that kind should refuse to finish without it.
+
+## D-018  Definitions of the per-checkpoint measurements
+Date: 2026-11-15
+Decided by: the owner ("Yes, agree all"), answering requests R-005 and R-001 with the research track's proposed answers.
+Decision: the full definitions are the "Proposed answers" under R-005 and R-001 in `REQUESTS.md`. In short:
+- Sample measurements use M = 10,000 samples per checkpoint (was 2,000 in `R2_DESIGN.md`).
+- Sliced Wasserstein: power 2, 512 unit directions fixed per run, against a reference set of M fresh draws fixed per run. The D-014 floor F (largest of 20 fresh-versus-reference distances) is stored in a new column `sample_metrics.sw_floor`.
+- `dist_to_train` and `dist_to_true`: mean nearest-neighbour distance from each sample to the training set, and to a fixed set of n fresh draws.
+- `kl_estimate`: KL(model ‖ true) from the exact density of the ODE sampler, for mixtures only. This replaces the eq. 28 estimate that D-014 named as a secondary reading.
+- `score_errors`: 16 times log-spaced from 0.001 to 3. Errors are scaled by s_t² and divided by d. Three point sets go in a new column `eval_set` (`train`, `fresh`, `path`), with 1,024 points each. Two more new columns: `gap` (copying versus true score) and `rho` (position ρ as a ratio of sums).
+- Sampling starts from a standard Gaussian. The training-time draw becomes a config setting: the D-013 draw by default, log-uniform as the only alternative.
+- Item M3 and the bias-variance split are deferred to H1.
+Alternatives: M = 2,000 (a sizing check showed it cannot see a 10% shift of the blob centres); directions redrawn at each checkpoint (adds noise across checkpoints); Bonnaire et al. eqs. 26 to 28 for KL (assumes an accurate score); unscaled score errors (dominated by the lowest noise levels, item M4).
+Why: R2 and Gate G1 need τ_gen (D-014), and H1 and H3 need the score errors. Stored results are never rewritten, so these are fixed before the first real run.
+Revisit if: the build track measures the exact-density KL at more than a few times the sampling cost (then compute it every fourth checkpoint, as the answer allows); or W(τ) never reaches F for any n.
+
+## D-019  How the D-018 measurements are built
+Date: 2026-11-15
+Decided by: build, under a plan the owner approved ("Yes, build it").
+Decision:
+- Config: `experiment.time_draw` is `ddpm` (D-013, the default) or `log_uniform` with `t_low` and `t_high`. `experiment.measure` holds the D-018 numbers as defaults: 16 score-error times log-spaced from 0.001 to 3, 1,024 points per set, 512 directions, 20 floor sets, KL every 4 checkpoints. The score-error times must lie between the sampler's end and start times. `process.times` is not used by the `train` kind.
+- New columns: `sample_metrics.sw_floor`; `score_errors.eval_set`, `gap`, `rho`. Older parts read back with them missing (D-017). `best_width` and `err_after_fit` stay missing (D-018 defers them to H1). `rho` is missing if the copying and true scores agree at every point, because the ratio does not exist then.
+- Fixed per run, each from its own stream of the seed: the 512 directions, the reference set, the 20 floor sets, the n fresh draws for `dist_to_true`, the clean points of the `train` and `fresh` sets, and the starts of the `path` set. The clean points are the same at every time; the noise added is drawn separately for each time. The `train` set uses every training point as evenly as possible: random orderings of all n joined until there are 1,024 (with n = 128, each point 8 times with different noise).
+- The `path` set is its own 1,024-point sampler run from its fixed starts, so it is the same points at every checkpoint. All sampling now uses the sampler's geometric grid with the 16 times added (a grid time within a relative 1e-9 of one is replaced), so paths pass those times exactly. This changes D-016's grid by up to 16 steps.
+- KL: measured on the owner's laptop (throwaway network, d = 8, W = 128, 2,000 points, 300 steps), the exact density costs 15 times plain sampling with reverse-mode derivatives (30 times with forward mode). That is more than a few times, so by D-018's rule KL is computed at checkpoints 1, 5, 9, ... and always at the last. It starts from the same points as that checkpoint's samples but is integrated in a separate pass, so the samples themselves are identical whether or not KL is due. KL is missing if the final denoising step folds space over (determinant not positive), because the density formula then does not apply.
+- Distances and the copy test are worked out 1,024 samples at a time, so memory stays low at n = 4,096.
+Measured once on the owner's laptop, as sizing checks, not results: one full checkpoint at M = 10,000 with KL, n = 128, plus the run's fixed sets, took about 110 seconds with peak memory 1.0 GB. `interlude plan` estimated about 3 minutes for that, so the estimate is on the high side. For the R2 pilot at n = 128 (4 million steps, 40 checkpoints) it now estimates about 116 minutes (was 91 in D-016), under the 2-hour limit.
+Tests: each measurement on a case with a known answer (`tests/test_measurements.py`): sliced Wasserstein by hand, for a reordered copy (0) and a shifted copy (exact); nearest distances by hand and for copies (0); score errors by hand, rho = 0 at the true score, 1 at the copying score, 1/2 halfway; the sampler's log density against the closed form for Gaussian data; the network's Jacobian against automatic differentiation.
+Alternatives: take the path set from the first 1,024 of each checkpoint's samples (cheaper, but different points at each checkpoint, against R-001); compute KL from the same pass as the samples (saves one pass of about 6 seconds, but the samples would then differ in rounding between checkpoints with and without KL); KL on fewer samples (D-018 says M).
+Why: D-018, R-005, R-001.
+Revisit if: the estimate and the measured time drift apart on a real run; KL is missing at many checkpoints.
+
+## D-020  The network and training follow the authors' code (R-006)
+Date: 2026-11-15
+Decided by: build, doing request R-006 under a plan the owner approved ("Yes, build it").
+Decision: the five changes of R-006, from the authors' code (`TinyModels.SimpleTimeModel`, `Utils/Diffusion.py`, `Utils/GMM_data_scores.py` at commit de6d4c3; `RELATED_WORK.md` B1). Build also read `TinyModels.py` at that commit: GELU is constructed with no arguments, so PyTorch's exact form is used, and the layer norm has default settings.
+- Each block is LayerNorm(h + second(GELU(first(h + code)))): GELU, and the skip carries h without the time code.
+- The time code is the authors' table on the zero-based DDPM step k: column j is cos (even j) or sin (odd j) of k × 10⁻⁴^(2⌊j/2⌋/W). Between steps, k grows in proportion to t (log ᾱ straight between neighbouring steps), an inference because their sampler uses whole steps only. Times outside the 1,000 steps (about 5.0e-5 to 5.03) are refused. Times reach the network in double precision so that a whole step gives a whole k exactly; the code is then cast to the weights' precision. The sampler works the code out once per time, since every point shares it.
+- Training draws zero-based steps 1 to 999, never step 0 (`training_times`).
+- New data setting `split`: "random" (default, unchanged, so R1 and F-001 are unaffected) or "equal", exactly n/K points per component, needing equal weights and n a multiple of K. Build set `split: equal` in both R2 pilot configs, as R-006 asks.
+- The parameter count is unchanged (102,024 at d = 8, W = 128).
+Speed re-measured on the owner's laptop (`interlude time-training --sizes 128 1024 4096`, CPU, about 10 seconds per setting), in steps per second and hours per million steps: n = 128 single 846 (0.33 h), double 406 (0.68 h); n = 1024 single 283 (0.98 h), double 128 (2.17 h); n = 4096 single 72 (3.87 h), double 29 (9.44 h). Within the run-to-run spread of D-015, except n = 4096 single, which came out faster.
+Pilot estimates (`interlude plan`, after several timing runs had warmed the laptop): `r2_pilot_n128.yaml` about 2.2 hours, `r2_pilot_n256.yaml` about 2.8 hours (3.2 on an earlier try). Both are over the 2-hour limit, so each needs the owner's approval before it runs. For n = 128 the parts were: training about 94 minutes at 852 steps per second (124 minutes at 647 once the laptop was warm), KL about 115 seconds at each of 11 checkpoints (21 minutes), samples and score errors about 9 seconds at each of 40 checkpoints (6 minutes). The 116-minute estimate of D-019 was for the old network and the pilot as it was sized then.
+Alternatives: keep D-015's guesses (a pilot on a network that differs from the source's in three places says less about the paper); feed the code a time-based input (not what the authors run); make "equal" the only draw for two blobs (would change R1's training sets if R1 were re-run).
+Why: R-006, R2.
+Revisit if: the authors' code changes after de6d4c3; the fractional step between whole steps turns out to matter (it can be checked by sampling with whole steps only).
