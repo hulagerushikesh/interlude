@@ -128,6 +128,8 @@ This is very likely the unnamed "CVPR 2026 paper" in spec section 2.1. Earlier a
 
 **Added 15 Nov, from appendices A.1 and B.1 (read for request R-003).** How training times are drawn is not stated anywhere read: not in eqs. 3 and 4, not in B.1. Appendix A.1 says the face models use 1,000 discrete steps with the noise rate rising evenly from 10⁻⁴ to 2×10⁻², converted to the paper's time by t = −½ log ᾱ (eq. 21); it does not say whether the mixture experiment used the same. The mixture network (B.1, Fig. 8): each residual block is two fully connected layers, a skip connection and a layer normalisation; the time code (sinusoidal) is added to the first feature of each block; parameter count W(2d + 13) + d + 6W² (102,024 for d = 8, W = 128). The copy threshold is not restated in B.1; section 2 gives k = 1/3. No seed count for the mixture runs and no code link were found in the HTML version.
 
+**Added 15 Nov, how the two times are read (sections 2, B.2; Figs. 2, 3, 9).** By eye: τ_gen where the FID reaches its minimum or the mixture KL falls "to near zero", τ_mem where f_mem (or KL) begins to rise, and the scalings from curves collapsing under rescaled time. No numeric threshold on FID, KL or f_mem was found. f_mem is given with 95% bootstrap intervals. Interlude's mechanical version is proposed in `TIMESCALES.md`.
+
 **Leaves open.** Their list: other optimisers (Adam gives the same picture with fewer steps), conditioning, a wider range of p, and theory for richer data such as Gaussian mixtures. What the score looks like inside the window is described only in words (a smooth interpolation that "closely approximates the population score") and one cartoon (Fig. 1).
 
 **Bearing.**

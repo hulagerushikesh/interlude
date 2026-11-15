@@ -11,7 +11,7 @@ Phase 0. Gate G0 was decided on 14 November 2026: proceed with the narrowed hypo
 ## Next step for each track
 
 - **Owner:** answer the remaining questions in `docs/research/G0_RECOMMENDATION.md` part 4 (background first; the first study session needs it) and decide the two proposals in its addendum.
-- **Research:** start `docs/research/LITERATURE_WATCH.md`, then define "generalisation time" and "memorisation time" before R2. The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
+- **Research:** start `docs/research/LITERATURE_WATCH.md`. The two times are defined (D-014). The Phase 0 reading is done to the depth recorded in `RELATED_WORK.md`.
 - **Build:** the sampler, copy test, network and training step exist (D-011). Next is request R-004 (match the source paper's network) and the new time draw agreed in D-013, then a real training experiment: a config kind, saved checkpoints, resuming, the measured copy baseline, and the measurements against the reference scores. The experiment also waits on R-001 (it needs a baseline column) and R-002.
 
 ## Phase 0: reading and scaffold
@@ -29,7 +29,7 @@ Research
 - [x] Write a Gate G0 recommendation (`docs/research/G0_RECOMMENDATION.md`)
 - [x] Write `docs/research/HYPOTHESES.md` (proposed version 0.2)
 - [ ] Start `docs/research/LITERATURE_WATCH.md` with the first weekly entry
-- [ ] Define "generalisation time" and "memorisation time" operationally, before R2
+- [x] Define "generalisation time" and "memorisation time" operationally, before R2 (15 Nov: `docs/research/TIMESCALES.md`, agreed as D-014)
 
 Build
 - [x] Repository scaffold (14 Nov; choices in D-009)
@@ -97,3 +97,4 @@ Owner
 - 14 Nov 2026, build. Built the sampler, the copy test, a small network, the training step and a speed command (D-011). With the copying score in 8 dimensions every one of 2,000 samples landed on a training point and all 64 training points were reached, over three seeds; with the true score fewer than 0.5% counted as copies. In 2 dimensions about 1 fresh point in 9 passes the copy test by chance, so the copy share needs a baseline there (request R-003). Training speed measured: reproduction R2 fits at small n; its largest size would take about 16 hours. 117 tests, lint and types pass. Not committed.
 - 15 Nov 2026, research. Proposed answers to request R-003, after reading Bonnaire et al. appendices A.1 and B.1: store each copy share next to a measured chance baseline and make copy claims only at d = 8 or above; draw training times over the paper's 1,000 DDPM steps (an inference: the paper does not say how it draws them); write R1 up as a small exploratory finding. Found that the paper's network has layer normalisation and adds time to every block, unlike ours; filed request R-004 to the build track. Waiting on the owner's agreement. No runs.
 - 15 Nov 2026, research (continued). Owner agreed all three answers (D-013; R-003 accepted). Wrote `configs/r1.yaml` and `scripts/r1_exact_scores.py` and ran R1: in d = 8 the copying score gave copy share 1.0 on all three seeds and the true score at most 0.0005, equal to fresh draws; in d = 2 fresh draws pass the copy test about 1 time in 10. Entered as finding F-001 (proposed, exploratory). Run time 11 s, memory 0.3 GB.
+- 15 Nov 2026, research (continued). Re-read Bonnaire et al. for how they measure the two times: by eye from curves, with no numeric threshold. Proposed mechanical definitions in `docs/research/TIMESCALES.md`: memorisation time from copy share against the measured chance baseline, generalisation time from sliced Wasserstein distance against a measured floor, both fixed before R2. Owner agreed (D-014). No runs, nothing committed.

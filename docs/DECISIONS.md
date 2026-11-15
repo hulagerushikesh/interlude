@@ -177,3 +177,13 @@ Decision:
 - Reproduction R1 is written up as an exploratory finding at the small size the tests use.
 Why: the k^d chance rate is only a guide for real samples; the placeholder time draw put far more weight on low noise than the paper's setup and none above t = 3; R1 costs seconds.
 Revisit if: R2 does not reproduce. The time draw is the first thing to vary.
+
+## D-014  How the generalisation and memorisation times are read
+Date: 2026-11-15
+Decided by: owner, agreeing the research track's proposal ("Yes, agree").
+Decision: the rules in `docs/research/TIMESCALES.md`, fixed before any R2 run.
+- Memorisation time: the first checkpoint at which the lower end of the 95% Wilson interval of the copy share lies above the upper end of the chance baseline's interval (D-013), still true at the next two checkpoints. Used only at d = 8 or above.
+- Generalisation time: the first checkpoint at which the sliced Wasserstein distance to fresh draws is at or below a floor F, still true at the next two checkpoints. F is the largest of 20 distances between two independent sets of fresh draws of the same size.
+- Both are recorded as a bracket between two checkpoints, or as "later than the last checkpoint". The step of the smallest distance, a 10%-of-the-way reading, the train/test loss split and the KL estimate (Bonnaire et al. eq. 28) are reported beside them but do not decide Gate G1.
+Why: Bonnaire et al. read both times by eye, with no numeric threshold (sections 2 and B.2). A rule written before the data cannot be tuned to it. Sliced Wasserstein needs no assumption that the learned score is accurate, which the paper's KL estimate does.
+Revisit if: the floor is never reached for any n at sizes the laptop can train. Any change is a new decision, and every run is then re-read with the new rule.
