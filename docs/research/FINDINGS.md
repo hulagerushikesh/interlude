@@ -23,3 +23,71 @@ Claim: Sampling two equal unit-variance blobs at ±(1, …, 1) with the probabil
 Evidence: `uv run python scripts/r1_exact_scores.py run configs/r1.yaml`, then `... table configs/r1.yaml`; seeds 0, 1, 2; run on library code at commit 28d9c77; the script and config were added in the same commit as this entry; output `results/r1/r1/d{2,8}_seed{0,1,2}.json`. Run time 11 s, memory 0.3 GB.
 Limits: no trained network, so this checks the formulas and the sampler, not learning. The sampler is the deterministic ODE, not the stochastic one of Bonnaire et al. Small n and three seeds only. In d = 8 the measured chance rate (up to 1 in 2,000) is above the k^d guide (about 1 in 6,600), which is why D-013 measures the baseline instead of using the formula; with 2,000 draws, rates this small are poorly resolved.
 Sceptic: not yet.
+
+## F-002  Copying starts later in proportion to n; good samples do not wait for n (confirmation C1, d = 16)
+Status: proposed
+Kind: confirmation
+Claim: Two equal unit-variance blobs at ±(1, …, 1) in d = 16, n = 192, 384, 768, 1,536, seeds 10 to 14 (20 runs, all complete), read by the frozen rules of `ANALYSIS_PLAN.md` sections 4 and 5: the step where copying starts, τ_mem, grows with slope 1.20 against n on log scales (95% range 1.15 to 1.26), while the step where good new samples appear, τ_gen (three quarters of the fall), has slope 0.07 (−0.01 to 0.12); their difference is 1.14 (1.03 to 1.24). All three pass conditions hold, so C1 confirms the claim of Bonnaire et al. (arXiv 2505.17638 v2, section 2 and Fig. 9) in kind. Reported, not deciding: the τ_gen range lies inside −0.25 to 0.25 and contains 0. Across the 20 runs τ_gen lies between 932 and 1,306 steps, and τ_mem / τ_gen between 24 and 435.
+Evidence: `uv run python scripts/c1_read.py --seeds 10 11 12 13 14`; configs `configs/c1_d16_n{192,384,768,1536}.yaml` (`run_kind: confirmation`); checkpoints `results/checkpoints/c1-d16-n{n}-{hash}-s{seed}/`, 89, 104, 114 and 124 per run as planned; output saved unedited to `results/tables/c1/c1_read_seeds10-14.txt` and copied below. Code: not committed; working tree on top of commit 26e4ffa, with `scripts/c1_read.py` sha256 f780375b…dec00c3, last changed 25 Nov 08:48, before the first seed-10 checkpoint at 08:57. Runs 25 to 27 Nov 2026 on the laptop, one at a time; seed 13 n = 192 and seed 14 n = 768 were stopped by the owner and resumed from stored checkpoints (plan section 6), each redoing the one checkpoint being written at the stop. Reading run time 3 s.
+Limits: one synthetic data family, one network, the deterministic ODE sampler (the source adds noise at each step, appendix B), so "in kind" holds for this harness only. Four sizes over a factor of 8, one dimension; nothing here about other d or real data. The τ_gen reading was chosen on the exploratory R2 data; this shows it holds on fresh d, n and seeds, not that it is the only sensible reading. Five seeds give a coarse range (126 distinct resamples). τ_mem is a bracket, fitted through bracket middles; at n = 1,536 seeds 12 and 14 sit one bracket earlier than seeds 10, 11 and 13. Pass condition 2 replaced R2's "contains 0" test after seeing exploratory data (D-025), before any C1 run.
+Sceptic: not yet.
+
+Output of the reading, unedited:
+
+```
+runs: n = 192, 384, 768, 1536; seeds 10, 11, 12, 13, 14
+  seed 10 n   192: tau_mem (27,172, 36,686]  tau_gen 995  (S 3.051, P 0.1797)  tau_mem/tau_gen 32
+      beside: half 666  S/4 658  D-024 (1,600, 1,800]
+  seed 10 n   384: tau_mem (66,872, 90,286]  tau_gen 999  (S 3.201, P 0.1474)  tau_mem/tau_gen 78
+      beside: half 664  S/4 628  D-024 (1,600, 1,800]
+  seed 10 n   768: tau_mem (121,898, 164,578]  tau_gen 1,081  (S 3.015, P 0.1044)  tau_mem/tau_gen 131
+      beside: half 702  S/4 620  D-024 (1,600, 1,800]
+  seed 10 n  1536: tau_mem (405,038, 546,853]  tau_gen 1,148  (S 3.013, P 0.0866)  tau_mem/tau_gen 410
+      beside: half 744  S/4 625  D-024 (1,600, 1,800]
+  seed 11 n   192: tau_mem (27,172, 36,686]  tau_gen 1,306  (S 2.935, P 0.1511)  tau_mem/tau_gen 24
+      beside: half 744  S/4 690  D-024 (1,800, 2,000]
+  seed 11 n   384: tau_mem (66,872, 90,286]  tau_gen 1,073  (S 2.786, P 0.1282)  tau_mem/tau_gen 72
+      beside: half 750  S/4 694  D-024 (1,400, 1,600]
+  seed 11 n   768: tau_mem (121,898, 164,578]  tau_gen 1,076  (S 2.949, P 0.0977)  tau_mem/tau_gen 132
+      beside: half 748  S/4 637  D-024 (1,600, 1,800]
+  seed 11 n  1536: tau_mem (405,038, 546,853]  tau_gen 1,082  (S 2.842, P 0.0895)  tau_mem/tau_gen 435
+      beside: half 779  S/4 644  D-024 (1,400, 1,600]
+  seed 12 n   192: tau_mem (27,172, 36,686]  tau_gen 952  (S 2.725, P 0.1928)  tau_mem/tau_gen 33
+      beside: half 646  S/4 673  D-024 (1,200, 1,400]
+  seed 12 n   384: tau_mem (66,872, 90,286]  tau_gen 1,025  (S 2.826, P 0.1375)  tau_mem/tau_gen 76
+      beside: half 685  S/4 641  D-024 (1,400, 1,600]
+  seed 12 n   768: tau_mem (121,898, 164,578]  tau_gen 1,052  (S 2.887, P 0.1097)  tau_mem/tau_gen 135
+      beside: half 702  S/4 610  D-024 (2,000, 2,200]
+  seed 12 n  1536: tau_mem (300,000, 405,038]  tau_gen 1,202  (S 2.801, P 0.0833)  tau_mem/tau_gen 290
+      beside: half 758  S/4 614  D-024 (1,800, 2,000]
+  seed 13 n   192: tau_mem (27,172, 36,686]  tau_gen 968  (S 2.802, P 0.2015)  tau_mem/tau_gen 33
+      beside: half 714  S/4 733  D-024 (1,400, 1,600]
+  seed 13 n   384: tau_mem (66,872, 90,286]  tau_gen 1,018  (S 2.838, P 0.1585)  tau_mem/tau_gen 76
+      beside: half 714  S/4 697  D-024 (1,400, 1,600]
+  seed 13 n   768: tau_mem (121,898, 164,578]  tau_gen 1,143  (S 2.888, P 0.1026)  tau_mem/tau_gen 124
+      beside: half 757  S/4 668  D-024 (1,600, 1,800]
+  seed 13 n  1536: tau_mem (405,038, 546,853]  tau_gen 1,170  (S 2.826, P 0.0922)  tau_mem/tau_gen 402
+      beside: half 775  S/4 677  D-024 (1,600, 1,800]
+  seed 14 n   192: tau_mem (27,172, 36,686]  tau_gen 932  (S 3.096, P 0.1987)  tau_mem/tau_gen 34
+      beside: half 676  S/4 680  D-024 (1,400, 1,600]
+  seed 14 n   384: tau_mem (66,872, 90,286]  tau_gen 1,129  (S 3.237, P 0.1325)  tau_mem/tau_gen 69
+      beside: half 724  S/4 657  D-024 (2,000, 2,200]
+  seed 14 n   768: tau_mem (121,898, 164,578]  tau_gen 1,145  (S 2.954, P 0.1022)  tau_mem/tau_gen 124
+      beside: half 774  S/4 687  D-024 (1,600, 1,800]
+  seed 14 n  1536: tau_mem (300,000, 405,038]  tau_gen 1,306  (S 3.016, P 0.0748)  tau_mem/tau_gen 267
+      beside: half 798  S/4 665  D-024 (1,800, 2,000]
+slopes of log tau against log n
+  tau_mem                    1.20   95% range 1.15 to 1.26
+  tau_gen (three quarters)   0.07   95% range -0.01 to 0.12
+  half the fall              0.05   95% range 0.04 to 0.07
+  S/4                        -0.03   95% range -0.04 to -0.02
+  tau_mem - tau_gen          1.14   95% range 1.03 to 1.24
+pass conditions (ANALYSIS_PLAN.md, section 5)
+  1. tau_mem range above 0.5:              PASS
+  2. tau_gen range inside -0.5 to 0.5:     PASS
+  3. difference range above 0.5:           PASS
+  C1 CONFIRMS the claim in kind
+reported, not deciding:
+  tau_gen range inside -0.25 to 0.25: yes
+  tau_gen range contains 0: yes
+```
