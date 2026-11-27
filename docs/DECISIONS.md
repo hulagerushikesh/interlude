@@ -284,3 +284,71 @@ Pilot estimates (`interlude plan`, after several timing runs had warmed the lapt
 Alternatives: keep D-015's guesses (a pilot on a network that differs from the source's in three places says less about the paper); feed the code a time-based input (not what the authors run); make "equal" the only draw for two blobs (would change R1's training sets if R1 were re-run).
 Why: R-006, R2.
 Revisit if: the authors' code changes after de6d4c3; the fractional step between whole steps turns out to matter (it can be checked by sampling with whole steps only).
+
+## D-021  The training loss is the mean over points and coordinates (R-007)
+Date: 2026-11-17
+Decided by: build, doing request R-007, which the owner approved ("Yes, send it").
+Decision: `noise_guess_loss` in `train/loop.py` now returns the mean of all n × d squared entries of (eps_guess − eps), as PyTorch's `nn.MSELoss()` does in the authors' code (commit de6d4c3). Before, it summed over the d coordinates and averaged over points, so it was exactly d times larger (8 times at d = 8). Under SGD with momentum and no weight decay that is the same as an 8 times larger learning rate (derived in R-007). The function that minimises the loss is unchanged, because a constant factor does not move the minimum. A test checks on a fixed input that the new loss equals the old one divided by d and equals `nn.MSELoss()`.
+- Everything stored before this change (the R2 pilot `r2-pilot-n128-c434f8bad8dc-s0`, the n = 1024 check `r2-check-n1024-e74d14557bff-s0`, their checkpoints and tables, and every speed measurement) was made with the old loss and is left as it is. Speeds are unaffected: the work per step is the same.
+- The score-error measurements (D-018, D-019) already divide by d, so they were per coordinate before and need no change.
+- Run ids: `config.run_id` is the config's name plus a hash of the config's settings and the seed. It does not depend on the code version, so this change does not change any run id by itself. Running an unchanged config again would give the old run id; `interlude run` would then find the old run's stored parts and resume from or skip them instead of starting fresh. A rerun under the new loss therefore needs a new config (a new name, or any changed setting), as the hard rule "a changed config is a new run" already asks. Build did not change how run ids are made.
+Alternatives: keep the summed loss and divide the learning rate by d in the configs (same training under plain SGD, but every learning rate in the configs would then differ from the source's numbers, and the stored loss values would stay d times the authors'); add the code version to the run id (would protect against this kind of mix-up in future, but changes every run id and how stored runs are found, so it is a separate decision for the owner).
+Why: R-007; R2 copied six to seven times earlier than the source's Fig. 9, and the 8 times step size is the leading candidate.
+Revisit if: the optimiser gains weight decay or becomes adaptive (Adam), where the loss scale and the learning rate are no longer interchangeable; the owner wants the code version in run ids.
+
+## D-022  The generalisation time is read where sample quality stops improving
+Date: 2026-11-17
+Decided by: owner, agreeing the research track's proposal ("Yes, agree").
+Decision: the generalisation time rule of D-014 is replaced by the one in `docs/research/TIMESCALES.md`, "Proposed change to the generalisation time, 17 November 2026".
+- W_min is the smallest sliced Wasserstein distance W(τ) over the checkpoints up to the start of the τ_mem bracket, or over all checkpoints if there is no τ_mem.
+- δ is the largest minus the smallest of the 20 floor distances drawn for F.
+- τ_gen is the first checkpoint with W(τ) ≤ W_min + δ that still holds at the next two checkpoints, recorded as a bracket or as "later than the last checkpoint".
+- The memorisation rule of D-014 is unchanged.
+- D-014's absolute reading (W ≤ F) and the n-aware readings of `scripts/r2_gen_bar.py` are reported beside it but do not decide Gate G1.
+- Every run is read with this rule from now on, including the three exploratory runs already stored. No run keeps a D-014 reading of τ_gen as its result.
+Alternatives: keep D-014, which no model learned from these n can pass (the two-Gaussian fit to the same points misses F threefold at n = 128), and end R2 as untestable; read τ_gen from KL, which is measured only every fourth checkpoint (D-018).
+Why: D-014's revisit clause was met: W never reached F in any of the three runs. The source reads τ_gen as the time quality reaches its minimum (section 2; appendix B.2), not a fixed bar. G1 asks about timing.
+Revisit if: W moves between neighbouring checkpoints by much more than δ, so the guard is never met; any change is again a new decision and every run is re-read.
+
+## D-023  Sample quality is averaged over groups of five neighbouring checkpoints
+Date: 2026-11-17
+Decided by: owner ("Yes, use groups"), choosing to use groups although the wobble diagnostic missed the rule fixed in advance. It missed on the favourable side: block means varied 0.63 times what independence predicts, against a window of 0.67 to 1.5. This is a recorded departure from that rule. The schedule and reading below are the research track's detail of that choice, written before any grouped run.
+Decision: D-022's δ and single-checkpoint reading are replaced, for R2 stage 2, by grouped checkpoints (`docs/research/TIMESCALES.md`, "Checkpoint wobble").
+- Schedule: a checkpoint every 1,000 steps from 1,000 to 15,000, then five checkpoints 1,000 apart (centre − 2,000 to centre + 2,000) around each stage-2 grid step from 20,126 on. Configs `configs/r2_stage2g_n{256,512,1024,2048}.yaml`; the other settings are those of stage 2.
+- A group is any five stored checkpoints 1,000 apart; its value C is their mean W.
+- τ_mem: D-014, unchanged, read on the group centres in order.
+- Tolerance: within each group remove a straight line in step from the five W values. Pool the leftover variance (3 degrees of freedom each) over non-overlapping groups before the τ_mem bracket. With s its square root, the tolerance is 2√2·s/√5, two standard errors of the difference of two group means (derived, standard).
+- τ_gen: the first centre whose C is within the tolerance of the mean C of the later centres before the τ_mem bracket (quality no longer measurably worse than what follows), still true at the next two centres. It is recorded as a bracket of centres, or as "later than". `scripts/r2_read_groups.py` applies it.
+- Not "within the tolerance of the smallest C". The smallest of many noisy means sits below the plateau by chance. On the diagnostic run that reading jumped from about 3,000 to about 27,000 steps when the tolerance was halved, while the later-mean reading stays between 3,000 and 4,000 from half to twice the tolerance. This choice was made after seeing the diagnostic, and no grouped run existed then.
+- Reported beside it, not deciding Gate G1: half and twice the tolerance, the smallest C, and D-022 read on single checkpoints at the centres.
+- The four ungrouped seed-0 stage-2 runs (three finished, n = 2048 never started) and the diagnostic stay recorded as they are. They are not replaced or dropped.
+Alternatives: follow the advance rule as written, read τ_mem only and report τ_gen as unreadable at these sizes; smooth the stored log-grid runs (fragile: doubling the tolerance moved n = 1024 from about 30,000 to about 1,000 steps, `scripts/r2_gen_wobble.py`).
+Why: the wobble comes mostly from the network (4.3, 1.7 and 1.2 times δ at n = 256, 512 and 1024). Neighbours 1,000 steps apart are uncorrelated (lag-1 −0.08) and averaging steadies W at least as much as independence predicts (`scripts/r2_wobble_check.py`, one exploratory run). The authors read densely spaced curves by eye, with checkpoints every 5,000 steps (cited from their code).
+Known limit: the tolerance still grows with the wobble, which is larger at small n. That tilts τ_gen earlier at small n. Averaging makes the tilt about √5 smaller but does not remove it, and the G1 reading reports this caveat.
+Revisit if: within-group leftovers are clearly correlated in the grouped runs, or the half and twice readings disagree by more than one grid step at most n.
+
+## D-024  τ_gen is read from early runs against the level of the later grid groups
+Date: 2026-11-18
+Decided by: owner ("you can run now", agreeing the plan in `docs/research/R2_DESIGN.md`, "Early runs for τ_gen", and approving the four seed-0 early runs).
+Decision: for R2 stage 2, τ_gen is read from an early-only run plus its grouped run (D-023), by `scripts/r2_read_early.py`, written before any early run was read.
+- Early runs: `configs/r2_early_n{256,512,1024,2048}.yaml`, the grouped runs' settings with a checkpoint every 200 steps from 200 to 6,000. The same seed and settings retrace the grouped run's training; the largest W difference at the shared steps is reported and should be 0.
+- Centres: groups of five 200 steps apart, centres 600 to 5,600, then the grouped run's centres after 5,600.
+- Level P: the mean group value C over the grouped run's grid centres (20,126 on) before the τ_mem bracket.
+- τ_gen: the first centre whose C is within the grouped run's D-023 tolerance of P, still true at the next two centres. τ_mem stays D-014 on the grouped run.
+- Reported beside it, not deciding Gate G1: half and twice the tolerance, the D-023 reading on the merged centres.
+Alternatives: keep D-023 and report τ_gen as an upper bound of 3,000 steps at every n (no G1 slope); weight the D-023 later-mean by time.
+Why: under D-023 τ_gen was at or before the first group centre at every n (seed 0), because quality settles early and the later-mean leans on the many early groups. Chosen after seed 0 was seen, so seed 0 under D-024 is exploratory; seeds 1 to 4 under the same fixed rule are what G1 rests on.
+Known limit: the tolerance still grows with the wobble at small n; at n = 256 the level rests on two grid groups; 200-step groups may wobble less independently than the 1,000-step groups the tolerance comes from.
+Revisit if: the early and grouped runs differ at shared steps, or the half and twice readings disagree by more than two early centres at most n.
+
+## D-025  After G1, confirm the two clocks at d = 16 (option C)
+Date: 2026-11-24
+Decided by: research track, on the owner's delegation ("choose whatever good - And I'm not in hurry and we can perform whatever possible on this laptop - we can spend time we just started with this and also we can run big runs at night"). The pass conditions in `ANALYSIS_PLAN.md` section 5 still need the owner's approval before seed 10 starts.
+Decision: option C of `G1_OPTIONS.md`.
+- G1 stays recorded as "not reproduced in kind by the advance rule" (τ_mem matches; τ_gen range 0.05 to 0.46 misses 0). Nothing in R2 is re-labelled.
+- A confirmation, C1, is planned in `docs/research/ANALYSIS_PLAN.md`: d = 16, n = 192 to 1,536, seeds 10 to 14, after one pilot (seed 100, excluded) that fixes only run length and checkpoint spacing.
+- τ_gen is read without a tolerance: the step where W has made three quarters of its log-scale fall from step 200 to the settled level P. Chosen on the R2 runs (`scripts/r2_drop_time.py`, exploratory).
+- Proposed pass rule for τ_gen: slope range inside −0.5 to 0.5 and slope gap to τ_mem above 0.5, instead of R2's "contains 0", which the exploration showed tests measurement precision rather than the claim.
+Alternatives: A, move to Phase 3 with the caveat (cheaper, but departs from spec section 6 and leaves τ_gen unresolved); B2, a stochastic sampler first (B1 pointed at the reading rule, not the sampler); more d = 8 seeds (would stop when the answer looks good).
+Why: C is the only route to a non-exploratory claim, the owner has night-time laptop hours, and spec section 6 asks to settle the harness question before moving on. B1 showed the obstacle is the reading rule, which a fresh, pre-written rule can fix.
+Revisit if: the pilot shows no copying by 300,000 steps at n = 384, or τ_gen is undefined there (ANALYSIS_PLAN.md, rule 2.3); the confirmation would take more than about eight nights.
