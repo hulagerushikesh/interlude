@@ -149,6 +149,26 @@ def test_loss_is_zero_for_a_perfect_guess() -> None:
     assert noise_guess_loss(Oracle(2), x0, t, eps).item() == pytest.approx(0.0, abs=1e-20)
 
 
+def test_loss_is_the_mean_over_points_and_coordinates() -> None:
+    """R-007, D-021: the loss averages all n x d squared entries, like nn.MSELoss().
+
+    On a fixed input it equals the old loss (summed over coordinates, then
+    averaged over points) divided by d.
+    """
+    n, d = 7, 8
+    x0 = torch.randn(n, d, generator=generator_for(0, "test-x0"), dtype=torch.float64)
+    eps = torch.randn(n, d, generator=generator_for(0, "test-eps"), dtype=torch.float64)
+    t = torch.linspace(0.1, 2.0, n, dtype=torch.float64)
+    init = generator_for(0, "test-init")
+    model = build_score_net(d, init, width=16, blocks=2, dtype=torch.float64)
+    a, s = scales(t)
+    guess = model(a[:, None] * x0 + s[:, None] * eps, t).detach()
+    old = (guess - eps).pow(2).sum(dim=1).mean().item()
+    new = noise_guess_loss(model, x0, t, eps).item()
+    assert new == pytest.approx(old / d, rel=1e-12)
+    assert new == pytest.approx(torch.nn.MSELoss()(guess, eps).item(), rel=1e-12)
+
+
 def test_training_is_repeatable_and_lowers_the_loss() -> None:
     train_set = torch.tensor([[2.0, 0.0], [-2.0, 0.0], [0.0, 2.0]], dtype=torch.float64)
 

@@ -4,7 +4,12 @@ One step: take every training point x_0, pick a time t for it, add noise
 x_t = a_t x_0 + s_t eps, ask the network to guess eps, and nudge the weights
 to shrink the average squared miss
 
-    loss = mean over points of |eps_guess(x_t, t) - eps|^2.
+    loss = mean over points and coordinates of (eps_guess(x_t, t) - eps)^2,
+
+that is, the mean of all n x d squared entries, as PyTorch's `nn.MSELoss()`
+computes it in the authors' code (D-021, R-007). Until 17 Nov 2026 the loss
+was summed over the d coordinates and averaged over points only, d times
+larger; runs and checkpoints made before then used that older loss.
 
 The function that minimises this loss exactly, over the fixed training set,
 is the copying score (in its noise-guess form). That is why a network trained
@@ -75,10 +80,13 @@ def log_uniform_draw(t_low: float, t_high: float) -> TimeDraw:
 def noise_guess_loss(
     model: ScoreNet, x0: torch.Tensor, t: torch.Tensor, eps: torch.Tensor
 ) -> torch.Tensor:
-    """Mean over points of |eps_guess(a_t x_0 + s_t eps, t) - eps|^2."""
+    """Mean over all n x d entries of (eps_guess(a_t x_0 + s_t eps, t) - eps)^2.
+
+    Points and coordinates are averaged together, like `nn.MSELoss()` (D-021).
+    """
     a, s = scales(t.to(torch.float64))
     x_t = (a[:, None] * x0 + s[:, None] * eps).to(x0.dtype)
-    return (model(x_t, t) - eps).pow(2).sum(dim=1).mean()
+    return (model(x_t, t) - eps).pow(2).mean()
 
 
 def log_spaced_steps(last: int, count: int) -> list[int]:
