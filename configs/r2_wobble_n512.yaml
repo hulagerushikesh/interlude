@@ -1,0 +1,65 @@
+# R2 diagnostic (docs/research/TIMESCALES.md, "Checkpoint wobble", 17 Nov), n = 512.
+# Exploratory. Same settings as configs/r2_stage2_n512.yaml except the
+# checkpoints: every 1,000 steps from 1,000 to 40,000, the stretch before
+# copying starts at n = 512 (tau_mem in (66,872, 90,286], seed 0). Purpose:
+# measure how much sample quality wobbles from one checkpoint to the next and
+# whether checkpoints 1,000 steps apart wobble independently, which decides
+# whether averaging nearby checkpoints can steady the generalisation time.
+#
+#   uv run interlude plan configs/r2_wobble_n512.yaml --seed 0   # estimate only
+#   uv run interlude run  configs/r2_wobble_n512.yaml --seed 0   # needs the owner's approval
+#
+# Every number below comes from Bonnaire et al. (arXiv 2505.17638 v2)
+# appendix B or from a decision; the source of each is in its comment.
+
+name: r2-wobble-n512
+run_kind: exploratory
+
+data:
+  n: 512                 # stage 2 range, 256 to 2048 (Fig. 9; R2_DESIGN revision)
+  mixture:                # two equal unit-variance blobs at +/-(1, ..., 1), d = 8 (eq. 23)
+    kind: gaussian_mixture
+    weights: [0.5, 0.5]
+    means:
+      - [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      - [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]
+    stds: [1.0, 1.0]
+  split: equal            # exactly n/2 points per blob, as in the authors' code (R-006 e, D-020)
+
+process:
+  kind: vp
+  times: [1.0]            # required by the schema; not used by the train kind (D-019)
+
+training_noise:
+  mode: fresh             # new noise at every step (G0_RECOMMENDATION.md, N1)
+
+experiment:
+  kind: train
+  width: 128              # W = 128, three residual blocks, 102,024 parameters (B.1; D-015)
+  blocks: 3
+  precision: single       # speeds in D-015 are single precision
+  optimiser:              # full-batch SGD, learning rate 6e-3, momentum 0.95 (appendix B)
+    kind: sgd
+    learning_rate: 0.006
+    momentum: 0.95
+  # 40 checkpoints, every 1,000 steps from 1,000 to 40,000 (diagnostic grid).
+  checkpoint_steps: [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000,
+    13000, 14000, 15000, 16000, 17000, 18000, 19000, 20000, 21000, 22000, 23000,
+    24000, 25000, 26000, 27000, 28000, 29000, 30000, 31000, 32000, 33000, 34000,
+    35000, 36000, 37000, 38000, 39000, 40000]
+  samples: 10000          # M (D-018)
+  sampler:                # probability-flow ODE (spec 4.4); the source's sampler is stochastic (C3)
+    t_start: 3.0          # a_t is about 0.05 here (D-016)
+    t_end: 0.0001
+    steps: 300
+  copy_threshold: 0.3333333333333333   # k = 1/3, eq. 6
+  time_draw:
+    kind: ddpm            # DDPM steps 1 to 999, evenly (D-013, D-020)
+  measure:                # D-018 values, written out so the record is complete
+    score_t_low: 0.001
+    score_t_high: 3.0
+    score_levels: 16
+    eval_points: 1024
+    sw_directions: 512
+    sw_floor_sets: 20
+    kl_every: 4
