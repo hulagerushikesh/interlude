@@ -388,3 +388,16 @@ Alternatives: the participation-ratio definition (G0 addendum, cited from C5 eq.
 Why: simple, already computed from stored results, and close to the meaning in the plan (levels where the two reference scores differ enough to tell families apart).
 Known limit: chosen after seed 0 of stage 1 was seen, so seed 0 is exploratory under it (stage 1 is exploratory anyway). The share 0.1 is a round number, not derived. The band can differ from run to run.
 Revisit if: at some seed or n the band holds fewer than 3 levels, or the H1 reading changes sign when the share is 0.05 or 0.2 (to be reported beside the main reading, not used to choose).
+
+## D-029  H1 is closed as not supported in this setting; stage 2 does not run; H2 is next
+Date: 2026-12-16
+Decided by: research track, on the owner's instructions ("give me the H1 verdict after the push", "start H2 after the verdict").
+Decision:
+- H1's stop condition (`HYPOTHESES.md`) is read as met: on noised fresh points in the D-028 band, at three values of n (512, 1,024, 2,048) and five seeds, no family's average over seeds is below the baseline's (F-003).
+- At n = 256 the fitted mixture does beat the baseline in 5 of 5 seeds (0.793 against 0.826). This is reported with the verdict. It is not enough for P1a, which names an average over the band and seeds, and it disappears when checkpoints count by log step or the band share is 0.2.
+- `H1_PLAN.md` stage 2 (confirmation) does not run: it was for a pass in stage 1.
+- The label stays exploratory. "Not supported" means these four one-knob descriptions do not describe this network better than a mix of the two exact scores. It does not show that no simple description exists.
+Alternatives: hold H1 open and test n below 256, where the mixture's win is largest; confirm the n = 256 result on new seeds; add families fitted to the true distribution.
+Why: three families lose in all 20 runs, the fourth wins at one n of four, and each alternative would be a new hypothesis suggested by the data, not a test of this one.
+Known limit: one data family (two blobs), one network, d = 8. At band share 0.05 the mixture also wins, narrowly, at n = 512 (0.873 against 0.883), so the literal count of three n depends on the band rule, which was fixed on 28 Nov after seed 0 was seen.
+Revisit if: the sceptic pass on F-003 finds an error, or H2 or H3 gives an independent reason to expect a small-n effect.

@@ -87,3 +87,7 @@ From that *(derived, rough)*:
 1. Gate G1 (Phase 3 cannot start before it).
 2. Approval of this plan's order: reading, then the build request for the formulas, then the 70-minute pilot.
 3. The informative-band definition, before stage 2. Done 28 Nov (D-028).
+
+## 10. Outcome of stage 1, 16 December 2026
+
+All four families were read on all 20 runs. H1 is not supported in this setting (D-029, F-003), so stage 2 does not run.

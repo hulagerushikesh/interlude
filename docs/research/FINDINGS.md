@@ -91,3 +91,11 @@ reported, not deciding:
   tau_gen range inside -0.25 to 0.25: yes
   tau_gen range contains 0: yes
 ```
+
+## F-003  No one-knob smoothing of the training set describes the network in the window better than a mix of the true and copying scores (H1, stage 1)
+Status: proposed
+Kind: exploratory
+Claim: Two equal unit-variance blobs at ±(1, …, 1) in d = 8, n = 256, 512, 1,024, 2,048, seeds 0 to 4 (20 stored R2 runs), on noised fresh points, in the noise band of D-028 and between each run's τ_gen and τ_mem: the mean unexplained share of (network − true score) is 0.826, 0.866, 0.889, 0.901 for the baseline (a fitted mix of the true and copying scores; 0 explains all, 1 nothing). Blurring the training set leaves 1.42 to 2.77, smoothing the copying score over positions 5,341 to 16,124, and tempering its weights 6,934 to 24,096: each worse than the baseline in all 20 runs. A fitted K-component mixture leaves 0.793, 0.870, 0.910, 0.933: better than the baseline in 5, 2, 1 and 1 of 5 seeds, and on average only at n = 256.
+Evidence: `uv run python scripts/h1_read_stop.py --seeds 0 1 2 3 4` and `uv run python scripts/h1_read_stage1.py --seeds 0 1 2 3 4`, commit 2cc7948; tables made by `scripts/h1_pilot.py`, `h1_family4.py`, `h1_family3.py` and `h1_family2.py` (seed 0, n = 256 with 42 widths and 64 draws; the other 19 with `--coarse --draws 32`) from configs `configs/r2_stage2g_n{256,512,1024,2048}.yaml`; output `results/tables/h1/stop_read_seeds0-4.txt` and `stage1_read_seeds0-4.txt`. Families 2 and 3 equal the stored copying score at h = 0 and T = 1 in every cell.
+Limits: exploratory: the reading rules were written after per-seed summaries had been seen. The n = 256 win is not robust (it disappears when checkpoints count by log step, 0.817 against 0.814, or at band share 0.2, 0.836 against 0.788), and at band share 0.05 the mixture also wins narrowly at n = 512. The baseline is given the true score, which the families are not, so it is a hard comparison by design. It leaves over 80% unexplained itself, so most of what the network does differently from the true score is described by none of the five. One data family, one network, one dimension.
+Sceptic: not yet.

@@ -50,7 +50,7 @@ Baseline: λ × copying score + (1 − λ) × true score, with λ fitted.
 
 **Scope note.** Shape datasets (circle, sphere, sheet) are excluded from the first test because isotropic families are expected to fail there for a known reason (A1). They return only with a direction-aware family.
 
-**Status.** Open. Wording accepted at Gate G0, 14 November 2026.
+**Status.** Not supported in this setting, 16 December 2026 (D-029, F-003; exploratory, no sceptic pass yet). Stage 1 covered d = 8, four n, five seeds, all four families. At n = 512, 1,024 and 2,048 no family beats the baseline on the average P1a names, which meets the stop condition. The fitted mixture does beat it at n = 256, slightly, and that win depends on how the average is taken. Wording accepted at Gate G0, 14 November 2026.
 
 ---
 
@@ -114,3 +114,4 @@ Baseline: λ × copying score + (1 − λ) × true score, with λ fitted.
 - 0.2, 13 Nov 2026: proposals after Phase 0 reading. H1 turned into a comparison of families with a floor-then-drop prediction. H2 given two falsifiable predictions and a fixed search grid. H3 restricted to the informative band and turned into a test of published scalings.
 - 14 Nov 2026: version 0.2 accepted by the owner at Gate G0 (D-005). No change to the wording.
 - 0.3, 14 Nov 2026: H3 made two-sided after the second reading pass (D-008). Version 0.2 of H3 read: "the training time at which ρ first exceeds one half grows as the noise level falls, as a power law in the noise standard deviation", with P3a requiring a negative slope. H1 and H2 unchanged.
+- 16 Dec 2026: H1 status set to "not supported in this setting" after stage 1 (D-029). No change to any wording.
