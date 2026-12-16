@@ -95,3 +95,58 @@ def isotropic_variance(a: float, s: float, h: float) -> float:
             "a^2 h^2 + s^2 must be positive: with no noise and no blur the score is undefined"
         )
     return variance
+
+
+# Log densities for families 2 to 4 of H1 (request R-008). Each exists so that
+# the matching score in `families.py` can be checked by automatic
+# differentiation; constants that do not depend on x are left out.
+
+
+def log_density_led_kde(
+    x: torch.Tensor, train: torch.Tensor, a: float, s: float, h: float, draws: torch.Tensor
+) -> torch.Tensor:
+    """Family 2's log density, up to a constant, averaged over the given draws.
+
+    (1/D) sum_k log p_copy(x + a h u_k), where p_copy is the noised training set
+    (1/n) sum_i N(.; a x_i, s^2 I). This is the VP LED-KDE of Gabriel et al.
+    (arXiv 2505.22841, Definition 1) with the average over u taken over the
+    draws, and without its normalising constant Z (which does not depend on x).
+    """
+    require_float64(x=x, train=train, draws=draws)
+    total = torch.zeros(x.shape[0], dtype=torch.float64)
+    for u in draws:
+        total = total + log_density_smoothed(x + a * h * u, train, a, s, h=0.0)
+    return total / draws.shape[0]
+
+
+def log_density_tempered(
+    x: torch.Tensor, train: torch.Tensor, a: float, s: float, temperature: float
+) -> torch.Tensor:
+    """Family 3's log density, up to a constant: T log sum_i exp(-|x - a x_i|^2 / (2 T s^2)).
+
+    Derived in `families.score_tempered`: its gradient is the tempered score.
+    """
+    require_float64(x=x, train=train)
+    squared = (x[:, None, :] - a * train[None, :, :]).pow(2).sum(-1)
+    return temperature * torch.logsumexp(-squared / (2.0 * temperature * s**2), dim=1)
+
+
+def log_density_mixture(
+    x: torch.Tensor,
+    weights: torch.Tensor,
+    means: torch.Tensor,
+    covariances: torch.Tensor,
+    a: float,
+    s: float,
+) -> torch.Tensor:
+    """log sum_k w_k N(x; a mu_k, a^2 Sigma_k + s^2 I), where Sigma_k may be singular.
+
+    The same density as `log_density_true`, for family 4's fitted mixtures,
+    whose covariances `GaussianMixture` would refuse. Needs s > 0.
+    """
+    require_float64(x=x)
+    d = x.shape[1]
+    noised = a**2 * covariances + s**2 * torch.eye(d, dtype=torch.float64)
+    factors = torch.linalg.cholesky(noised)
+    log_terms = torch.log(weights)[None, :] + component_log_densities(x, a * means, factors)
+    return torch.logsumexp(log_terms, dim=1)

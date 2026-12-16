@@ -120,6 +120,7 @@ uv run interlude plan configs/fake.yaml --seed 0   # what would run and for how 
 uv run interlude run  configs/fake.yaml --seed 0   # run it; resumes if interrupted; --seed is required
 uv run interlude time-training  # training steps per second on this machine; saves nothing
 uv run interlude time-training --sizes 4096 --sustain-minutes 20   # does the laptop slow as it warms?
+uv run interlude time-families  # seconds per call of each H1 reference score, about 10 seconds; saves nothing
 uv run python scripts/r1_exact_scores.py run configs/r1.yaml     # reproduction R1, about 11 seconds
 uv run python scripts/r1_exact_scores.py table configs/r1.yaml   # the numbers behind finding F-001
 uv run pre-commit install       # once per clone: lint, format and type checks before each commit

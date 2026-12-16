@@ -6,6 +6,7 @@ interlude run  <config> --seed N     run it, resuming if it was interrupted
 A config's experiment kind picks what runs: "fake" checks the pipeline without
 training (writes under results/fake/); "train" trains the network (train/run.py).
 interlude time-training              measure training speed on this machine; saves nothing
+interlude time-families              seconds per call of each H1 reference score; saves nothing
 """
 
 import argparse
@@ -15,6 +16,7 @@ from pathlib import Path
 
 from interlude import fake
 from interlude.config import RunConfig, load_config
+from interlude.exact import timing as families_timing
 from interlude.fake import LONG_RUN_SECONDS, fake_root
 from interlude.store.records import ALL_TABLES
 from interlude.train import bench, run
@@ -53,10 +55,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="instead: time the largest size minute by minute, to see whether the machine slows",
     )
     timing.add_argument("--precision", choices=sorted(bench.PRECISIONS), default="single")
+    families = commands.add_parser(
+        "time-families",
+        help="seconds per call of each H1 reference score on this machine; saves nothing",
+    )
+    families.add_argument("--sizes", type=int, nargs="+", default=[512, 2048])
+    families.add_argument("--points", type=int, default=1024, help="points scored per call")
+    families.add_argument("--dimension", type=int, default=8)
+    families.add_argument("--draws", type=int, default=64, help="family 2's draws per point")
+    families.add_argument("--ks", type=int, nargs="+", default=[2, 8, 64])
+    families.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args(argv)
 
     if args.command == "time-training":
         return time_training(args)
+    if args.command == "time-families":
+        return time_families(args)
 
     config = load_config(args.config)
     training = config.experiment.kind == "train"
@@ -120,6 +134,20 @@ def time_training(args: argparse.Namespace) -> int:
         print(
             f"{timing.n:6d}  {timing.precision:9s}  {timing.steps_per_second:16.1f}  {hours:23.2f}"
         )
+    return 0
+
+
+def time_families(args: argparse.Namespace) -> int:
+    """Time the H1 reference scores. Takes about 10 seconds at the default sizes."""
+    print(
+        f"Timing H1 reference scores: {args.points} points, d = {args.dimension}, "
+        f"best of {args.repeats} calls, double precision. Saves nothing."
+    )
+    print("     n  family                              seconds per call")
+    for timing in families_timing.time_families(
+        args.sizes, args.points, args.dimension, args.draws, args.ks, args.repeats
+    ):
+        print(f"{timing.n:6d}  {timing.family:34s}  {timing.seconds:16.4f}")
     return 0
 
 
