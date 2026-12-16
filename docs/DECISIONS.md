@@ -352,3 +352,39 @@ Decision: option C of `G1_OPTIONS.md`.
 Alternatives: A, move to Phase 3 with the caveat (cheaper, but departs from spec section 6 and leaves τ_gen unresolved); B2, a stochastic sampler first (B1 pointed at the reading rule, not the sampler); more d = 8 seeds (would stop when the answer looks good).
 Why: C is the only route to a non-exploratory claim, the owner has night-time laptop hours, and spec section 6 asks to settle the harness question before moving on. B1 showed the obstacle is the reading rule, which a fresh, pre-written rule can fix.
 Revisit if: the pilot shows no copying by 300,000 steps at n = 384, or τ_gen is undefined there (ANALYSIS_PLAN.md, rule 2.3); the confirmation would take more than about eight nights.
+
+## D-026  Gate G1 passed; Phase 3 starts with H1
+Date: 2026-11-27
+Decided by: owner ("Pass G1, approve", in reply to the ask "Do you pass Gate G1 and approve the H1 plan's order?").
+Decision:
+- Gate G1 is passed on the strength of F-002 (confirmation C1, sceptic-passed 27 Nov): at d = 16, copying starts later in proportion to n (τ_mem slope 1.20, 95% range 1.15 to 1.26) while good samples barely wait for n (τ_gen slope 0.07, −0.01 to 0.12). R2 at d = 8 stays recorded as exploratory and, by its own advance rule, not reproduced (D-025); nothing there is re-labelled.
+- Phase 3 starts. H1 goes first, in the order of `docs/research/H1_PLAN.md`: the readings listed in `RELATED_WORK.md` part F, then a build request for families 2 to 4 with tests (R-008), then an exploratory pilot on the stored R2 runs. The pilot (about 70 minutes) still needs its own approval when it is ready.
+- R1 and R3 are not finished (Phase 2 lists them). G1 as written in spec section 6 asks only about R2, so they do not block it; they stay open on the checklist.
+Alternatives: hold G1 until R3 is done; run more d = 8 seeds under the R2 rule.
+Why: spec section 6 defines G1 by R2 alone, and the confirmation answers it under a rule fixed before its data.
+Known limit: one data family, one network, the smooth ODE sampler (F-002 limits).
+
+## D-027  How families 2 to 4 of H1 are built (R-008)
+Date: 2026-11-27
+Decided by: build track, within request R-008. Choices the papers leave open or that VP form forces; none changes what H1 measures.
+Decision:
+- Family 2 (Gabriel et al. arXiv 2505.22841, section 4, Definition 1): h is the standard deviation of the position average and is measured in clean-data units, so in x_t space the blob has width a_t h. That makes h the same kind of number as family 1's blur. The paper's G_h has variance h, and has no drift (VE). Since H1 fits h separately at each noise level, a width in x_t units would give the same scores with h relabelled by a_t.
+- Family 2 has no closed form, so the average over positions uses D Gaussian draws in ± pairs, fixed by the seed (stream "family2-draws"). The draw count is the caller's choice; the timing default is 64.
+- Family 3 (Zhou, Zhang, Wright arXiv 2601.19285, section 3.2): one temperature T for all training points at a given noise level. Their per-shell temperatures and the −(d − 2) ln σ term drop out because our copying score has one noise level per time.
+- Family 4 (Wang and Vastola arXiv 2412.09726, appendix A.5): full-batch Lloyd k-means with k-means++ starts, in torch, stream "fit-mixture-K{K}" from the run's seed. The paper used scikit-learn's mini-batch k-means (batch 2,048, seed 0). A cluster's covariance divides by its size N_i, not N_i − 1, so a one-point cluster has zero spread and K = n is exactly the copying score. No ridge is added; a_t² Σ + s_t² I is positive definite whenever s_t > 0. An emptied cluster takes the point farthest from its own centre.
+Alternatives: h in x_t units; a fixed quadrature for family 2 (feasible only in d = 2); scikit-learn (a new dependency); divisor N_i − 1 (undefined for one-point clusters); a small ridge (would break the K = n end value).
+Why: the same units for the two width knobs; seeded and deterministic; no new dependency; the K = n end value is exact.
+Known limit: family 2's value carries a random error from its D draws (antithetic pairs remove the first-order part); the fit's noise floor at 64 draws is not yet measured. Family 4's k-means finds a local optimum, which depends on the seed.
+Revisit if: family 2's draw error turns out comparable to the differences H1 reads; the research track wants family 2's h in the paper's units.
+
+## D-028  H1's informative band: where the copying-versus-true gap is at least a tenth of its largest
+Date: 2026-11-28
+Decided by: owner ("keep the useful noise rangeb", in reply to the ask "Do you want to keep the current stand-in as the useful noise range, or should I write up two or three options for you to choose from?").
+Decision:
+- For each run (one n, one seed), on noised fresh points, take the copying-versus-true gap at each of the 16 noise levels (the `gap` column of `scripts/h1_pilot.py`: s_t² times the mean squared difference of the two scores per coordinate) and its median over the run's checkpoints. The band is the noise levels whose median gap is at least 0.1 times the largest median gap of that run.
+- This is the stand-in already used by `scripts/h1_read_pilot.py` and `scripts/h1_read_family4.py` (GAP_SHARE = 0.1). At seed 0 it picks the 5 lowest-noise levels at every n *(measured)*.
+- It replaces the "pending" band item in `H1_PLAN.md` sections 3 and 9. Stage 2 uses the same rule, unchanged, in its binding plan.
+Alternatives: the participation-ratio definition (G0 addendum, cited from C5 eq. 44); another share than 0.1; one band shared across runs.
+Why: simple, already computed from stored results, and close to the meaning in the plan (levels where the two reference scores differ enough to tell families apart).
+Known limit: chosen after seed 0 of stage 1 was seen, so seed 0 is exploratory under it (stage 1 is exploratory anyway). The share 0.1 is a round number, not derived. The band can differ from run to run.
+Revisit if: at some seed or n the band holds fewer than 3 levels, or the H1 reading changes sign when the share is 0.05 or 0.2 (to be reported beside the main reading, not used to choose).

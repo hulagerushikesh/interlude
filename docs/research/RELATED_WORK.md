@@ -464,6 +464,18 @@ Bearing: H1 and H3 measurement design. Our score errors are averaged over noised
 
 **H3.** That intermediate noise levels carry memorisation, and that the band is predictable from the data, is established for trained image models at the end of training (C1, B7). Two formulas make predictions about order in training time at fixed noise level (B2 eq. 18; B1 Theorem 3.2). Nobody in the papers read has measured that order in a setting with exact true and copying scores, or set it beside t_C (C2 eq. 10).
 
+## E2. Read for H1, 27 November
+
+Four readings that part F asked for before H1 was designed. Each was read from the arXiv HTML page; the parts not read are named.
+
+**B4, Latourelle-Vigeant et al., sections 4 and 5 and appendix A (sections 1.2, 2, 3.1 to 3.2 and most proofs not read).** VP noise (footnote 1). Each noise level has its own kernel denoiser trained by gradient flow, with n about equal to d (Assumption 1). Over training time the learned score passes through three phases (section 5): a covariance-smoothing estimate at time of order d; then, from d^(1+c), close to the pure-noise score with small bumps that fit the training points (Theorem 2); then, much later, the copying score (Theorem 3, Proposition 4). One knob describes it: an effective ridge strength κ = d / (training time), which shrinks steadily as training goes on (appendix A). No per-noise-level order of these times is stated. Bearing on H1: a rival to H1(b), whose knob sits still in the window; and a stage that is neither a blur nor a mix of true and copying scores. Its n ≈ d setting is far from ours.
+
+**B6, Wang and Vastola, sections 4.4 and 5 and appendix A.5 in full (appendix D.4.4 onward not read).** The K-component reference is built by mini-batch k-means with a fixed seed, each cluster's own mean and full covariance, weights in proportion to cluster size (A.5); its score is eqs. 7 and 8. The comparison measure is the squared distance between network and reference over the squared size of the network's score (eq. 28); the evaluation points and their number are not stated. Results (section 5, Fig. 12): at high noise every reference ends up close; at low noise the network first approaches the one-Gaussian score, then few-component mixtures, then moves away from them, while approaching the copying score steadily. At small noise more components help up to a point, then the fit worsens (section 4.4). Bearing on H1: fixes how family 4 is built; the network's order "one Gaussian, then a few components, then copying" is a prediction we can test with a known true score.
+
+**Biroli and Mézard, section 3 onward (sections 6.2.1 to 7 only summarised by the reading tool, not used).** For a blurred training set (a kernel density estimate) with n and d both large and (log n)/d fixed, there are three regimes of width, with boundaries h_CLT and h_G (eqs. 26 to 29). The width that minimises KL to the truth lies below h_G, where a few nearest training points dominate (Proposition 13, eq. 47). Worked only for single Gaussian data; mixtures are mentioned as an extension without results (section 3.2). The text has two internal slips about whether h_G rises or falls with (log n)/d (Lemma 5 against section 2.2.1). Bearing on H1: a reference value for the blur width, to be worked out here for d = 8 and checked numerically before use; at d = 8 it is an extrapolation.
+
+**Shen, Hsieh, He, main text (appendices F to H not read).** Data on a compact k-dimensional surface strictly inside the space, with bounded density on it (section 2); VE noise (section 3.1). Under assumed score accuracy, the sampler covers the surface more finely than the training points do (Theorems 2, 3 and 7). The learned small-noise score is a distance-potential class, not a smoothing with one knob (eqs. 19, 20). No training-time result. Bearing on H1: none for full-dimensional blobs; relevant only if shape datasets return.
+
 ## F. Still not read
 
 Eleven papers from the first version of this list were opened on 14 November and moved to part D2. What remains:
@@ -471,7 +483,7 @@ Eleven papers from the first version of this list were opened on 14 November and
 Not fetched at all: none left. The seven listed here on 14 November were opened on 15 November (part D3). Two related papers turned up then and were not opened: Achilli et al. 2602.00716 and 2502.09578.
 
 Opened but shallow, and worth a proper read before the work they bear on starts.
-- Before H1 is designed in detail: Latourelle-Vigeant et al. sections 4 and 5; Wang and Vastola sections 4.4 and 5 in full; Biroli and Mézard sections 3 onward; Shen, Hsieh, He.
+- Before H1 is designed in detail: done 27 Nov (part E2).
 - Before H2: Wang and Pehlevan (what the generated distribution does over training for linear denoisers); Urfin et al. appendices B.3 and B.6; Zhang et al. (probability flow distance) in full.
 - Before R2: Bonnaire et al. appendix A; George, Veiga, Macris. (Both read 15 Nov; B1 and D2. Still open: the numbers in the image of Bonnaire et al. Fig. 9.)
 - Added 15 Nov from the literature watch. Before any confirmation run: Majhi and Bagchi (arXiv 2610.00251) on null distributions for copy tests. (The other two added that day, 2609.35377 and 2610.11670, were read the same day: B12 and B13.)
