@@ -57,7 +57,7 @@ What each outcome means:
 
 ## 5. Step 2: what must be built and read first
 
-- **Build, a request to the build track (R-009):** Adam as a second optimiser, with exact resuming; a stochastic sampler, checked against the exact true score as the ODE sampler was; a way to continue a stored run past its last checkpoint under a new run id, because some stored runs may stop before copying saturates.
+- **Build, a request to the build track (R-009; done 17 Dec, D-030):** Adam as a second optimiser, with exact resuming; a stochastic sampler, checked against the exact true score as the ODE sampler was; a way to continue a stored run past its last checkpoint under a new run id, because some stored runs may stop before copying saturates.
 - **Reading, named before H2 in `RELATED_WORK.md` part F:** Wang and Pehlevan; Urfin et al. appendices B.3 and B.6; Zhang et al. in full. Nothing in step 1 depends on them.
 
 ## 6. Step 3: the training grid, cheapest first *(needs approval, one seed at a time)*
