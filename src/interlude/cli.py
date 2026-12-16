@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from interlude import fake
-from interlude.config import RunConfig, load_config
+from interlude.config import RunConfig, StochasticSamplerConfig, load_config
 from interlude.exact import timing as families_timing
 from interlude.fake import LONG_RUN_SECONDS, fake_root
 from interlude.store.records import ALL_TABLES
@@ -165,21 +165,23 @@ def print_plan(config: RunConfig, seed: int, results_root: Path, estimate: float
     if experiment.kind == "train":
         optimiser = experiment.optimiser
         sampler = experiment.sampler
+        stochastic = isinstance(sampler, StochasticSamplerConfig)
+        sampler_name = "stochastic sampler" if stochastic else "ODE"
         print(
             f"Experiment:    train, network width {experiment.width}, "
             f"{experiment.blocks} blocks, {experiment.precision} precision"
         )
-        print(
-            f"Optimiser:     {optimiser.kind}, learning rate {optimiser.learning_rate}, "
-            f"momentum {optimiser.momentum}, whole training set every step"
-        )
+        print(f"Optimiser:     {optimiser.describe()}, whole training set every step")
+        source = run.describe_source(config, seed)
+        if source is not None:
+            print(f"Starts from:   {source}")
         draw = experiment.time_draw
         if draw.kind == "ddpm":
             print("Times drawn:   DDPM steps 1 to 999, evenly (D-013, D-020)")
         else:
             print(f"Times drawn:   log-uniform from t = {draw.t_low} to {draw.t_high} (D-018)")
         print(
-            f"Sampling:      {experiment.samples} samples per checkpoint, ODE from "
+            f"Sampling:      {experiment.samples} samples per checkpoint, {sampler_name} from "
             f"t = {sampler.t_start} to {sampler.t_end} in {sampler.steps} steps"
         )
         measure = experiment.measure

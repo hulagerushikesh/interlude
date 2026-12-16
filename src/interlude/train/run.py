@@ -20,6 +20,15 @@ started again with the same command; it loads the latest checkpoint and
 carries on, and the numbers come out exactly as if it had never stopped,
 because the random stream's position is part of the checkpoint.
 
+Starting from a stored run (R-009, D-030). A config with a `source` gets its
+own run id and only reads the stored run:
+- "continue" loads the stored checkpoint at one step and trains on from there,
+  giving the numbers one longer run would have given;
+- "resample" trains nothing. It draws new samples from the stored checkpoints
+  and records the sample measurements, for example with the other sampler.
+Everything that shaped the stored training must be the same in both configs;
+`source_run_id` checks it and stops otherwise.
+
 Everything that should not change from one checkpoint to the next (the
 directions, the reference sets, the evaluation points, the start of the
 sampler paths for the "path" set) is drawn once per run from the seed, so
@@ -39,7 +48,12 @@ from typing import Literal
 
 import torch
 
-from interlude.config import RunConfig, TrainExperimentConfig
+from interlude.config import (
+    RunConfig,
+    StochasticSamplerConfig,
+    TrainExperimentConfig,
+    load_config,
+)
 from interlude.data.draws import load_or_draw_training_set
 from interlude.data.mixtures import GaussianMixture, mixture_from_config
 from interlude.exact.densities import log_density_true
@@ -52,6 +66,7 @@ from interlude.measure.score_errors import score_errors, score_times
 from interlude.models.mlp import ScoreNet, build_score_net, count_parameters, network_score
 from interlude.process.schedule import VPSchedule
 from interlude.sample.ode import denoise, sample_ode, sample_ode_keeping, time_grid, with_times
+from interlude.sample.stochastic import sample_stochastic
 from interlude.seeding import generator_for
 from interlude.store.records import CheckpointRow, RunRow, SampleMetricRow, ScoreErrorRow
 from interlude.store.tables import part_exists, write_part
@@ -79,7 +94,7 @@ class Session:
     """Everything that changes during training, for one run."""
 
     model: ScoreNet
-    optimiser: torch.optim.SGD
+    optimiser: torch.optim.Optimizer
     noise: torch.Generator
     step: int  # the last step trained; 0 before any
 
@@ -99,12 +114,64 @@ def new_session(config: RunConfig, seed: int) -> Session:
         blocks=experiment.blocks,
         dtype=PRECISIONS[experiment.precision],
     )
-    optimiser = torch.optim.SGD(
-        model.parameters(),
-        lr=experiment.optimiser.learning_rate,
-        momentum=experiment.optimiser.momentum,
-    )
+    chosen = experiment.optimiser
+    optimiser: torch.optim.Optimizer
+    if chosen.kind == "adam":
+        optimiser = torch.optim.Adam(
+            model.parameters(), lr=chosen.learning_rate, betas=(chosen.beta1, chosen.beta2)
+        )
+    else:
+        optimiser = torch.optim.SGD(
+            model.parameters(), lr=chosen.learning_rate, momentum=chosen.momentum
+        )
     return Session(model, optimiser, generator_for(seed, "train-noise"), step=0)
+
+
+def source_run_id(config: RunConfig, seed: int) -> str:
+    """The stored run a `source` names, after checking that the two configs agree.
+
+    A continued run must match in everything but its name, label, checkpoint
+    steps and source. A resampled one may also change how samples are drawn and
+    measured, and its steps must be checkpoints of the stored run.
+    """
+    source = config.source
+    if source is None:
+        raise ValueError("this config has no source")
+    parent = load_config(source.config)
+    if parent.config_hash() != source.config_hash:
+        raise ValueError(
+            f"{source.config} now has hash {parent.config_hash()}, not {source.config_hash}"
+        )
+    free = {"name", "run_kind", "source"}
+    free_experiment = {"checkpoint_steps"}
+    if source.kind == "resample":
+        free_experiment |= {"sampler", "samples", "copy_threshold", "measure"}
+
+    def shared(c: RunConfig) -> dict[str, object]:
+        settings = c.model_dump(mode="json", exclude=free)
+        kept = settings["experiment"].items()
+        settings["experiment"] = {k: v for k, v in kept if k not in free_experiment}
+        return settings
+
+    mine, theirs = shared(config), shared(parent)
+    if mine != theirs:
+        different = [k for k in mine if mine[k] != theirs.get(k)]
+        raise ValueError(f"settings differ from the stored run {source.config}: {different}")
+    stored = set(parent.experiment.checkpoint_steps)
+    wanted = [source.step] if source.kind == "continue" else config.experiment.checkpoint_steps
+    missing = [step for step in wanted if step not in stored]
+    if missing:
+        raise ValueError(f"not checkpoints of {source.config}: steps {missing}")
+    return parent.run_id(seed)
+
+
+def describe_source(config: RunConfig, seed: int) -> str | None:
+    if config.source is None:
+        return None
+    run_id = source_run_id(config, seed)
+    if config.source.kind == "continue":
+        return f"continues {run_id} from step {config.source.step}"
+    return f"resamples {run_id}"
 
 
 def checkpoint_path(root: Path, run_id: str, step: int) -> Path:
@@ -172,11 +239,21 @@ def sample_start(experiment: TrainExperimentConfig, d: int, seed: int, step: int
 
 
 def draw_samples(
-    model: ScoreNet, experiment: TrainExperimentConfig, start: torch.Tensor
+    model: ScoreNet,
+    experiment: TrainExperimentConfig,
+    start: torch.Tensor,
+    generator: torch.Generator,
 ) -> torch.Tensor:
-    """Samples from the network: ODE from t_start down to t_end, then one denoising step."""
+    """Samples from the network: from t_start down to t_end, then one denoising step.
+
+    `generator` feeds the stochastic sampler; the ODE sampler does not touch it.
+    """
     schedule = VPSchedule()
     score = network_score(model, schedule)
+    chosen = experiment.sampler
+    if isinstance(chosen, StochasticSamplerConfig):
+        times = time_grid(chosen.t_start, chosen.t_end, chosen.steps)
+        return sample_stochastic(score, start, times, generator)
     end = sample_ode(score, start, sampler_grid(experiment))
     t1 = experiment.sampler.t_end
     return denoise(end, score(end, t1), schedule.a(t1), schedule.s(t1))
@@ -282,7 +359,13 @@ def measure_kl(
     mixture: GaussianMixture,
     start: torch.Tensor,
 ) -> float | None:
-    """KL(model || true) from the sampler's exact density at the same starts (D-018 d)."""
+    """KL(model || true) from the sampler's exact density at the same starts (D-018 d).
+
+    Only the ODE sampler has an exact density, so with the stochastic one the
+    KL is missing rather than describing samples that were not drawn (D-030).
+    """
+    if isinstance(experiment.sampler, StochasticSamplerConfig):
+        return None
     schedule = VPSchedule()
     jacobian = network_score_jacobian(model, schedule)
     y, log_q = sample_with_log_density(jacobian, start, sampler_grid(experiment), schedule)
@@ -300,7 +383,11 @@ def measure_scores(
     run_id: str,
     step: int,
 ) -> list[ScoreErrorRow]:
-    """Score errors at every measured time on the train, fresh and path sets (D-018, R-001)."""
+    """Score errors at every measured time on the train, fresh and path sets (D-018, R-001).
+
+    The "path" points always follow the ODE, whichever sampler draws the
+    samples, so that the set means the same thing in every run (D-030).
+    """
     schedule = VPSchedule()
     network = network_score(model, schedule)
     times = measured_times(experiment)
@@ -343,7 +430,8 @@ def measure(
 ) -> SampleMetricRow:
     """The sample measurements of one checkpoint (D-016, D-018)."""
     start = sample_start(experiment, train_set.shape[1], seed, session.step)
-    samples = draw_samples(session.model, experiment, start)
+    noise = generator_for(seed, f"train-sampler-noise:{session.step}")
+    samples = draw_samples(session.model, experiment, start, noise)
     kl = measure_kl(session.model, experiment, mixture, start) if with_kl else None
     return SampleMetricRow(
         run_id=run_id,
@@ -358,8 +446,66 @@ def measure(
     )
 
 
+def write_run_row(config: RunConfig, seed: int, root: Path, session: Session) -> None:
+    """The run's one row in `runs`, written when it first starts."""
+    run_id = config.run_id(seed)
+    if part_exists(root, RunRow.table, run_id, "run"):
+        return
+    row = RunRow(
+        run_id=run_id,
+        config_hash=config.config_hash(),
+        seed=seed,
+        data_kind=config.data.mixture.kind,
+        d=config.data.mixture.dimension,
+        n=config.data.n,
+        model_params=count_parameters(session.model),
+        optimiser=experiment_of(config).optimiser.describe(),
+        kind=config.run_kind,
+        started_at=datetime.datetime.now(datetime.UTC).isoformat(),
+        git_commit=current_git_commit(),
+        source=describe_source(config, seed),
+    )
+    write_part(root, run_id, "run", [row])
+
+
+def run_resampling(config: RunConfig, seed: int, root: Path) -> TrainOutcome:
+    """Sample measurements on a stored run's checkpoints. Trains nothing, saves no weights."""
+    experiment = experiment_of(config)
+    run_id, parent_id = config.run_id(seed), source_run_id(config, seed)
+    steps = experiment.checkpoint_steps
+    missing = [s for s in steps if not checkpoint_path(root, parent_id, s).exists()]
+    if missing:
+        raise FileNotFoundError(f"{parent_id} has no stored checkpoint at steps {missing}")
+    done = {s for s in steps if part_exists(root, SampleMetricRow.table, run_id, f"step-{s:09d}")}
+    if len(done) == len(steps):
+        return TrainOutcome(run_id, "already_complete", steps_run=[], steps_skipped=list(steps))
+
+    mixture = mixture_from_config(config.data.mixture)
+    train_set = load_or_draw_training_set(
+        root / "datasets" / run_id / "train.npy", mixture, config.data.n, seed, config.data.split
+    )
+    session = new_session(config, seed)
+    write_run_row(config, seed, root, session)
+    fixtures = build_fixtures(experiment, mixture, train_set, seed)
+    for index, step in enumerate(steps):
+        if step in done:
+            continue
+        load_checkpoint(session, checkpoint_path(root, parent_id, step))
+        with_kl = kl_due(index, len(steps), experiment.measure.kl_every)
+        row = measure(session, experiment, mixture, train_set, fixtures, with_kl, run_id, seed)
+        write_part(root, run_id, f"step-{step:09d}", [row])
+    return TrainOutcome(
+        run_id,
+        "completed",
+        steps_run=[s for s in steps if s not in done],
+        steps_skipped=[s for s in steps if s in done],
+    )
+
+
 def run_training(config: RunConfig, seed: int, results_root: Path) -> TrainOutcome:
     """Run the experiment, picking up where an interrupted run stopped."""
+    if config.source is not None and config.source.kind == "resample":
+        return run_resampling(config, seed, results_root)
     experiment = experiment_of(config)
     root = results_root
     run_id = config.run_id(seed)
@@ -376,32 +522,13 @@ def run_training(config: RunConfig, seed: int, results_root: Path) -> TrainOutco
         root / "datasets" / run_id / "train.npy", mixture, config.data.n, seed, config.data.split
     )
     session = new_session(config, seed)
-
-    if not part_exists(root, RunRow.table, run_id, "run"):
-        optimiser = experiment.optimiser
-        write_part(
-            root,
-            run_id,
-            "run",
-            [
-                RunRow(
-                    run_id=run_id,
-                    config_hash=config.config_hash(),
-                    seed=seed,
-                    data_kind=config.data.mixture.kind,
-                    d=config.data.mixture.dimension,
-                    n=config.data.n,
-                    model_params=count_parameters(session.model),
-                    optimiser=(
-                        f"{optimiser.kind} lr={optimiser.learning_rate} "
-                        f"momentum={optimiser.momentum}"
-                    ),
-                    kind=config.run_kind,
-                    started_at=datetime.datetime.now(datetime.UTC).isoformat(),
-                    git_commit=current_git_commit(),
-                )
-            ],
+    if config.source is not None:
+        # Start where the stored run was. Its data set is the same because the
+        # data settings and the seed are, which source_run_id has checked.
+        load_checkpoint(
+            session, checkpoint_path(root, source_run_id(config, seed), config.source.step)
         )
+    write_run_row(config, seed, root, session)
 
     fixtures = build_fixtures(experiment, mixture, train_set, seed)
     draw = time_draw_of(experiment)
@@ -465,7 +592,8 @@ def estimate_seconds(config: RunConfig, seed: int, timed_steps: int = 20) -> flo
     without KL, and the KL estimate on a few samples. Then scales up: training
     grows with the last checkpoint step (plus the warm-laptop margin),
     measurements with the number of checkpoints, KL with M and with the
-    number of checkpoints that get it.
+    number of checkpoints that get it. A run that starts from a stored one is
+    charged only for what it adds.
     """
     experiment = experiment_of(config)
     mixture = mixture_from_config(config.data.mixture)
@@ -483,8 +611,10 @@ def estimate_seconds(config: RunConfig, seed: int, timed_steps: int = 20) -> flo
     fixtures = build_fixtures(experiment, mixture, train_set, seed)
     once = time.perf_counter() - started
 
+    resampling = config.source is not None and config.source.kind == "resample"
     started = time.perf_counter()
-    measure_scores(session.model, experiment, mixture, train_set, fixtures, "estimate", 1)
+    if not resampling:
+        measure_scores(session.model, experiment, mixture, train_set, fixtures, "estimate", 1)
     measure(session, experiment, mixture, train_set, fixtures, False, "estimate", seed)
     per_checkpoint = time.perf_counter() - started
 
@@ -498,5 +628,8 @@ def estimate_seconds(config: RunConfig, seed: int, timed_steps: int = 20) -> flo
 
     steps = experiment.checkpoint_steps
     kl_count = sum(kl_due(i, len(steps), experiment.measure.kl_every) for i in range(len(steps)))
-    training = per_step * steps[-1] * WARM_LAPTOP_MARGIN
+    to_train = steps[-1]
+    if config.source is not None:
+        to_train = steps[-1] - config.source.step if config.source.kind == "continue" else 0
+    training = per_step * to_train * WARM_LAPTOP_MARGIN
     return training + once + per_checkpoint * len(steps) + per_kl * kl_count

@@ -123,6 +123,25 @@ class OptimiserConfig(Strict):
     learning_rate: float = Field(gt=0)
     momentum: float = Field(ge=0, lt=1)
 
+    def describe(self) -> str:
+        return f"sgd lr={self.learning_rate} momentum={self.momentum}"
+
+
+class AdamConfig(Strict):
+    """Full-batch Adam (torch.optim.Adam, no weight decay). Added for H2 (R-009, D-030).
+
+    beta1 and beta2 set how slowly the running averages of the gradient and of
+    its square forget; the defaults are PyTorch's.
+    """
+
+    kind: Literal["adam"]
+    learning_rate: float = Field(gt=0)
+    beta1: float = Field(default=0.9, ge=0, lt=1)
+    beta2: float = Field(default=0.999, ge=0, lt=1)
+
+    def describe(self) -> str:
+        return f"adam lr={self.learning_rate} beta1={self.beta1} beta2={self.beta2}"
+
 
 class SamplerConfig(Strict):
     """The probability-flow ODE sampler (sample/ode.py): Heun steps on a geometric grid."""
@@ -136,6 +155,16 @@ class SamplerConfig(Strict):
         if not self.t_start > self.t_end:
             raise ValueError("t_start must be larger than t_end")
         return self
+
+
+class StochasticSamplerConfig(SamplerConfig):
+    """The sampler with fresh noise at every step (sample/stochastic.py; R-009, D-030).
+
+    Told apart from the ODE sampler by `kind`, which ODE configs do not have:
+    giving them one would change the run ids of every stored run.
+    """
+
+    kind: Literal["stochastic"]
 
 
 class DdpmTimeDraw(Strict):
@@ -196,10 +225,10 @@ class TrainExperimentConfig(Strict):
     width: int = Field(default=128, ge=2, description="W, units per hidden layer; even")
     blocks: int = Field(default=3, ge=1)
     precision: Literal["single", "double"] = "single"
-    optimiser: OptimiserConfig
+    optimiser: OptimiserConfig | AdamConfig
     checkpoint_steps: list[int] = Field(min_length=1)
     samples: int = Field(gt=0, description="M, samples drawn at each checkpoint")
-    sampler: SamplerConfig
+    sampler: SamplerConfig | StochasticSamplerConfig
     copy_threshold: float = Field(
         default=1.0 / 3.0, gt=0, lt=1, description="k in Bonnaire et al. eq. 6"
     )
@@ -221,6 +250,30 @@ class TrainExperimentConfig(Strict):
         return self
 
 
+class ContinueConfig(Strict):
+    """Carry on training a stored run past its checkpoint at `step`, as a new run (R-009).
+
+    The stored run is only read. `config_hash` is the twelve characters in its
+    run id, so a changed parent file is noticed.
+    """
+
+    kind: Literal["continue"]
+    config: Path = Field(description="the stored run's config file, from the repository root")
+    config_hash: str = Field(pattern=r"^[0-9a-f]{12}$")
+    step: int = Field(gt=0)
+
+
+class ResampleConfig(Strict):
+    """Draw new samples from a stored run's checkpoints; no training (R-009)."""
+
+    kind: Literal["resample"]
+    config: Path = Field(description="the stored run's config file, from the repository root")
+    config_hash: str = Field(pattern=r"^[0-9a-f]{12}$")
+
+
+SourceConfig = Annotated[ContinueConfig | ResampleConfig, Field(discriminator="kind")]
+
+
 class RunConfig(Strict):
     name: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
     run_kind: Literal["exploratory", "confirmation"]
@@ -228,6 +281,7 @@ class RunConfig(Strict):
     process: ProcessConfig
     training_noise: TrainingNoiseConfig = TrainingNoiseConfig()
     experiment: FakeExperimentConfig | TrainExperimentConfig = Field(discriminator="kind")
+    source: SourceConfig | None = Field(default=None, description="a stored run this starts from")
 
     @model_validator(mode="after")
     def _training_noise_supported(self) -> Self:
@@ -235,9 +289,27 @@ class RunConfig(Strict):
             raise ValueError("training with fixed noise is not built yet; use mode 'fresh'")
         return self
 
+    @model_validator(mode="after")
+    def _source_fits(self) -> Self:
+        if self.source is None:
+            return self
+        if self.experiment.kind != "train":
+            raise ValueError("only a train experiment can start from a stored run")
+        first = self.experiment.checkpoint_steps[0]
+        if self.source.kind == "continue" and first <= self.source.step:
+            raise ValueError("every checkpoint step must be later than the step continued from")
+        return self
+
     def config_hash(self) -> str:
-        """Twelve hex characters that change whenever any setting changes."""
-        canonical = json.dumps(self.model_dump(mode="json"), sort_keys=True)
+        """Twelve hex characters that change whenever any setting changes.
+
+        `source` is left out when there is none, so that runs stored before the
+        setting existed keep their ids.
+        """
+        settings = self.model_dump(mode="json")
+        if settings["source"] is None:
+            del settings["source"]
+        canonical = json.dumps(settings, sort_keys=True)
         return hashlib.sha256(canonical.encode()).hexdigest()[:12]
 
     def run_id(self, seed: int) -> str:

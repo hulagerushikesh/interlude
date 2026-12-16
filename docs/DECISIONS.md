@@ -401,3 +401,17 @@ Alternatives: hold H1 open and test n below 256, where the mixture's win is larg
 Why: three families lose in all 20 runs, the fourth wins at one n of four, and each alternative would be a new hypothesis suggested by the data, not a test of this one.
 Known limit: one data family (two blobs), one network, d = 8. At band share 0.05 the mixture also wins, narrowly, at n = 512 (0.873 against 0.883), so the literal count of three n depends on the band rule, which was fixed on 28 Nov after seed 0 was seen.
 Revisit if: the sceptic pass on F-003 finds an error, or H2 or H3 gives an independent reason to expect a small-n effect.
+
+## D-030  How Adam, the stochastic sampler and runs that start from stored ones are built (R-009)
+Date: 2026-12-17
+Decided by: build track, within request R-009, which the owner accepted ("Yes, build them"). Choices the request leaves open.
+Decision:
+- Adam: PyTorch's, full batch, no weight decay, default averages (0.9, 0.999). The learning rate is the research track's to set.
+- Stochastic sampler: at each step, form the best guess of the clean point and draw from the exact Gaussian step back given that guess (the DDPM posterior step, derived in `sample/stochastic.py`), on the same geometric times as the ODE. Not plain Euler-Maruyama, which Bonnaire et al. use (appendix B, 1,000 steps): both tend to the same reverse equation as steps shrink, and this one is exact when the clean point is known, which is the copying case. Its error halves when the steps double, tested on one Gaussian.
+- With the stochastic sampler the KL is stored as missing, because it comes from the ODE's exact density. The "path" score errors always follow the ODE, so the set means the same in every run.
+- A config may name a stored run in `source`, with that run's config hash. "continue" trains on from one checkpoint; "resample" draws new samples from stored checkpoints. Both get their own run id, only read the stored run, and refuse to start if a setting that shaped its training differs.
+- Run ids of existing configs do not change: `source` is left out of the hash when absent, and the ODE sampler keeps having no `kind`.
+Alternatives: Euler-Maruyama in 1,000 steps, closer to the source paper; letting a run extend its own checkpoint list (would change its hash, so its id); a separate command for resampling.
+Why: one mechanism, nothing stored is touched, and the copying end is sharp.
+Known limit: W over a stored run and its continuation must be joined by the reading script, since they are two run ids. `h2_read_stored.py` does not do that yet.
+Revisit if: the two samplers disagree on a trained network by more than the seed spread; then Euler-Maruyama should be tried as a third check.

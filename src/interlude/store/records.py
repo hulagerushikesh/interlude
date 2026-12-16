@@ -30,6 +30,10 @@ class RunRow(Row):
     kind: Literal["exploratory", "confirmation"]
     started_at: str = Field(description="UTC time in ISO 8601 form")
     git_commit: str
+    source: str | None = Field(
+        default=None,
+        description="the stored run this one continued or resampled, and from which step (R-009)",
+    )
 
 
 class CheckpointRow(Row):
