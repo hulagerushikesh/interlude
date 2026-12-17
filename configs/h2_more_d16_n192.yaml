@@ -1,0 +1,70 @@
+# H2 (docs/research/H2_PLAN.md): carry the stored C1 runs at d = 16, n = 192 on from
+# step 123,898 to 1,819,061, to see whether the late rise in W comes back down.
+# Two grid steps past 1 million, because at d = 8, n = 256 copying was still
+# short of complete at 1 million.
+# Exploratory: the C1 runs were a confirmation of another claim, and that verdict is
+# not touched. d = 16 is outside H2's grid, so this cannot count towards its stop
+# condition. Everything that shapes training is the stored run's
+# (configs/c1_d16_n192.yaml); `interlude` checks that before it starts.
+#
+#   uv run interlude plan configs/h2_more_d16_n192.yaml --seed 10   # estimate only
+#   uv run interlude run  configs/h2_more_d16_n192.yaml --seed 10   # needs the owner's approval
+
+name: h2-more-d16-n192
+run_kind: exploratory
+
+data:
+  n: 192
+  mixture:                # two equal unit-variance blobs at +/-(1, ..., 1), now d = 16 (eq. 23)
+    kind: gaussian_mixture
+    weights: [0.5, 0.5]
+    means:
+      - [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      - [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]
+    stds: [1.0, 1.0]
+  split: equal            # exactly n/2 points per blob, as in the authors' code (R-006 e, D-020)
+
+process:
+  kind: vp
+  times: [1.0]            # required by the schema; not used by the train kind (D-019)
+
+training_noise:
+  mode: fresh             # new noise at every step (G0_RECOMMENDATION.md, N1)
+
+experiment:
+  kind: train
+  width: 128              # W = 128, three residual blocks (B.1; D-015); 104,080 parameters at d = 16 (D-015 formula)
+  blocks: 3
+  precision: single
+  optimiser:              # full-batch SGD, learning rate 6e-3, momentum 0.95 (appendix B)
+    kind: sgd
+    learning_rate: 0.006
+    momentum: 0.95
+  # Groups of five around the next 9 steps of the same grid (D-023).
+  checkpoint_steps: [162578, 163578, 164578, 165578, 166578, 220201, 221201, 222201, 223201, 224201,
+    298000, 299000, 300000, 301000, 302000, 403038, 404038, 405038, 406038, 407038,
+    544853, 545853, 546853, 547853, 548853, 736322, 737322, 738322, 739322, 740322,
+    994829, 995829, 996829, 997829, 998829, 1343845, 1344845, 1345845, 1346845, 1347845,
+    1815061, 1816061, 1817061, 1818061, 1819061]
+  samples: 10000          # M (D-018)
+  sampler:                # probability-flow ODE (spec 4.4); the source's sampler is stochastic (C3)
+    t_start: 3.0          # a_t is about 0.05 here (D-016)
+    t_end: 0.0001
+    steps: 300
+  copy_threshold: 0.3333333333333333   # k = 1/3, eq. 6
+  time_draw:
+    kind: ddpm            # DDPM steps 1 to 999, evenly (D-013, D-020)
+  measure:                # D-018 values, unchanged from R2
+    score_t_low: 0.001
+    score_t_high: 3.0
+    score_levels: 16
+    eval_points: 1024
+    sw_directions: 512
+    sw_floor_sets: 20
+    kl_every: 4
+
+source:
+  kind: continue          # R-009, D-030: reads the stored run, writes under a new run id
+  config: configs/c1_d16_n192.yaml
+  config_hash: b99f3756cabb
+  step: 123898

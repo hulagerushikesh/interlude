@@ -24,7 +24,7 @@ import statistics
 from dataclasses import replace
 from pathlib import Path
 
-from h2_read_stored import GRID_FROM, RESULTS, Curve, peaks, read_curve
+from h2_read_stored import CELLS, GRID_FROM, RESULTS, Curve, peaks, read_curve
 
 from interlude.config import load_config
 from interlude.store.records import SampleMetricRow, ScoreErrorRow
@@ -75,7 +75,10 @@ def main() -> None:
             [r for r in errors if r.run_id in ids],
         )
 
-    five = [curve(s, {stored.run_id(s)}).quality for s in range(5)]
+    stored_seeds = next((s for name, s in CELLS if Path(name) == parent), None)
+    if stored_seeds is None:
+        raise SystemExit(f"{parent} is not one of the cells of h2_read_stored.py")
+    five = [curve(s, {stored.run_id(s)}).quality for s in stored_seeds]
     spread = statistics.median(max(v) - min(v) for v in zip(*five, strict=True))
 
     print(f"H2, {args.config.stem} joined to {parent.stem}. Exploratory.")
