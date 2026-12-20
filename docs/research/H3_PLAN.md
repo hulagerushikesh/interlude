@@ -64,6 +64,19 @@ The middle and high levels are shown beside it and decide nothing.
 
 Cost: about 50 runs × 16 levels of scores on 1,024 points; under 5 minutes, light load. Saves only a printed table under `results/tables/h3/`. Nothing stored changes.
 
+## 3c. Step 1d: describe the leftover direction *(approved 20 Dec 2026, owner: "Approve and run"; D-035; no training; minutes)*
+
+Why: F-010 leaves 0.40 to 0.67 of the network's low-noise movement off the plane of the copying and pure-noise directions, and F-003 (H1) already found that no one-knob smoothing of the training set describes it. Before naming candidates, describe it: is it the same in every seed, which way does it point, and does it keep its direction during training. Descriptive only; it decides nothing about H3's predictions.
+
+What is computed. The 50 runs of step 1, the 5 band levels, on each run's own "fresh" points, with the network read from stored checkpoints (no training). Per point, v = net − true, w = copy − true, u = noise − true, and the **leftover** r = v − α w − β u, with α and β the least-squares weights over the run's points (the step 1c fit, now from the vectors themselves). Research script `scripts/h3_leftover.py`, from existing tested functions. **Self-check before anything is read:** err_true and err_pure_noise recomputed here equal the stored remeasure rows at the last checkpoint to 1e-12 relative, or the script stops.
+
+Three descriptions, each with its labels fixed now (medians over seeds, per group and band level, last checkpoint unless said):
+1. **Shared or seed-specific.** Each seed's network is also evaluated on every other seed's points; the leftover of seed s′ there uses s′'s own training set. Cosine between the two seeds' leftovers over the same points, median over the 10 pairs. At least 0.5: **shared** (a property of the data, network or training rule). At most 0.1: **seed-specific** (each training run errs in its own way). Between: **mixed**. The same cosine for the full departure v is shown beside it for context.
+2. **Which way it points.** Share of the leftover's squared size along the blob axis (1, …, 1)/√d, and share along the radial direction from the nearer noised blob centre (x − a_t μ_k). If the leftover had no preferred direction, each share would be about 1/d. Above 3/d: **concentrated** along that direction; otherwise **no preference**. Also the rank correlation over points between the leftover's size and the distance from the point to its nearest noised training point a_t x_i (shown, no label).
+3. **Does it keep its direction.** Cosine between the leftover at the last checkpoint and at the stored checkpoint nearest the geometric middle of the run's steps, on the same points. At least 0.5: **steady**; at most 0.1: **wandering**; between: **mixed**.
+
+Cost: about 50 runs × 5 seeds' point sets × 5 levels × 1,024 points of network and exact scores, plus loading 100 checkpoints; under 5 minutes, light load, under 2 GB. Saves only a printed table under `results/tables/h3/`. Nothing stored changes.
+
 ## 4. Step 2: what the stored runs cannot answer *(needs approval and timing)*
 
 - **d = 32**: the stop condition compares the sign of the slope at d = 8 and d = 32. Nothing is stored at d = 32. Three n and five seeds need new training; the planner gives the cost once step 1 says which n are informative.

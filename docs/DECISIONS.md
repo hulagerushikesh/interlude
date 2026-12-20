@@ -455,3 +455,11 @@ Decision: measure D_tn (true against pure noise) and D_cn (copying against pure 
 Alternatives: a build request (R-011) adding the two distances as remeasure columns; reading F-009 as it stands.
 Why: no new formula is needed, the self-check guarantees the same points, and it takes minutes; a build round would add a session for two numbers per run and level.
 Revisit if: the self-check fails, or the distances are needed on other point sets.
+
+## D-035  H3 step 1d: describe the leftover direction with labels fixed first
+Date: 2026-12-20
+Decided by: owner ("Approve and run"), on research's plan in `H3_PLAN.md` section 3c.
+Decision: describe the part of the network's low-noise movement left after the copying and pure-noise directions (F-010) by three measures with labels written before any number existed: shared or seed-specific (cosine across seeds on the same points), which way it points (blob axis and radial shares against 1/d), and whether it keeps its direction (last against middle checkpoint). Research script from existing tested functions, self-checked against the stored remeasure rows.
+Alternatives: name more candidate references first (F-003 already rules out the one-knob smoothings); move to H3 step 2.
+Why: a description says which kind of explanation to look for next, at the cost of minutes and no training.
+Revisit if: the self-check fails.
