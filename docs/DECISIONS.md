@@ -424,3 +424,12 @@ Alternatives: a one-line fix to the frozen reader (would change a frozen file); 
 Why: the frozen rules stay untouched and their reuse is shown by the byte-for-byte check.
 Known limit: the "differs" rule above was written after seeing seed 20's P2a and P2b lines, though before any ODE-versus-stochastic comparison was computed; it decides nothing.
 Revisit if: a later resampled cell needs a different per-run measure.
+
+## D-032  H3 plan approved; step 1 reads the stored runs
+Date: 2026-12-20
+Decided by: the owner ("Approve, run step 1"), after a walkthrough of `docs/research/H3_PLAN.md`.
+Decision: the plan is binding. Step 1 reads crossing times by noise level from the stored runs with a new `scripts/h3_read_stored.py`, checked on one run before the rest are read, output under `results/tables/h3/`. Groups read: d = 8 at n = 256, 512, 1,024, 2,048 (R2, early and grouped runs joined, n = 256 also with its H2 continuation), seeds 0 to 4; d = 16 at n = 192 (C1 joined with its H2 continuation), 384, 768, 1,536, seeds 10 to 14; H2 cell A (d = 16, n = 192) and cell B (d = 24, n = 160), seeds 20 to 24. A bracket whose first checkpoint already has rho > 1/2 uses that checkpoint in the fit. Steps 2 and 3 still need their own approval with a time estimate.
+Alternatives: wait for d = 32 before reading anything; read d = 8 only.
+Why: the stored runs already hold rho at all 16 levels, so step 1 costs minutes and says whether new training is worth asking for.
+Known limit: exploratory throughout; the runs were not designed for H3 and all share one optimiser, width, learning rate and sampler.
+Revisit if: step 1 shows no band with at least 3 levels in most runs.

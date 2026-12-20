@@ -1,6 +1,6 @@
 # Plan: hypothesis H3, which noise levels turn sample-specific first
 
-Research track. Drafted 20 December 2026, after H2 (a) and (b) were confirmed in kind and sceptic-passed (F-004, F-005). Owner: "Sampler check, then H3". **Status: proposed, not approved.** Step 1 trains nothing; steps 2 and 3 need the owner's approval with their cost.
+Research track. Drafted 20 December 2026, after H2 (a) and (b) were confirmed in kind and sceptic-passed (F-004, F-005). Owner: "Sampler check, then H3". **Status: approved 20 December 2026 (owner: "Approve, run step 1"; D-032).** Step 1 trains nothing; steps 2 and 3 need the owner's approval with their cost.
 
 Labels: *(measured)* read by a script or the planner; *(derived)* worked out here; *(cited)* from a paper or project file with the section given; *(decided)* a choice made in this plan.
 
