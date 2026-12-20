@@ -26,6 +26,9 @@ own run id and only reads the stored run:
   giving the numbers one longer run would have given;
 - "resample" trains nothing. It draws new samples from the stored checkpoints
   and records the sample measurements, for example with the other sampler.
+- "remeasure" trains nothing and draws no samples. On the stored checkpoints it
+  measures the score errors on the "fresh" points again, with two more
+  references, the best Gaussian fit and pure noise (R-010, D-033).
 Everything that shaped the stored training must be the same in both configs;
 `source_run_id` checks it and stops otherwise.
 
@@ -57,12 +60,18 @@ from interlude.config import (
 from interlude.data.draws import load_or_draw_training_set
 from interlude.data.mixtures import GaussianMixture, mixture_from_config
 from interlude.exact.densities import log_density_true
-from interlude.exact.scores import score_copying, score_true
+from interlude.exact.scores import (
+    score_copying,
+    score_gaussian_fit,
+    score_pure_noise,
+    score_true,
+    training_moments,
+)
 from interlude.fake import current_git_commit
 from interlude.measure.copies import copy_share
 from interlude.measure.density import kl_estimate, network_score_jacobian, sample_with_log_density
 from interlude.measure.samples import mean_nearest_distance, random_directions, sliced_wasserstein
-from interlude.measure.score_errors import score_errors, score_times
+from interlude.measure.score_errors import scaled_error, score_errors, score_times
 from interlude.models.mlp import ScoreNet, build_score_net, count_parameters, network_score
 from interlude.process.schedule import VPSchedule
 from interlude.sample.ode import denoise, sample_ode, sample_ode_keeping, time_grid, with_times
@@ -146,6 +155,8 @@ def source_run_id(config: RunConfig, seed: int) -> str:
     free_experiment = {"checkpoint_steps"}
     if source.kind == "resample":
         free_experiment |= {"sampler", "samples", "copy_threshold", "measure"}
+    # A remeasure keeps "measure" fixed: the evaluation points come from it and
+    # must be the stored run's own.
 
     def shared(c: RunConfig) -> dict[str, object]:
         settings = c.model_dump(mode="json", exclude=free)
@@ -171,6 +182,8 @@ def describe_source(config: RunConfig, seed: int) -> str | None:
     run_id = source_run_id(config, seed)
     if config.source.kind == "continue":
         return f"continues {run_id} from step {config.source.step}"
+    if config.source.kind == "remeasure":
+        return f"remeasures {run_id}"
     return f"resamples {run_id}"
 
 
@@ -325,7 +338,25 @@ def build_fixtures(
     # Fidelity reference (D-018 c): n fresh draws, the same size as the training set.
     true_set, _ = mixture.sample(n, generator_for(seed, "dist-true"))
 
-    # Score-error points (D-018, R-001): P per set and time, noise per time.
+    eval_sets = score_eval_sets(experiment, mixture, train_set, seed)
+    path_start = torch.randn(
+        p, d, generator=generator_for(seed, "score-path-start"), dtype=torch.float64
+    )
+    return Fixtures(baseline, directions, reference, floor, true_set, eval_sets, path_start)
+
+
+def score_eval_sets(
+    experiment: TrainExperimentConfig,
+    mixture: GaussianMixture,
+    train_set: torch.Tensor,
+    seed: int,
+) -> dict[EvalSet, EvalPoints]:
+    """Score-error points (D-018, R-001): P per set and time, noise per time.
+
+    Each set and time has its own stream, from the seed only, so a remeasure
+    (R-010) gets the stored run's points exactly.
+    """
+    p, d, n = experiment.measure.eval_points, mixture.dimension, train_set.shape[0]
     times = measured_times(experiment)
     picks = spread_indices(n, p, generator_for(seed, "score-train-points"))
     fresh_clean, _ = mixture.sample(p, generator_for(seed, "score-fresh-points"))
@@ -342,10 +373,7 @@ def build_fixtures(
             for k, t in enumerate(times)
         }
         eval_sets[name] = EvalPoints(clean, noise)
-    path_start = torch.randn(
-        p, d, generator=generator_for(seed, "score-path-start"), dtype=torch.float64
-    )
-    return Fixtures(baseline, directions, reference, floor, true_set, eval_sets, path_start)
+    return eval_sets
 
 
 def kl_due(index: int, count: int, every: int) -> bool:
@@ -415,6 +443,55 @@ def measure_scores(
                     rho=errors.rho,
                 )
             )
+    return rows
+
+
+def remeasure_scores(
+    model: ScoreNet,
+    experiment: TrainExperimentConfig,
+    mixture: GaussianMixture,
+    train_set: torch.Tensor,
+    fresh: EvalPoints,
+    run_id: str,
+    step: int,
+) -> list[ScoreErrorRow]:
+    """Score errors on the "fresh" points with the two references of R-010 added.
+
+    The first four numbers are computed exactly as `measure_scores` does, so
+    they repeat the stored run's "fresh" rows. Then, at the same points and in
+    the same scale: the network against the best Gaussian fit to the training
+    set (mean and covariance dividing by n) and against the pure-noise score
+    -x / s_t^2 (Latourelle-Vigeant et al., section 3.2, Theorem 1 remark (c)).
+    """
+    schedule = VPSchedule()
+    network = network_score(model, schedule)
+    mean, covariance = training_moments(train_set)
+    rows = []
+    for t in measured_times(experiment):
+        x = fresh.at(t)
+        a, s = schedule.a(t), schedule.s(t)
+        net = network(x, t)
+        errors = score_errors(
+            net, score_true(x, mixture, a, s), score_copying(x, train_set, a, s), s
+        )
+        rows.append(
+            ScoreErrorRow(
+                run_id=run_id,
+                step=step,
+                noise_level=t,
+                err_true=errors.err_true,
+                err_copy=errors.err_copy,
+                best_width=None,
+                err_after_fit=None,
+                eval_set="fresh",
+                gap=errors.gap,
+                rho=errors.rho,
+                err_gaussian_fit=scaled_error(
+                    net, score_gaussian_fit(x, mean, covariance, a, s), s
+                ),
+                err_pure_noise=scaled_error(net, score_pure_noise(x, s), s),
+            )
+        )
     return rows
 
 
@@ -502,10 +579,45 @@ def run_resampling(config: RunConfig, seed: int, root: Path) -> TrainOutcome:
     )
 
 
+def run_remeasuring(config: RunConfig, seed: int, root: Path) -> TrainOutcome:
+    """R-010 score errors on a stored run's checkpoints. Trains nothing, samples nothing."""
+    experiment = experiment_of(config)
+    run_id, parent_id = config.run_id(seed), source_run_id(config, seed)
+    steps = experiment.checkpoint_steps
+    missing = [s for s in steps if not checkpoint_path(root, parent_id, s).exists()]
+    if missing:
+        raise FileNotFoundError(f"{parent_id} has no stored checkpoint at steps {missing}")
+    done = {s for s in steps if part_exists(root, ScoreErrorRow.table, run_id, f"step-{s:09d}")}
+    if len(done) == len(steps):
+        return TrainOutcome(run_id, "already_complete", steps_run=[], steps_skipped=list(steps))
+
+    mixture = mixture_from_config(config.data.mixture)
+    train_set = load_or_draw_training_set(
+        root / "datasets" / run_id / "train.npy", mixture, config.data.n, seed, config.data.split
+    )
+    session = new_session(config, seed)
+    write_run_row(config, seed, root, session)
+    fresh = score_eval_sets(experiment, mixture, train_set, seed)["fresh"]
+    for step in steps:
+        if step in done:
+            continue
+        load_checkpoint(session, checkpoint_path(root, parent_id, step))
+        rows = remeasure_scores(session.model, experiment, mixture, train_set, fresh, run_id, step)
+        write_part(root, run_id, f"step-{step:09d}", rows)
+    return TrainOutcome(
+        run_id,
+        "completed",
+        steps_run=[s for s in steps if s not in done],
+        steps_skipped=[s for s in steps if s in done],
+    )
+
+
 def run_training(config: RunConfig, seed: int, results_root: Path) -> TrainOutcome:
     """Run the experiment, picking up where an interrupted run stopped."""
     if config.source is not None and config.source.kind == "resample":
         return run_resampling(config, seed, results_root)
+    if config.source is not None and config.source.kind == "remeasure":
+        return run_remeasuring(config, seed, results_root)
     experiment = experiment_of(config)
     root = results_root
     run_id = config.run_id(seed)
@@ -599,6 +711,8 @@ def estimate_seconds(config: RunConfig, seed: int, timed_steps: int = 20) -> flo
     mixture = mixture_from_config(config.data.mixture)
     train_set, _ = mixture.sample(config.data.n, generator_for(seed, "estimate-train"))
     session = new_session(config, seed)
+    if config.source is not None and config.source.kind == "remeasure":
+        return estimate_remeasure_seconds(config, seed, session, mixture, train_set)
     draw = time_draw_of(experiment)
 
     train(session.model, train_set, session.optimiser, 2, session.noise, draw)  # warm-up
@@ -633,3 +747,24 @@ def estimate_seconds(config: RunConfig, seed: int, timed_steps: int = 20) -> flo
         to_train = steps[-1] - config.source.step if config.source.kind == "continue" else 0
     training = per_step * to_train * WARM_LAPTOP_MARGIN
     return training + once + per_checkpoint * len(steps) + per_kl * kl_count
+
+
+def estimate_remeasure_seconds(
+    config: RunConfig,
+    seed: int,
+    session: Session,
+    mixture: GaussianMixture,
+    train_set: torch.Tensor,
+) -> float:
+    """A remeasure's time: its points once, then one checkpoint's errors times the count.
+
+    Loading a stored checkpoint is not timed; it takes milliseconds at these sizes.
+    """
+    experiment = experiment_of(config)
+    started = time.perf_counter()
+    fresh = score_eval_sets(experiment, mixture, train_set, seed)["fresh"]
+    once = time.perf_counter() - started
+    started = time.perf_counter()
+    remeasure_scores(session.model, experiment, mixture, train_set, fresh, "estimate", 1)
+    per_checkpoint = time.perf_counter() - started
+    return once + per_checkpoint * len(experiment.checkpoint_steps)

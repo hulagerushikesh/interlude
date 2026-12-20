@@ -271,7 +271,17 @@ class ResampleConfig(Strict):
     config_hash: str = Field(pattern=r"^[0-9a-f]{12}$")
 
 
-SourceConfig = Annotated[ContinueConfig | ResampleConfig, Field(discriminator="kind")]
+class RemeasureConfig(Strict):
+    """Measure more score errors on a stored run's checkpoints; no training, no samples (R-010)."""
+
+    kind: Literal["remeasure"]
+    config: Path = Field(description="the stored run's config file, from the repository root")
+    config_hash: str = Field(pattern=r"^[0-9a-f]{12}$")
+
+
+SourceConfig = Annotated[
+    ContinueConfig | ResampleConfig | RemeasureConfig, Field(discriminator="kind")
+]
 
 
 class RunConfig(Strict):

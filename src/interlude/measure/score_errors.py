@@ -21,6 +21,10 @@ Why / d: it puts d = 8 and d = 32 on one scale.
   a ratio of sums, not a mean of ratios, so single points where copy and true
   nearly agree cannot dominate it. rho = 0 for the true score, 1 for the
   copying score.
+
+Request R-010 adds two more errors on the same points and in the same scale,
+network against the best Gaussian fit to the training set and against the
+pure-noise score (both in `exact/scores.py`); `scaled_error` gives them.
 """
 
 from dataclasses import dataclass
@@ -36,6 +40,16 @@ class ScoreErrors:
     rho: float | None  # missing when the copying and true scores agree at every point
 
 
+def scaled_error(score_a: torch.Tensor, score_b: torch.Tensor, s: float) -> float:
+    """s_t^2 * (1/P) sum_j |score_a(x_j) - score_b(x_j)|^2 / d, both (P, d) at the same points."""
+    if score_a.shape != score_b.shape or score_a.ndim != 2:
+        raise ValueError("the two scores must both be (P, d) at the same points")
+    if s <= 0:
+        raise ValueError("s must be positive")
+    d = score_a.shape[1]
+    return s**2 * (score_a - score_b).pow(2).sum(dim=1).mean().item() / d
+
+
 def score_errors(
     network: torch.Tensor, true: torch.Tensor, copying: torch.Tensor, s: float
 ) -> ScoreErrors:
@@ -44,18 +58,13 @@ def score_errors(
         raise ValueError("the three scores must all be (P, d) at the same points")
     if s <= 0:
         raise ValueError("s must be positive")
-    d = network.shape[1]
-
-    def scaled(difference: torch.Tensor) -> float:
-        return s**2 * difference.pow(2).sum(dim=1).mean().item() / d
-
     towards_copy = copying - true
     spread = towards_copy.pow(2).sum().item()
     rho = ((network - true) * towards_copy).sum().item() / spread if spread > 0 else None
     return ScoreErrors(
-        err_true=scaled(network - true),
-        err_copy=scaled(network - copying),
-        gap=scaled(towards_copy),
+        err_true=scaled_error(network, true, s),
+        err_copy=scaled_error(network, copying, s),
+        gap=scaled_error(copying, true, s),
         rho=rho,
     )
 

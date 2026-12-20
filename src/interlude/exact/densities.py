@@ -150,3 +150,26 @@ def log_density_mixture(
     factors = torch.linalg.cholesky(noised)
     log_terms = torch.log(weights)[None, :] + component_log_densities(x, a * means, factors)
     return torch.logsumexp(log_terms, dim=1)
+
+
+def log_density_gaussian_fit(
+    x: torch.Tensor, mean: torch.Tensor, covariance: torch.Tensor, a: float, s: float
+) -> torch.Tensor:
+    """log N(x; a m, a^2 C + s^2 I) at each row of x, for `score_gaussian_fit` (R-010).
+
+    C may be singular; needs s > 0. Written with a log-determinant and a
+    linear solve, not with the Cholesky route of `score_gaussian_fit`.
+    """
+    require_float64(x=x)
+    d = x.shape[1]
+    noised = a**2 * covariance + s**2 * torch.eye(d, dtype=torch.float64)
+    diff = x - a * mean
+    mahalanobis = (diff * torch.linalg.solve(noised, diff.T).T).sum(-1)
+    return -0.5 * (d * math.log(2.0 * math.pi) + torch.logdet(noised) + mahalanobis)
+
+
+def log_density_pure_noise(x: torch.Tensor, s: float) -> torch.Tensor:
+    """log N(x; 0, s^2 I) at each row of x, for `score_pure_noise` (R-010)."""
+    require_float64(x=x)
+    d = x.shape[1]
+    return -0.5 * (d * math.log(2.0 * math.pi * s**2) + x.pow(2).sum(-1) / s**2)

@@ -61,6 +61,14 @@ class ScoreErrorRow(Row):
     rho: float | None = Field(
         default=None, description="position rho of HYPOTHESES.md, a ratio of sums (D-018)"
     )
+    err_gaussian_fit: float | None = Field(
+        default=None,
+        description="scaled error of the network against the best Gaussian fit (R-010, D-033)",
+    )
+    err_pure_noise: float | None = Field(
+        default=None,
+        description="scaled error of the network against the pure-noise score (R-010, D-033)",
+    )
 
 
 class SampleMetricRow(Row):
