@@ -40,6 +40,30 @@ What has been seen: ρ was read for P2c in H2 (one summary number per checkpoint
 - Also reported: levels that never cross, and how far their ρ got, so "not yet" can be told from "never" (`HYPOTHESES.md` H3, last reading note). The distance to the pure-noise score asked for there is not stored; that needs a build request if step 1 makes it matter.
 - New script `scripts/h3_read_stored.py`, written and checked on one run before the rest are read; output saved under `results/tables/h3/`.
 
+## 3b. Step 1c: does pure noise explain the rest? *(approved 20 Dec 2026, owner: "Approve and run"; D-034; no training; minutes)*
+
+Why: F-008 found 0.46 to 0.74 of the network's low-noise movement is not towards copying; F-009 ruled out the best Gaussian fit and found the errors against copying and against pure noise both fall in 50 of 50 runs. Two distances are missing to tell whether pure noise is the rest or just overlaps with copying.
+
+What is measured. For each of the 50 runs of step 1 and each of the 16 levels, on the run's own "fresh" points (the same points as every stored row), two reference-to-reference distances in the stored scale c = s_t² / (P d):
+- D_tn = c |noise − true|², the true score against pure noise (−x / s_t²);
+- D_cn = c |copy − noise|², the copying score against pure noise.
+
+Neither depends on the checkpoint, so it is one number per run and level. How: a research script, `scripts/h3_reference_distances.py`, rebuilding the points and scores with the existing tested functions (training set read from the stored run's `datasets/` file, `score_eval_sets`, `score_true`, `score_copying`, `score_pure_noise`, `scaled_error`). No new formula in `src/`, so no build request. **Self-check before anything is read:** the script also recomputes gap = c |copy − true|² and must match the stored gap at every run and level to 1e-12 relative; if not, it stops and nothing is read.
+
+How it is read (derived here; checked numerically on the stored rows before use). With v = net − true, w = copy − true, u = noise − true:
+- c v·w = ρ · gap (stored), c v·u = (err_true + D_tn − err_pn) / 2, c w·u = (gap + D_tn − D_cn) / 2.
+- The part of err_true in the plane of w and u is bᵀ G⁻¹ b, with b = (c v·w, c v·u) and G = [[gap, c w·u], [c w·u, D_tn]]. **Off-plane share** = 1 − bᵀ G⁻¹ b / err_true: the share of the network's movement that is neither towards copying nor towards pure noise. The weights G⁻¹ b say how much goes each way.
+- Checks on every row: off-plane share between 0 and the F-008 off-line share (adding a direction cannot increase what is left), up to rounding.
+- **Overlap**: cos = c w·u / sqrt(gap · D_tn). If |cos| > 0.95 at a level, the two directions cannot be told apart there, and that level is reported as "cannot separate".
+
+Reading rule, fixed now, before the distances exist (exploratory; decides H3 step 1 only). Per group and band level, median over seeds at the last checkpoint:
+- **Pure noise explains the rest** if the off-plane share is at most 0.1 and the noise weight is positive at every band level in at least 8 of the 10 groups.
+- **Pure noise does not explain it** if the off-plane share is still at least half of the F-008 off-line share at every band level in at least 8 of the 10 groups.
+- Anything else: **partly**, reported with the numbers.
+The middle and high levels are shown beside it and decide nothing.
+
+Cost: about 50 runs × 16 levels of scores on 1,024 points; under 5 minutes, light load. Saves only a printed table under `results/tables/h3/`. Nothing stored changes.
+
 ## 4. Step 2: what the stored runs cannot answer *(needs approval and timing)*
 
 - **d = 32**: the stop condition compares the sign of the slope at d = 8 and d = 32. Nothing is stored at d = 32. Three n and five seeds need new training; the planner gives the cost once step 1 says which n are informative.

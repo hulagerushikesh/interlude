@@ -1,0 +1,101 @@
+# H3 (H3_PLAN.md; F-008; request R-010, D-033): the two low-noise reference
+# errors on every stored checkpoint of configs/r2_early_n2048.yaml.
+# Written by scripts/h3_remeasure_configs.py. Exploratory. Trains nothing,
+# draws no samples; the stored run is only read.
+
+name: h3-rm-r2-early-n2048
+run_kind: exploratory
+data:
+  n: 2048
+  mixture:
+    kind: gaussian_mixture
+    weights:
+    - 0.5
+    - 0.5
+    means:
+    - - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+    - - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+    stds:
+    - 1.0
+    - 1.0
+  split: equal
+process:
+  kind: vp
+  times:
+  - 1.0
+training_noise:
+  mode: fresh
+experiment:
+  kind: train
+  width: 128
+  blocks: 3
+  precision: single
+  optimiser:
+    kind: sgd
+    learning_rate: 0.006
+    momentum: 0.95
+  checkpoint_steps:
+  - 200
+  - 400
+  - 600
+  - 800
+  - 1000
+  - 1200
+  - 1400
+  - 1600
+  - 1800
+  - 2000
+  - 2200
+  - 2400
+  - 2600
+  - 2800
+  - 3000
+  - 3200
+  - 3400
+  - 3600
+  - 3800
+  - 4000
+  - 4200
+  - 4400
+  - 4600
+  - 4800
+  - 5000
+  - 5200
+  - 5400
+  - 5600
+  - 5800
+  - 6000
+  samples: 10000
+  sampler:
+    t_start: 3.0
+    t_end: 0.0001
+    steps: 300
+  copy_threshold: 0.3333333333333333
+  time_draw:
+    kind: ddpm
+  measure:
+    score_t_low: 0.001
+    score_t_high: 3.0
+    score_levels: 16
+    eval_points: 1024
+    sw_directions: 512
+    sw_floor_sets: 20
+    kl_every: 4
+source:
+  kind: remeasure
+  config: configs/r2_early_n2048.yaml
+  config_hash: c190e0b289b6

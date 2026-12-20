@@ -1,0 +1,132 @@
+# H3 (H3_PLAN.md; F-008; request R-010, D-033): the two low-noise reference
+# errors on every stored checkpoint of configs/h2_more_d16_n192.yaml.
+# Written by scripts/h3_remeasure_configs.py. Exploratory. Trains nothing,
+# draws no samples; the stored run is only read.
+
+name: h3-rm-h2-more-d16-n192
+run_kind: exploratory
+data:
+  n: 192
+  mixture:
+    kind: gaussian_mixture
+    weights:
+    - 0.5
+    - 0.5
+    means:
+    - - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+    - - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+    stds:
+    - 1.0
+    - 1.0
+  split: equal
+process:
+  kind: vp
+  times:
+  - 1.0
+training_noise:
+  mode: fresh
+experiment:
+  kind: train
+  width: 128
+  blocks: 3
+  precision: single
+  optimiser:
+    kind: sgd
+    learning_rate: 0.006
+    momentum: 0.95
+  checkpoint_steps:
+  - 162578
+  - 163578
+  - 164578
+  - 165578
+  - 166578
+  - 220201
+  - 221201
+  - 222201
+  - 223201
+  - 224201
+  - 298000
+  - 299000
+  - 300000
+  - 301000
+  - 302000
+  - 403038
+  - 404038
+  - 405038
+  - 406038
+  - 407038
+  - 544853
+  - 545853
+  - 546853
+  - 547853
+  - 548853
+  - 736322
+  - 737322
+  - 738322
+  - 739322
+  - 740322
+  - 994829
+  - 995829
+  - 996829
+  - 997829
+  - 998829
+  - 1343845
+  - 1344845
+  - 1345845
+  - 1346845
+  - 1347845
+  - 1815061
+  - 1816061
+  - 1817061
+  - 1818061
+  - 1819061
+  samples: 10000
+  sampler:
+    t_start: 3.0
+    t_end: 0.0001
+    steps: 300
+  copy_threshold: 0.3333333333333333
+  time_draw:
+    kind: ddpm
+  measure:
+    score_t_low: 0.001
+    score_t_high: 3.0
+    score_levels: 16
+    eval_points: 1024
+    sw_directions: 512
+    sw_floor_sets: 20
+    kl_every: 4
+source:
+  kind: remeasure
+  config: configs/h2_more_d16_n192.yaml
+  config_hash: 8e778e3c3dde

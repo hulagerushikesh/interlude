@@ -1,0 +1,191 @@
+# H3 (H3_PLAN.md; F-008; request R-010, D-033): the two low-noise reference
+# errors on every stored checkpoint of configs/c1_d16_n384.yaml.
+# Written by scripts/h3_remeasure_configs.py. Exploratory. Trains nothing,
+# draws no samples; the stored run is only read.
+
+name: h3-rm-c1-d16-n384
+run_kind: exploratory
+data:
+  n: 384
+  mixture:
+    kind: gaussian_mixture
+    weights:
+    - 0.5
+    - 0.5
+    means:
+    - - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+      - 1.0
+    - - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+      - -1.0
+    stds:
+    - 1.0
+    - 1.0
+  split: equal
+process:
+  kind: vp
+  times:
+  - 1.0
+training_noise:
+  mode: fresh
+experiment:
+  kind: train
+  width: 128
+  blocks: 3
+  precision: single
+  optimiser:
+    kind: sgd
+    learning_rate: 0.006
+    momentum: 0.95
+  checkpoint_steps:
+  - 100
+  - 200
+  - 300
+  - 400
+  - 500
+  - 600
+  - 700
+  - 800
+  - 900
+  - 1000
+  - 1100
+  - 1200
+  - 1300
+  - 1400
+  - 1500
+  - 1600
+  - 1700
+  - 1800
+  - 1900
+  - 2000
+  - 2100
+  - 2200
+  - 2300
+  - 2400
+  - 2500
+  - 2600
+  - 2700
+  - 2800
+  - 2900
+  - 3000
+  - 3200
+  - 3400
+  - 3600
+  - 3800
+  - 4000
+  - 4200
+  - 4400
+  - 4600
+  - 4800
+  - 5000
+  - 5200
+  - 5400
+  - 5600
+  - 5800
+  - 6000
+  - 7000
+  - 8000
+  - 9000
+  - 10000
+  - 11000
+  - 12000
+  - 13000
+  - 14000
+  - 15000
+  - 18126
+  - 19126
+  - 20126
+  - 21126
+  - 22126
+  - 25172
+  - 26172
+  - 27172
+  - 28172
+  - 29172
+  - 34686
+  - 35686
+  - 36686
+  - 37686
+  - 38686
+  - 47530
+  - 48530
+  - 49530
+  - 50530
+  - 51530
+  - 64872
+  - 65872
+  - 66872
+  - 67872
+  - 68872
+  - 88286
+  - 89286
+  - 90286
+  - 91286
+  - 92286
+  - 119898
+  - 120898
+  - 121898
+  - 122898
+  - 123898
+  - 162578
+  - 163578
+  - 164578
+  - 165578
+  - 166578
+  - 220201
+  - 221201
+  - 222201
+  - 223201
+  - 224201
+  - 298000
+  - 299000
+  - 300000
+  - 301000
+  - 302000
+  samples: 10000
+  sampler:
+    t_start: 3.0
+    t_end: 0.0001
+    steps: 300
+  copy_threshold: 0.3333333333333333
+  time_draw:
+    kind: ddpm
+  measure:
+    score_t_low: 0.001
+    score_t_high: 3.0
+    score_levels: 16
+    eval_points: 1024
+    sw_directions: 512
+    sw_floor_sets: 20
+    kl_every: 4
+source:
+  kind: remeasure
+  config: configs/c1_d16_n384.yaml
+  config_hash: 7244fd662cc5

@@ -433,3 +433,25 @@ Alternatives: wait for d = 32 before reading anything; read d = 8 only.
 Why: the stored runs already hold rho at all 16 levels, so step 1 costs minutes and says whether new training is worth asking for.
 Known limit: exploratory throughout; the runs were not designed for H3 and all share one optimiser, width, learning rate and sampler.
 Revisit if: step 1 shows no band with at least 3 levels in most runs.
+
+## D-033  How the two R-010 reference scores and the remeasure run are built
+Date: 2026-12-20
+Decided by: build track, within request R-010. Choices the request leaves open.
+Decision:
+- Best Gaussian fit: N(a_t m, a_t² C + s_t² I) with m the training set's mean and C its covariance dividing by n (the maximum-likelihood fit, as D-027 for family 4), not n - 1. Centred, so the mean of our uncentred data is part of the fit.
+- Pure-noise score: -x / s_t², exactly as B4 writes it (section 3.2, Theorem 1 remark (c)), not re-centred at a_t m. B4's data has mean zero (Assumption 2(a)), where the two agree; ours does not, so the literal form is kept and flagged for research.
+- A third `source` kind, `remeasure`, next to `continue` and `resample` (D-030): own run id, only reads the stored run, trains nothing, draws no samples. Only the checkpoint steps may differ from the stored config; `measure` must match, because the evaluation points come from it.
+- It measures the "fresh" set only, as R-010 asks, and repeats the four existing numbers next to the two new ones in the same row, so a reader can check the reproduction from stored rows alone.
+- The two new errors are new optional columns of `score_errors` (missing in every stored row), not a new table.
+Alternatives: dividing by n - 1; re-centring the pure-noise score at a_t m; a separate `reference_errors` table; all three evaluation sets; storing only the two new numbers.
+Why: smallest change that keeps one table per measurement and one mechanism for runs built on stored ones; the repeated four numbers make every remeasure self-checking.
+Known limit: the "path" and "train" sets are not remeasured; no reference-against-true distance is stored for the new scores.
+Revisit if: research needs the other sets, a centred pure-noise score, or the reference-against-true distances.
+
+## D-034  H3 step 1c: reference-to-reference distances from a research script, reading rule fixed first
+Date: 2026-12-20
+Decided by: owner ("Approve and run"), on research's plan in `H3_PLAN.md` section 3b.
+Decision: measure D_tn (true against pure noise) and D_cn (copying against pure noise) on each stored run's "fresh" points with a research script built from existing tested functions, self-checked by reproducing the stored gap to 1e-12 relative; read the off-plane share and noise weight under the rule written in section 3b before the distances existed.
+Alternatives: a build request (R-011) adding the two distances as remeasure columns; reading F-009 as it stands.
+Why: no new formula is needed, the self-check guarantees the same points, and it takes minutes; a build round would add a session for two numbers per run and level.
+Revisit if: the self-check fails, or the distances are needed on other point sets.
