@@ -415,3 +415,12 @@ Alternatives: Euler-Maruyama in 1,000 steps, closer to the source paper; letting
 Why: one mechanism, nothing stored is touched, and the copying end is sharp.
 Known limit: W over a stored run and its continuation must be joined by the reading script, since they are two run ids. `h2_read_stored.py` does not do that yet.
 Revisit if: the two samplers disagree on a trained network by more than the seed spread; then Euler-Maruyama should be tried as a third check.
+
+## D-031  The sampler check is read by a new script that takes rho from the source run
+Date: 2026-12-20
+Decided by: the owner ("New reading script"), after the single read with the frozen `scripts/h2_confirm_read.py` stopped on the report-only P2c line for both resampled cells (seed 20 of each printed before it stopped; outputs kept as `results/tables/h2/samp_*_seeds20-24_crashed.txt`).
+Decision: `scripts/h2_samp_read.py` is the frozen reader's `main` with one change: for a `resample` config, score errors (which give rho) are also taken from the source run, because rho belongs to the trained network, which the two runs share. Samples, S, tol, floors, P2a, P2b and the cell verdict use the frozen functions, imported unchanged. On the two confirmation configs it reproduces the stored cell A and cell B reads byte for byte (checked before reading the sampler cells). Each sampler cell is read once with it. It also prints the report-only comparison of H2_SAMPLER_PLAN.md section 4, made concrete here before reading: at each grid centre, stochastic C minus the source run's ODE C; a seed "differs" when the mean |difference| over the centres exceeds S; "most seeds" means at least 3 of 5.
+Alternatives: a one-line fix to the frozen reader (would change a frozen file); taking the verdict from the crashed output (only seed 20 was printed).
+Why: the frozen rules stay untouched and their reuse is shown by the byte-for-byte check.
+Known limit: the "differs" rule above was written after seeing seed 20's P2a and P2b lines, though before any ODE-versus-stochastic comparison was computed; it decides nothing.
+Revisit if: a later resampled cell needs a different per-run measure.
