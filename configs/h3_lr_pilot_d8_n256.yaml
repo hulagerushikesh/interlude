@@ -1,0 +1,59 @@
+# H3 step 2a, learning-rate pilot (docs/research/H3_PLAN.md, section 4). Exploratory.
+# The stored R2 run at d = 8, n = 256 (configs/r2_stage2g_n256.yaml) with one change:
+# the learning rate is a quarter of 0.006. Checkpoints are one per grid centre, out to
+# 2,453,267 steps. Seed 100 only; never part of a confirmation.
+#
+#   uv run interlude plan configs/h3_lr_pilot_d8_n256.yaml --seed 100   # estimate only
+#   uv run interlude run  configs/h3_lr_pilot_d8_n256.yaml --seed 100   # needs the owner's approval
+
+name: h3-lr-pilot-d8-n256
+run_kind: exploratory
+
+data:
+  n: 256                 # stage 2 range, 256 to 2048 (Fig. 9; R2_DESIGN revision)
+  mixture:                # two equal unit-variance blobs at +/-(1, ..., 1), d = 8 (eq. 23)
+    kind: gaussian_mixture
+    weights: [0.5, 0.5]
+    means:
+      - [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      - [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]
+    stds: [1.0, 1.0]
+  split: equal            # exactly n/2 points per blob, as in the authors' code (R-006 e, D-020)
+
+process:
+  kind: vp
+  times: [1.0]            # required by the schema; not used by the train kind (D-019)
+
+training_noise:
+  mode: fresh             # new noise at every step (G0_RECOMMENDATION.md, N1)
+
+experiment:
+  kind: train
+  width: 128              # W = 128, three residual blocks, 102,024 parameters (B.1; D-015)
+  blocks: 3
+  precision: single       # speeds in D-015 are single precision
+  optimiser:              # full-batch SGD, momentum 0.95 (appendix B); learning rate a quarter of R2's 0.006 (H3_PLAN.md section 4)
+    kind: sgd
+    learning_rate: 0.0015
+    momentum: 0.95
+  # Every 1,000 steps to 15,000, then one checkpoint at each centre of the R2/H2 grid
+  # (each about 1.35 times the last) from 20,126 to 2,453,267; 32 checkpoints.
+  checkpoint_steps: [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000, 13000,
+    14000, 15000, 20126, 27172, 36686, 49530, 66872, 90286, 121898, 164578, 222201, 300000,
+    405038, 546853, 738322, 996829, 1345845, 1817061, 2453267]
+  samples: 10000          # M (D-018)
+  sampler:                # probability-flow ODE (spec 4.4); the source's sampler is stochastic (C3)
+    t_start: 3.0          # a_t is about 0.05 here (D-016)
+    t_end: 0.0001
+    steps: 300
+  copy_threshold: 0.3333333333333333   # k = 1/3, eq. 6
+  time_draw:
+    kind: ddpm            # DDPM steps 1 to 999, evenly (D-013, D-020)
+  measure:                # D-018 values, written out so the record is complete
+    score_t_low: 0.001
+    score_t_high: 3.0
+    score_levels: 16
+    eval_points: 1024
+    sw_directions: 512
+    sw_floor_sets: 20
+    kl_every: 4

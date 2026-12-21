@@ -1,6 +1,6 @@
 # Plan: hypothesis H3, which noise levels turn sample-specific first
 
-Research track. Drafted 20 December 2026, after H2 (a) and (b) were confirmed in kind and sceptic-passed (F-004, F-005). Owner: "Sampler check, then H3". **Status: approved 20 December 2026 (owner: "Approve, run step 1"; D-032).** Step 1 trains nothing; steps 2 and 3 need the owner's approval with their cost.
+Research track. Drafted 20 December 2026, after H2 (a) and (b) were confirmed in kind and sceptic-passed (F-004, F-005). Owner: "Sampler check, then H3". **Status: approved 20 December 2026 (owner: "Approve, run step 1"; D-032).** Step 1 trains nothing; steps 2 and 3 need the owner's approval with their cost. **Step 2 (section 4) approved 21 December 2026 (owner: "Approve and run"; D-036): pilots 2a and 2b only.**
 
 Labels: *(measured)* read by a script or the planner; *(derived)* worked out here; *(cited)* from a paper or project file with the section given; *(decided)* a choice made in this plan.
 
@@ -77,12 +77,42 @@ Three descriptions, each with its labels fixed now (medians over seeds, per grou
 
 Cost: about 50 runs × 5 seeds' point sets × 5 levels × 1,024 points of network and exact scores, plus loading 100 checkpoints; under 5 minutes, light load, under 2 GB. Saves only a printed table under `results/tables/h3/`. Nothing stored changes.
 
-## 4. Step 2: what the stored runs cannot answer *(needs approval and timing)*
+## 4. Step 2: what the stored runs cannot answer *(pilots 2a and 2b approved 21 Dec 2026, owner: "Approve and run"; D-036; step 2c not approved)*
 
-- **d = 32**: the stop condition compares the sign of the slope at d = 8 and d = 32. Nothing is stored at d = 32. Three n and five seeds need new training; the planner gives the cost once step 1 says which n are informative.
-- **A second learning rate**: Wu et al. show the learning rate can protect the lowest noise levels *(cited, `HYPOTHESES.md` H3)*, so exploration should use two. All stored runs use 0.006. One more rate at d = 8 means new training.
+Original outline, kept: d = 32 is needed because the stop condition compares the sign of the slope at d = 8 and d = 32, and a second learning rate because Wu et al. show the learning rate can protect the lowest noise levels *(cited, `HYPOTHESES.md` H3)*.
 
-Neither starts without the owner's yes and a time estimate.
+**What step 1 changed.** F-007: inside the band, ρ never passes ½ in any of the 50 stored runs, so no slope can be fitted there. That includes the d = 8, n = 256 runs carried on to about 1 million steps (`h2_more_n256`), about six times past the point where their samples copy, where the largest band ρ is still 0.20 to 0.41 *(measured, `results/tables/h3/step1_read_stored.txt`)*. F-008 to F-011: the network barely leaves the true score there. So the first question for new training is whether the lowest levels can copy at all in this harness, and whether the learning rate is what holds them back. Training d = 32 at the same rate first would most likely give a third unreadable band.
+
+Why the learning rate is the first suspect *(cited, `RELATED_WORK.md` D3, Wu et al. Theorem 1 and Theorem 8)*: a stable SGD minimum cannot be close to the copying score once the learning rate is large compared with the noise variance, informally η ≳ σ². With η = 0.006 and s_t² at the band levels of 0.002 to 0.017, the lowest levels are on the protected side of that rough scale. A quarter of the rate, 0.0015, moves the scale down by a factor of 4 in s_t² *(derived here, as an order of magnitude only: Wu et al.'s theorem is one-dimensional, for a two-layer network with frozen inner weights and plain SGD, and its constant does not carry over)*.
+
+### Step 2a: learning-rate pilot *(about 1.8 hours by the planner, before heat pauses)*
+
+- Config `configs/h3_lr_pilot_d8_n256.yaml`: the stored d = 8, n = 256 setting (`r2_stage2g_n256.yaml`) with one change, learning rate 0.0015 instead of 0.006, momentum and everything else unchanged. Seed 100, exploratory, never part of a confirmation.
+- Checkpoints: every 1,000 steps to 15,000, then one at each centre of the stored grid from 20,126 to 2,453,267 (32 in all). Planner: about 110 minutes *(measured, `interlude plan`)*; past runs took 30 to 60% longer with heat pauses.
+- Read once, by a new script `scripts/h3_read_pilots.py` that reuses the step 1 crossing and band rules unchanged and is checked first by reproducing the stored seed-0 block of `step1_read_stored.txt` exactly.
+
+Reading rules, fixed now, before the run (exploratory; they choose the next step and decide nothing about H3's predictions):
+1. **Can the band copy at the smaller rate?** If at least one band level crosses (ρ > ½) by 2,453,267 steps: **yes**. Otherwise: **no**.
+2. **Is it the rate, or only time?** A smaller rate also moves more slowly, so the pilot is compared with the stored runs at the same learning rate × steps. The pilot's last checkpoint (0.0015 × 2,453,267 ≈ 3,680) matches stored step 613,000, between the stored checkpoints 546,853 and 738,322. Per band level, the pilot's ρ at its last checkpoint against the range over stored seeds 0 to 4 of the larger ρ at those two stored checkpoints. Above that range at 4 or 5 of the 5 band levels: **the rate matters**. Below the range at 4 or 5: **the smaller rate does worse**. Anything else: **unclear**.
+
+What follows from each, fixed now:
+- "Yes" (whatever rule 2 says): the band becomes readable at the smaller rate. Next is step 2c at that rate; its cost comes from the planner and is put to the owner first.
+- "No" and "the rate matters": the band is moving towards copying faster per unit of rate × steps but not far enough. One continuation of the same pilot, to about 4 million steps (the stored 1 million matched), is proposed with its own estimate.
+- "No" and "unclear" or "does worse": the learning rate is not what keeps the band from copying in this harness. H3 inside the band is reported as not readable here (the stop condition's "no detected structure" does not apply, because nothing was measurable); the "low noise last" order seen just above the band (34 of 34 runs, F-007, exploratory) becomes the reading to take to confirmation in step 3.
+
+### Step 2b: length pilot at d = 32 *(about 1.9 hours by the planner, before heat pauses)*
+
+- Config `configs/h3_d32_pilot_n128.yaml`: the stored settings with d = 32 and n = 128, learning rate 0.006, the same 32 checkpoints. Seed 100, exploratory. Its only job, as the H2 pilot did for d = 24 (`H2_CONFIRM_PLAN.md` section 3), is to find how many steps d = 32 needs before the copy share passes 0.9, and how far band ρ gets on the way. Planner: about 115 minutes *(measured)*.
+- Reading, fixed now: the first grid centre with copy share at least 0.9 sets the run length of any d = 32 set (the next centre, as in H2). If 0.9 is never reached by 2,453,267, that is reported, and d = 32 at this n is too slow for the laptop without a continuation the owner approves separately.
+- It does not depend on step 2a's result, because it uses the stored rate. It runs after 2a, never beside it.
+
+### Step 2c: the sets *(not costed yet; each needs its own approval)*
+
+Five seeds at three n, at d = 8 with the second rate if 2a says "yes", and at d = 32 with the length from 2b. The n are chosen from the pilots and named in a short addendum here before any set starts. A rough scale from past runs only: the five d = 24 runs of H2 cell B were planned at 2.8 to 3.2 hours each, so 15 runs of that size would be about 45 hours before heat pauses, over several nights; the planner gives the real figure.
+
+### Cost and laptop
+
+The two pilots together: about 3.7 hours by the planner, about 5 to 6 hours with heat pauses. One at a time, at nice 10, with the usual heat, memory, battery (pause below 50%) and time guards; the R2 runs at d = 8 peaked at about 1.3 GB (`PROGRESS.md`, 24 Nov). Nothing stored is changed; each pilot writes a new run.
 
 ## 5. Step 3: confirmation
 

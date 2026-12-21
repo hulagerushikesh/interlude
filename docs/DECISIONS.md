@@ -463,3 +463,11 @@ Decision: describe the part of the network's low-noise movement left after the c
 Alternatives: name more candidate references first (F-003 already rules out the one-knob smoothings); move to H3 step 2.
 Why: a description says which kind of explanation to look for next, at the cost of minutes and no training.
 Revisit if: the self-check fails.
+
+## D-036  H3 step 2: two pilots first, the learning rate before d = 32
+Date: 2026-12-21
+Decided by: owner ("Approve and run"), on research's plan in `H3_PLAN.md` section 4.
+Decision: before any five-seed set, run two exploratory pilots, seed 100, one after the other: (a) d = 8, n = 256 at learning rate 0.0015, a quarter of the stored 0.006, read by rules fixed in section 4 (does the band cross; is it the rate or only time, compared at equal rate × steps); (b) d = 32, n = 128 at 0.006, to find the run length before copying passes 0.9. Both to 2,453,267 steps, 32 checkpoints. Planner about 110 and 115 minutes.
+Alternatives: train d = 32 sets at the stored rate straight away (F-007 suggests the band would again be unreadable); a larger learning rate (Wu et al. point the other way); carry the stored runs on longer (the n = 256 runs at about 1 million steps already show band ρ of at most 0.41).
+Why: the band never crosses at the stored rate, and Wu et al. name the rate as a force that protects the lowest levels; the pilots cost hours, the sets tens of hours.
+Revisit if: pilot (a) reads "yes" or "the rate matters" (section 4 says what follows), or pilot (b) never reaches 0.9.
