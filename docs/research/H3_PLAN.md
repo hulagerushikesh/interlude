@@ -100,6 +100,21 @@ What follows from each, fixed now:
 - "No" and "the rate matters": the band is moving towards copying faster per unit of rate × steps but not far enough. One continuation of the same pilot, to about 4 million steps (the stored 1 million matched), is proposed with its own estimate.
 - "No" and "unclear" or "does worse": the learning rate is not what keeps the band from copying in this harness. H3 inside the band is reported as not readable here (the stop condition's "no detected structure" does not apply, because nothing was measurable); the "low noise last" order seen just above the band (34 of 34 runs, F-007, exploratory) becomes the reading to take to confirmation in step 3.
 
+### Step 2a, continuation *(approved 21 Dec 2026, owner: "Approve and run"; D-037; about 1 hour by the planner, before heat pauses)*
+
+The pilot read "no" and "the rate matters" (F-012), so by the rule above this is the one continuation.
+
+- Config `configs/h3_lr_more_d8_n256.yaml`: carries the stored pilot run (seed 100) on from step 2,453,267, nothing else changed (`source: continue`, R-009). Two checkpoints: 3,312,224, the next grid centre (round(1,000 × 300^(k/19)) at k = 27), and 3,987,316, where 0.0015 × steps equals 0.006 × 996,829, the last stored centre of the d = 8, n = 256 runs. So the comparison is at the same learning rate × steps exactly, not between two stored checkpoints as in the pilot. Planner: about 61 minutes *(measured, `interlude plan`)*; the pilot took about 30% longer than its estimate with heat pauses.
+- Read once, by `scripts/h3_read_lr_more.py`, written now. It first prints the pilot's own block again and requires it to match `results/tables/h3/step2_pilots.txt` exactly; then it joins the pilot and the continuation by step and reads them as one run, with the step 1 band and crossing rules unchanged.
+
+Reading rules, fixed now, before the run (exploratory; they choose the next step and decide nothing about H3's predictions):
+1. If at least one band level crosses (ρ > ½) by 3,987,316: **yes**. Otherwise: **no**.
+2. Per band level, ρ at 3,987,316 against the range over stored seeds 0 to 4 of ρ at stored step 996,829. Above at 4 or 5 of the 5 band levels: **the rate matters**; below at 4 or 5: **the smaller rate does worse**; otherwise **unclear**.
+
+What follows from each, fixed now:
+- "Yes": as for the pilot, step 2c at 0.0015, with its cost put to the owner first.
+- "No", whatever rule 2 says: no further continuation. Each further grid step costs more than the last, and a smaller rate again would take longer still, which the laptop cannot carry for sets of five seeds at three n. H3 inside the band is reported as not readable in this harness at either rate, with rule 2's reading said beside it; the "low noise last" order just above the band (F-007) is what goes to step 3 confirmation. Step 2c at d = 32 (length from F-012) stays open as the owner's separate choice.
+
 ### Step 2b: length pilot at d = 32 *(about 1.9 hours by the planner, before heat pauses)*
 
 - Config `configs/h3_d32_pilot_n128.yaml`: the stored settings with d = 32 and n = 128, learning rate 0.006, the same 32 checkpoints. Seed 100, exploratory. Its only job, as the H2 pilot did for d = 24 (`H2_CONFIRM_PLAN.md` section 3), is to find how many steps d = 32 needs before the copy share passes 0.9, and how far band ρ gets on the way. Planner: about 115 minutes *(measured)*.

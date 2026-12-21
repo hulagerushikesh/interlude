@@ -471,3 +471,11 @@ Decision: before any five-seed set, run two exploratory pilots, seed 100, one af
 Alternatives: train d = 32 sets at the stored rate straight away (F-007 suggests the band would again be unreadable); a larger learning rate (Wu et al. point the other way); carry the stored runs on longer (the n = 256 runs at about 1 million steps already show band ρ of at most 0.41).
 Why: the band never crosses at the stored rate, and Wu et al. name the rate as a force that protects the lowest levels; the pilots cost hours, the sets tens of hours.
 Revisit if: pilot (a) reads "yes" or "the rate matters" (section 4 says what follows), or pilot (b) never reaches 0.9.
+
+## D-037  H3 step 2a: one continuation of the learning-rate pilot, and no more
+Date: 2026-12-21
+Decided by: owner ("Approve and run"), on research's plan in `H3_PLAN.md` section 4, "Step 2a, continuation".
+Decision: carry the pilot run (learning rate 0.0015, seed 100) on from 2,453,267 to 3,987,316 steps, the same learning rate × steps as the stored d = 8, n = 256 runs at 996,829, and read it once by `scripts/h3_read_lr_more.py` under rules fixed before the run. If no band level crosses, no further continuation. Planner about 61 minutes.
+Alternatives: stop at the pilot and take the outside-band order to confirmation now (F-012 rule 2 said "the rate matters", which the plan said to follow up once); a smaller rate again (slower still, and the sets could not be carried on this laptop); several further continuations (each grid step costs more than the last).
+Why: F-012 read "no" and "the rate matters", and section 4 fixed one continuation as the next step for that outcome; matching at 996,829 makes the comparison exact rather than bracketed.
+Revisit if: the continuation reads "yes".
