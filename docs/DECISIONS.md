@@ -479,3 +479,11 @@ Decision: carry the pilot run (learning rate 0.0015, seed 100) on from 2,453,267
 Alternatives: stop at the pilot and take the outside-band order to confirmation now (F-012 rule 2 said "the rate matters", which the plan said to follow up once); a smaller rate again (slower still, and the sets could not be carried on this laptop); several further continuations (each grid step costs more than the last).
 Why: F-012 read "no" and "the rate matters", and section 4 fixed one continuation as the next step for that outcome; matching at 996,829 makes the comparison exact rather than bracketed.
 Revisit if: the continuation reads "yes".
+
+## D-038  Widen H2: three one-change cells, Adam length pilot first
+Date: 2026-12-21
+Decided by: owner ("Approve and run"), on research's plan `H2_WIDEN_PLAN.md`, after declining to stop at the G2 draft ("we cannot stop now").
+Decision: `H2_WIDEN_PLAN.md` is approved and binding: cells D (d = 32, n = 128), E (cell A with Adam, learning rate 0.001) and F (cell A at width 256), seeds 30 to 34, each predicted to meet P2a and P2b, read by the frozen `h2_confirm_read.py`. Step 1, the Adam length pilot (seed 100, exploratory, planner about 2.2 hours), runs now. Each later step is asked for on its own.
+Alternatives: pass Gate G2 now and move to writing (`G2_DECISION.md` option A); confirm H3's above-band order first (option B); search H2's full grid (d = 8 and 32, four n, two widths, two optimisers, two samplers).
+Why: H2 is the project's confirmed result, and the sceptic named optimiser, model size and the grid's d as untested; one change per cell says what the effect depends on.
+Revisit if: a pilot never reaches a copy share of 0.9, or a cell fails P2a.
