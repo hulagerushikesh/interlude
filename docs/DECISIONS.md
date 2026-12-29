@@ -487,3 +487,11 @@ Decision: `H2_WIDEN_PLAN.md` is approved and binding: cells D (d = 32, n = 128),
 Alternatives: pass Gate G2 now and move to writing (`G2_DECISION.md` option A); confirm H3's above-band order first (option B); search H2's full grid (d = 8 and 32, four n, two widths, two optimisers, two samplers).
 Why: H2 is the project's confirmed result, and the sceptic named optimiser, model size and the grid's d as untested; one change per cell says what the effect depends on.
 Revisit if: a pilot never reaches a copy share of 0.9, or a cell fails P2a.
+
+## D-039  Test the width-256 dip on denser centres, with new seeds
+Date: 2026-12-29
+Decided by: owner ("Approve and start"), on research's plan `H2_DENSE_PLAN.md`, after the sceptic pass narrowed F-017.
+Decision: `H2_DENSE_PLAN.md` is approved and binding: cell F's settings at new seeds 40 to 44 (confirmation, `configs/h2_dense_w256_d16_n192.yaml`, 77 checkpoints to 123,898), read once by `scripts/h2_dense_read.py` on 14 non-overlapping centres (10,000 to 60,000 every 5,000, then 66,872, 90,286, 121,898) with the frozen reader's rules; prediction P2a in at least 4 of 5. About 15 hours of laptop time approved, one seed at a time with the usual guards.
+Alternatives: update the Gate G2 draft with F-015 and F-017 now; re-read seeds 30 to 34 on denser centres (rejected: their dense data has already been seen); a full width-256 cell to 300,000 again (rejected: P2b is already found, and the dip lies early).
+Why: the sceptic's strongest alternative to F-017 is that the grid, set for width-128 timing, misses a short dip at width 256; only new seeds with rules fixed in advance can test that.
+Revisit if: a seed cannot finish, or the reader's self-check stops passing before the read.
