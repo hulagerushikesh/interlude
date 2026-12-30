@@ -53,7 +53,9 @@ Memory about 0.5 GB. One job at a time, nice 10, paused for heat and for the own
 
 ## 6. The prediction for cell D
 
-Not yet written. Filled in at step 2, from step 1 alone, and pushed before any cell D swap.
+Written 31 December 2026 from step 1 alone (F-021, exploratory), before any cell D swap was drawn (only the reproduction checks, which draw no swap, and the one unread timing swap of section 2 touched cell D). **Named band: band 6, t from 1 to 3.** In step 1 it had R > 0 in 10 of 10 seeds and was the largest band in 10 of 10; its median R was 0.57 in cell A and 0.27 in cell B. **θ = 0.10** (the smaller median, 0.27, halved is 0.135, rounded down to the nearest 0.05).
+
+**Prediction for cell D** (d = 32, n = 128, seeds 30 to 34), read once by the rule in section 4: in at least 4 of 5 seeds, (a) band 6's R ≥ 0.10 and (b) no other band's R is larger than band 6's. Reported, not deciding: the true-score swap in band 6, the per-pair spread, the blob shares and W of the samples that are not copies. The command: `uv run python scripts/h2_cause_mean.py configs/h2_wide_d32_n128_s33_more.yaml --seeds 30 31 32 33 34 --out results/tables/h2/cause_mean_d32_n128`; the script is unchanged since bb6cbea.
 
 ## 7. What this would and would not show
 
