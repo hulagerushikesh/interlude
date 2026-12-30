@@ -71,3 +71,7 @@ Written 30 December 2026 from cell A only (F-019, exploratory), before any cell 
 - No-swap sample sets fail to reproduce the stored rows: stop and report; nothing is read.
 - Sampling alone moves W by about as much as the rise: R cannot be read, so report that and stop.
 - The owner asks for a different split of bands or cells before step 1: change this file first.
+
+## 9. Result
+
+30 December 2026. Cell A (step 1, exploratory, F-019) named band 6. Cell B (step 3, confirmation, F-020): **the prediction does not hold** (part (a) in 2 of 5 seeds, and those two have a negative single-checkpoint rise). Recorded as it stands. The plan's weak point, found by the confirmation: R is read on single checkpoints while the centres are chosen from five-checkpoint means. Any new test fixes that in a new plan, on data not yet used for this question; cell B is now seen.
