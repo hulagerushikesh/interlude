@@ -50,7 +50,7 @@ Baseline: λ × copying score + (1 − λ) × true score, with λ fitted.
 
 **Scope note.** Shape datasets (circle, sphere, sheet) are excluded from the first test because isotropic families are expected to fail there for a known reason (A1). They return only with a direction-aware family.
 
-**Status.** Not supported in this setting, 16 December 2026 (D-029, F-003; exploratory, no sceptic pass yet). Stage 1 covered d = 8, four n, five seeds, all four families. At n = 512, 1,024 and 2,048 no family beats the baseline on the average P1a names, which meets the stop condition. The fitted mixture does beat it at n = 256, slightly, and that win depends on how the average is taken. Wording accepted at Gate G0, 14 November 2026.
+**Status.** Not supported in this setting, 16 December 2026 (D-029, F-003; exploratory, no sceptic pass yet). Stage 1 covered d = 8, four n, five seeds, all four families. At n = 512, 1,024 and 2,048 no family beats the baseline on the average P1a names, which meets the stop condition on the reading that three of the four n tried are enough. The fitted mixture does beat it at n = 256, slightly, and that win depends on how the average is taken. Wording accepted at Gate G0, 14 November 2026.
 
 ---
 
