@@ -503,3 +503,11 @@ Decision: Gate G2 passes. H2 (a) and (b) are confirmed in kind on fresh seeds wi
 Alternatives: plan an Adam test before deciding (a new rule, since Adam never reaches a copy share of 0.9; about a week of nights, possibly unreadable); confirm H3's above-band order first; search H2's full grid.
 Why: the gate's bar (a prediction fixed in advance, met in at least four of five fresh seeds, sceptic-passed) is met in four settings; the remaining options cost many laptop nights for narrow or uncertain gains, while the checked findings are not yet written up or released.
 Revisit if: a sceptic pass fails F-004, F-005, F-015 or F-018 on re-reading, or a paper appears that already reports the H2 result in this form.
+
+## D-041  Phase 4 plan approved: sceptic passes, figures, site article, paper, release
+Date: 2026-12-30
+Decided by: owner ("Approve and start"), on research's plan `docs/research/PHASE4_PLAN.md`.
+Decision: the plan is binding. Sceptic passes S1 to S5 (F-001; F-003; F-006; F-007 to F-013; F-014 and F-016), each in a fresh read-only session; one figure script per figure from stored results; a plain-English site article after the owner's design review; a short paper in `paper/` built with Tectonic; release steps (public code, site, preprint) each asked for separately. No training.
+Alternatives: write the paper before the sceptic passes (rejected: only sceptic-passed findings may be published); a site article only, no paper (the spec's outputs include one paper).
+Why: Gate G2 passed (D-040); the checked findings are not yet written up or released.
+Revisit if: a sceptic pass fails a finding the paper relies on, or the literature watch finds the H2 result already published in this form.

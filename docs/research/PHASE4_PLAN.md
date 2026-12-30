@@ -1,6 +1,6 @@
 # Phase 4 plan: checking, writing and release
 
-Research track, 30 December 2026, after Gate G2 passed on H2 (owner: "Pass G2, start writing"; D-040). **Status: proposed, not approved.** Nothing here starts until the owner approves it. Every publishing step (making the repository public, putting the site online, posting a preprint) is asked for separately, on its own day, whatever this plan says.
+Research track, 30 December 2026, after Gate G2 passed on H2 (owner: "Pass G2, start writing"; D-040). **Status: approved 30 December 2026, binding (owner: "Approve and start"; D-041).** Every publishing step (making the repository public, putting the site online, posting a preprint) is asked for separately, on its own day, whatever this plan says.
 
 *(cited, `PROJECT_SPEC.md` section 6)* Phase 4: "Analysis plan committed; confirmation runs; sceptic pass on every finding. Paper draft, preprint, site updated, code released." The confirmations are done (Phase 3); this plan covers the rest. No training is planned.
 
