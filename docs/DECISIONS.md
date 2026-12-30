@@ -512,3 +512,11 @@ Decision: the plan is binding. Sceptic passes S1 to S5 (F-001; F-003; F-006; F-0
 Alternatives: write the paper before the sceptic passes (rejected: only sceptic-passed findings may be published); a site article only, no paper (the spec's outputs include one paper).
 Why: Gate G2 passed (D-040); the checked findings are not yet written up or released.
 Revisit if: a sceptic pass fails a finding the paper relies on, or the literature watch finds the H2 result already published in this form.
+
+## D-042  The paper cites Noor et al. (arXiv 2612.30415) as independent agreement, not a replication; nothing is published without the owner's approval
+Date: 2026-12-30
+Decided by: owner ("well do not publish without my approval and go for Independent agreement"), on research's report of the 30 December literature watch.
+Decision: the paper keeps its own framing (a pre-registered test of the quality dip with an exact copying floor in a setting where the true distribution is known) and cites Noor, Bonnaire, Decelle, Aghanim (2612.30415) in the introduction, the limits and related work as an independent report of the same shape in different data and measures, with its partial-pull model as a published version of the "one copying process" reading. The paper does not claim to be the first to see the shape. Restated by the owner: no publishing step (site deploy, public repository, preprint) without the owner's approval, each asked for separately.
+Alternatives: reframe the paper as a replication of 2612.30415 (rejected by the owner; that paper has no true distribution, exact floor or fixed predictions, so this is not the H2 result "in this form", D-040's revisit condition).
+Why: `PHASE4_PLAN.md` section 6 leaves this to the owner when the watch finds an overlap.
+Revisit if: a later version of 2612.30415, or another paper, reports a pre-registered dip test against an exact copying floor.
