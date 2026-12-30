@@ -537,6 +537,8 @@ Alternatives: keep the personal email (it would become public with the code); st
 Why: release step 1 would otherwise publish the personal email.
 Revisit if: before the repository is made public, GitHub may still serve the old commits by their old ids (they are cited in the docs); that is checked and dealt with at release step 1, with the owner.
 
+Note, 30 Dec 2026: GitHub did still serve the old commits by id. Owner: "Fresh repository". The old repository was renamed `interlude-old-history` (private, to be deleted by the owner) and a new private `hulagerushikesh/interlude` holds only the rewritten history; none of three old ids checked is served there. Lost with the old repository: its CI run history and one star. Nothing else was in it (no issues, releases, secrets, webhooks or keys).
+
 ## D-045  Licences: MIT for the code, CC BY 4.0 for the writing and figures
 Date: 2026-12-30
 Decided by: owner ("MIT + CC BY 4.0"), on research's suggestion for release step 1.
