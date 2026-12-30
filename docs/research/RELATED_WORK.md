@@ -313,6 +313,18 @@ Read 15 Nov: main text and the appendices on the Gaussian mixture (G.1, H) in th
 
 ---
 
+### B14. Noor, Bonnaire, Decelle, Aghanim, "From generalization to memorization: training regimes of diffusion models for scientific datasets" (arXiv 2612.30415, v1 of 18 December 2026). Not in the spec. Found by the literature watch of 30 December.
+
+Read: abstract, introduction, section II.2, section V (regimes and V.2 power deficit) in part, conclusion; appendices not read.
+
+**Setting.** U-Nets of several sizes, about 2 million iterations, checkpoints every 10,000; dark-matter density fields, turbulence (MHD) density fields, Gaussian random fields and CIFAR-10. Copying by the distance-ratio test with 1/3 (as B1) and a second detector (PRIVET).
+
+**Main result.** Four regimes over training: distribution learning, generalization, overfitting (test loss rises), memorization. In overfitting, before the copy share grows, the one-point density narrows and the power spectrum falls below the true one, deepest at intermediate scales. Once a large share is memorized, the statistics move back towards the training set's, "so that statistical fidelity alone does not indicate generalization". Larger models overfit sooner; more data or symmetry augmentation delays it.
+
+**Model (section V.2).** The last reverse steps pull each sample part of the way, a fraction c, towards a training point. With the 1/3 ratio test a sample counts as copied only for c below about 0.30, so the power minimum (at c = 1/2) is reached by samples counted as new.
+
+**Bearing.** H2: the closest published report. Same shape (fidelity worse before copying, recovery towards the training set as copying grows) in different data, a different measure and without fixed predictions or an exact floor. Their partial-pull model is a concrete version of the "one copying process" reading of the rise and fall that Interlude cannot rule out. H1, H3: none.
+
 ## C. Which noise levels matter (bears on H3)
 
 ### C1. Dodson, Gao, Wang, Wang, Wan, "Two calm ends and the wild middle: a geometric picture of memorization in diffusion models" (arXiv 2602.17846, v1 of 19 February 2026). Not in the spec.
