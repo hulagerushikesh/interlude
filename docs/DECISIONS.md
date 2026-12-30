@@ -528,3 +528,11 @@ Decision: `scripts/fig_h2_svg.py` writes each figure as plain SVG whose marks ca
 Alternatives: Matplotlib's SVG export (fixed colours and fonts, so no dark theme, and its text becomes paths or needs fonts the image cannot load); SVG linked as an image with fonts embedded (about 20 KB of font per file, and the page's print colours would not reach it); one width scaled down on phones (text about 7 px at 375 px).
 Why: DESIGN.md section 6 asks for SVG with fonts and colours from the same tokens; only an inlined SVG takes the page's fonts, theme and print stylesheet, and a second drawing is the only way to keep tick labels legible on a phone without the figure scrolling sideways.
 Revisit if: the page weight matters (the H2 note grows by about 90 KB of SVG, no JavaScript), or a figure needs interaction.
+
+## D-044  The owner's personal email is replaced by GitHub's noreply address in the whole history
+Date: 2026-12-30
+Decided by: owner ("Replace with noreply"), on research's release step 1 preparation.
+Decision: every commit's author and committer email on `main` and `research/r2-c1` (69 commits) is rewritten to the owner's GitHub noreply address; names, dates, messages and files are unchanged. This repository's own git setting now uses the noreply address, so new commits do not bring the personal email back. Both branches are force-pushed to the private repository. The old-to-new commit ids are in `docs/research/COMMIT_MAP.md`; stored results and documents that cite old ids are left as written. A full backup of the old history is kept outside the repository, on this laptop only.
+Alternatives: keep the personal email (it would become public with the code); start a fresh repository with one squashed commit (loses the record of when plans and readers were fixed before runs, which the method section relies on).
+Why: release step 1 would otherwise publish the personal email.
+Revisit if: before the repository is made public, GitHub may still serve the old commits by their old ids (they are cited in the docs); that is checked and dealt with at release step 1, with the owner.
