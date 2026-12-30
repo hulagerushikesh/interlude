@@ -1,6 +1,6 @@
-# Gate G2: draft decision
+# Gate G2: decision
 
-Research track, 21 December 2026. **Proposed, not decided.** The decision is the owner's. Nothing in this file changes a finding, a hypothesis status or a plan until the owner approves it; on approval the entry in section 6 goes into `DECISIONS.md` and the edits in section 7 are made.
+Research track, drafted 21 December 2026. **Decided 30 December 2026: passed on H2 (owner: "Pass G2, start writing"; D-040).** The owner first declined to decide on 21 December ("we cannot stop now") and widened H2 instead (D-038, D-039); section 8 brings the evidence up to date and is what was decided. Sections 1 to 7 are the 21 December draft, kept for the record; where they differ from section 8 (the decision id, "two cells", "no further training"), section 8 holds.
 
 ---
 
@@ -78,3 +78,15 @@ Not planned: more H2 cells, the H3 step 3 confirmation, d = 32 sets, and the opt
 - `PROGRESS.md`: tick H2, H3 and Gate G2 in Phase 3, with the date and D-038.
 - `H3_PLAN.md`: a closing line saying step 3 is not run, by D-038.
 - The progress page, only if the owner asks.
+
+## 8. The decision as taken, 30 December 2026
+
+**What changed since the draft.** H2 was widened one change at a time (D-038) and then tested on denser centres (D-039):
+- Cell D (d = 32, n = 128): P2a 4 of 5, P2b 5 of 5; holds (F-015, sceptic-passed).
+- Cell F (width 256): P2a 3 of 5 on the fixed grid, P2b 5 of 5; does not hold as read on that grid (F-017, sceptic-passed with changed wording).
+- Denser test at width 256, new seeds 40 to 44: P2a 4 of 5; the prediction held, so F-017's failure is put down to the grid's timing (F-018, sceptic-passed with changed wording). The pass is narrow (two seeds within 0.004 of S) and depends on where the centres fall.
+- Cell E (Adam) did not start: with Adam the copy share stalls below 0.9 (0.872 at 2.45 million steps), so the plan's rule never sets its length (F-014, exploratory).
+
+**Decision.** Gate G2 passes on H2. H2 (a) and (b) are confirmed in kind on fresh seeds with rules fixed in advance in cells A and B (5 of 5 each), D (4 of 5 and 5 of 5) and, for the dip, at width 256 on denser centres (4 of 5); each passed a fresh sceptic session. H1 stays closed as not supported in this setting (F-003). H3 is closed as not testable in this harness (F-007, F-012, F-013); the above-band order stays exploratory. Cell E is not run. The project moves to Phase 4: sceptic passes on the findings still without one, figures, a site article, the paper, and release, each publishing step asked for separately (`PHASE4_PLAN.md`, proposed). No further training is planned; any new run needs its own plan and approval.
+
+**Limits carried into every write-up**, in addition to those in section 3: one optimiser (SGD; Adam never reached the copying point), one data kind, one sampler for the confirmations (the stochastic sampler checked on cells A and B only, F-006), one quality measure; at width 256 the dip is small, close to the seed spread, and found only on denser centres.

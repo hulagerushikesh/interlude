@@ -495,3 +495,11 @@ Decision: `H2_DENSE_PLAN.md` is approved and binding: cell F's settings at new s
 Alternatives: update the Gate G2 draft with F-015 and F-017 now; re-read seeds 30 to 34 on denser centres (rejected: their dense data has already been seen); a full width-256 cell to 300,000 again (rejected: P2b is already found, and the dip lies early).
 Why: the sceptic's strongest alternative to F-017 is that the grid, set for width-128 timing, misses a short dip at width 256; only new seeds with rules fixed in advance can test that.
 Revisit if: a seed cannot finish, or the reader's self-check stops passing before the read.
+
+## D-040  Gate G2 passed on H2; H1 and H3 closed at the exploratory level; Phase 4 starts
+Date: 2026-12-30
+Decided by: owner ("Pass G2, start writing"), on research's walkthrough of `G2_DECISION.md` brought up to date in its section 8.
+Decision: Gate G2 passes. H2 (a) and (b) are confirmed in kind on fresh seeds with rules fixed in advance in cells A and B (F-004, F-005), D (F-015), and for the dip at width 256 on denser centres (F-018), each sceptic-passed; F-017 stays as recorded. H1 is closed as not supported in this setting (F-003). H3 is closed as not testable in this harness (F-007, F-012, F-013); the above-band order is reported as exploratory. Cell E is not run (F-014). The project moves to Phase 4; no further training is planned. The Phase 4 work is set out in `docs/research/PHASE4_PLAN.md` for the owner's approval.
+Alternatives: plan an Adam test before deciding (a new rule, since Adam never reaches a copy share of 0.9; about a week of nights, possibly unreadable); confirm H3's above-band order first; search H2's full grid.
+Why: the gate's bar (a prediction fixed in advance, met in at least four of five fresh seeds, sceptic-passed) is met in four settings; the remaining options cost many laptop nights for narrow or uncertain gains, while the checked findings are not yet written up or released.
+Revisit if: a sceptic pass fails F-004, F-005, F-015 or F-018 on re-reading, or a paper appears that already reports the H2 result in this form.

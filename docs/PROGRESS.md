@@ -73,9 +73,9 @@ Owner
 ## Phase 3: the question
 
 - [x] H1 (16 Dec: not supported in this setting, exploratory; D-029, F-003)
-- [ ] H2 (started 16 Dec; `docs/research/H2_PLAN.md`)
-- [ ] H3
-- [ ] **Gate G2 (week 16):** at least one hypothesis shows a clear signal across seeds
+- [x] H2 (30 Dec: supported in kind in cells A, B, D and, for the dip, at width 256 on denser centres; F-004, F-005, F-015, F-018; D-040)
+- [x] H3 (30 Dec: not testable in this harness, exploratory; F-007, F-012, F-013; D-040)
+- [x] **Gate G2 (week 16):** passed 30 Dec 2026 on H2 (D-040; `G2_DECISION.md` section 8)
 
 ## Phase 4: confirmation and writing
 
@@ -261,3 +261,4 @@ Owner
 - 29 Dec 2026, research. Owner, night: "you can start the run". Guard 11 (same pause rules, log `results/logs/h2_dense_w256_guard2.log`) checked pid 60872 was still seed 40, waited two clear minutes and resumed it in place at 21:04 (heat 0, on charge); seeds 41 to 44 follow one at a time. Nothing read yet.
 - 30 Dec 2026, research. Guard 11 finished seed 40 (21:50) and ran seeds 41 to 44 one at a time (last done 11:04); every seed has all 77 checkpoints, 286 heat pauses, at most 1,538 MB, nothing running afterwards. Read once with the frozen `scripts/h2_dense_read.py` (F-018, confirmation): S 0.0595, P2a 4 of 5 (seed 40 misses, rise 0.045 below S; seed 44 passes by 0.0014 and seed 41 by 0.0037), so the prediction held and by D-039 section 5 F-017's failure is put down to the grid's timing. F-017 stays as recorded.
 - 30 Dec 2026, research. Owner: "Yes, apply and push". Sceptic pass on F-018 (fresh session): passed with changed wording. Order, rerun (byte for byte) and checkpoints check out; the narrowest pass is seed 44, not seed 41 as first written; the result depends on where the centres fall (centres every 10,000 give 2 of 5, shifts of 1,000 to 2,000 steps give 3 to 5 of 5; decides nothing). Wording applied. Next choices are the owner's: cell E and Gate G2.
+- 30 Dec 2026, research. Owner: "Pass G2, start writing". Gate G2 passed on H2 (D-040); `G2_DECISION.md` section 8 brings the evidence up to date; H2 and H3 statuses set in `HYPOTHESES.md`; `H3_PLAN.md` closed at step 2a; cell E not run. Wrote `docs/research/PHASE4_PLAN.md` (proposed, not approved): sceptic passes, figures, site article, paper, release. Nothing run.

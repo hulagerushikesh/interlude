@@ -74,7 +74,7 @@ Baseline: λ × copying score + (1 − λ) × true score, with λ fitted.
 
 **Stop condition.** A fixed grid, agreed before the search: d ∈ {8, 32}; four values of n; two widths; SGD with momentum and Adam; ODE and stochastic samplers; five seeds each. If no cell satisfies P2a, report the null with the grid. The spec's four-week limit stays as an upper bound on effort.
 
-**Status.** Open. Wording accepted at Gate G0, 14 November 2026.
+**Status.** Supported in kind, 30 December 2026 (D-040). Confirmed on fresh seeds with rules fixed in advance in cells A and B (F-004, F-005), D (F-015) and, for the dip, at width 256 on denser centres (F-018); all sceptic-passed. Cell F on its fixed grid failed P2a (F-017, kept as recorded); Adam was not tested (F-014). Limits as in `G2_DECISION.md` sections 3 and 8. Wording accepted at Gate G0, 14 November 2026.
 
 ---
 
@@ -104,7 +104,7 @@ Baseline: λ × copying score + (1 − λ) × true score, with λ fitted.
 
 **Stop condition.** If crossing times show no consistent order across five seeds and three values of n, report no detected structure. If the order is consistent but not a power law, or not monotone (for example fastest in the middle of the band), report the measured shape and mark P3a not supported; that outcome favours neither picture. If the sign of the slope differs between values of n or between d = 8 and d = 32, report that as the finding and do not average it away.
 
-**Status.** Open. Two-sided wording adopted by the owner on 14 November 2026 (decision D-008); it replaces the one-sided wording accepted at Gate G0 the same day.
+**Status.** Not testable in this harness, 30 December 2026 (D-040; F-007, F-012, F-013, exploratory): no level inside the band reaches halfway to copying at either learning rate tried; the low-noise-last order just above the band is reported as exploratory. Two-sided wording adopted by the owner on 14 November 2026 (decision D-008); it replaces the one-sided wording accepted at Gate G0 the same day.
 
 ---
 

@@ -142,3 +142,7 @@ No consistent order across five seeds and three n: report no detected structure.
 - The checkpoint grid is coarse (each step about 1.35 times the last), so crossing times are brackets, not points.
 - At d = 8 the D-028 band picked only the 5 lowest-noise levels at seed 0 *(cited, D-028)*: a slope over 3 to 5 points is fragile.
 - One optimiser, one width, one sampler in all stored runs.
+
+## 8. Closed
+
+Closed 30 December 2026 by D-040 (Gate G2): step 3 is not run. H3 is recorded as not testable in this harness (F-007, F-012, F-013); the above-band order stays exploratory.
