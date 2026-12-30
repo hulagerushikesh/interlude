@@ -554,3 +554,11 @@ Decision: the plan is binding. Step 1 runs `scripts/h2_cause_swap.py` on cell A 
 Alternatives: publish H2 as it stands (the owner judged that the spec's gap is not closed); new training runs that remove candidate causes (noise weighting, optimiser), which cost hours to days each; read the stored score errors first (they say where the network is wrong, not which error changes the samples).
 Why: the spec's H2 asks for the cause; the rise begins while copy share is near chance (F-004, F-005), and no stored measurement says where in the noise it is made.
 Revisit if: the no-swap reproduction fails, or sampling alone moves W by about as much as the rise (plan section 8).
+
+## D-047  Revised H2 cause plan approved: R over five-checkpoint averages, cells A and B looked at again, cell D confirms
+Date: 2026-12-31
+Decided by: owner ("Approve, run step 1"), on research's `docs/research/H2_CAUSE_PLAN_2.md`.
+Decision: the plan is binding. Step 1 runs `scripts/h2_cause_mean.py` on cells A and B (exploratory, both seen); step 2 writes the band and threshold into the plan's section 6 and pushes them before any cell D swap; step 3, cell D, is read once by the rule in section 4 and needs its own yes.
+Alternatives: report F-019 and F-020 as they stand (the method's single-checkpoint R cannot carry a cause claim); confirm on cell D without looking again at A and B (the prediction's size would rest on the flawed numbers); a new training run (hours to days).
+Why: cell B's confirmation failed and showed that R read on one checkpoint can flip sign from wobble; the five-member R has the frozen rule's own rise as its bottom line.
+Revisit if: a no-swap member set fails to reproduce its stored row (plan section 8).

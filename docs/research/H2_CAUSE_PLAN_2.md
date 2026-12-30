@@ -1,6 +1,6 @@
 # H2 cause plan, revised: the same question, read on five-checkpoint averages
 
-Research track, 31 December 2026. **Status: proposed, not approved.** Nothing in section 3 has been run. Before writing, only the timing pass in section 2 was run.
+Research track, 31 December 2026. **Status: approved 31 December 2026, binding (owner: "Approve, run step 1"; D-047).** Before step 1 only the timing pass in section 2 and the no-swap reproduction checks were run (`scripts/h2_cause_mean.py --check-only`: all ten member sets of every seed reproduce their stored rows exactly; it draws no swap). The script reports the per-pair spread as r_kj = [W(peak_j) − W(peak_j, band k from min_j)] / (C_peak − C_min), whose mean is R_k.
 
 Owner, 31 December 2026: "Write revised plan".
 
