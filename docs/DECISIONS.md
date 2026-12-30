@@ -546,3 +546,11 @@ Decision: `LICENSE` puts the code (`src/`, `tests/`, `scripts/`, `configs/`, the
 Alternatives: MIT for everything (a software licence is a poor fit for prose and figures); no licence (others could not legally reuse the code); a share-alike or non-commercial licence (limits reuse, which the project wants).
 Why: release step 1 needs a licence; both are the most common permissive choices for research code and its text.
 Revisit if: a venue for the paper requires a different licence.
+
+## D-046  H2 cause plan approved: find the noise band that carries the rise, by swapping scores on stored checkpoints
+Date: 2026-12-30
+Decided by: owner ("Approve and run"), on research's `docs/research/H2_CAUSE_PLAN.md`.
+Decision: the plan is binding. Step 1 runs `scripts/h2_cause_swap.py` on cell A (seeds 20 to 24, exploratory for this question); step 2 writes the predicted band into the plan's section 6 and pushes it before any cell B swap is drawn; step 3 reads cell B once by the rule in section 4. The script and plan are committed and pushed before step 1 runs. No training.
+Alternatives: publish H2 as it stands (the owner judged that the spec's gap is not closed); new training runs that remove candidate causes (noise weighting, optimiser), which cost hours to days each; read the stored score errors first (they say where the network is wrong, not which error changes the samples).
+Why: the spec's H2 asks for the cause; the rise begins while copy share is near chance (F-004, F-005), and no stored measurement says where in the noise it is made.
+Revisit if: the no-swap reproduction fails, or sampling alone moves W by about as much as the rise (plan section 8).

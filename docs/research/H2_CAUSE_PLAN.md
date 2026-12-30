@@ -1,6 +1,6 @@
 # H2 cause plan: which noise levels make quality worse before copying
 
-Research track, 30 December 2026. **Status: proposed, not approved.** Nothing in this plan has been run except the timing pass in section 2.
+Research track, 30 December 2026. **Status: approved 30 December 2026, binding (owner: "Approve and run"; D-046).** Before step 1 only the timing pass in section 2 and the no-swap reproduction check (all 15 chosen checkpoints of cell A reproduce their stored W and copy share exactly) were run.
 
 ## 1. The question and why it matters
 
