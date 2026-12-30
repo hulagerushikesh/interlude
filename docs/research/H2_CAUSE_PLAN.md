@@ -56,7 +56,9 @@ Per cell: 5 seeds × about 44 sample sets ≈ 220 sets. At about 7 seconds each 
 
 ## 6. The prediction for cell B
 
-*(Filled in at step 2, from cell A only, and committed before cell B runs.)*
+Written 30 December 2026 from cell A only (F-019, exploratory), before any cell B swap was drawn. **Named band: band 6, t from 1 to 3** (the highest-noise band). In cell A the earlier-network swap there removed R = 0.78, 0.64, 0.63, 0.52 and 0.47 of the rise (4 of 5 at least 0.5), and in every seed it removed more than any other band.
+
+**Prediction for cell B** (d = 24, n = 160, seeds 20 to 24), read once by the rule in section 4: in at least 4 of 5 seeds, (a) the earlier-network swap of band 6 removes at least half the rise (R ≥ 0.5), and (b) no other band's earlier-network swap removes more than band 6's. Reported, not deciding: the true-score swaps, the blob shares, W of the samples that are not copies. The cell B command: `uv run python scripts/h2_cause_swap.py configs/h2_conf_d24_n160.yaml --seeds 20 21 22 23 24 --out results/tables/h2/cause_d24_n160`; the script is unchanged since step 1.
 
 ## 7. What this would and would not show
 
