@@ -8,7 +8,7 @@ import Base from "../layouts/Base.astro";
 import { findingsCount, papersRead } from "../lib/docs";
 import { REPO_URL, formatDate, href } from "../lib/site";
 
-const notes = (await getCollection("notes")).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const notes = (await getCollection("notes", (note) => !note.data.draft)).sort((a, b) => b.data.date.localeCompare(a.data.date));
 const papers = papersRead();
 const findings = findingsCount();
 ---
@@ -62,7 +62,7 @@ const findings = findingsCount();
         notes.length === 0 ? (
           <Fragment>
             <p>
-              No note has been written yet. The findings so far are in the project's findings file, in{" "}
+              No note has been published yet. The findings so far are in the project's findings file, in{" "}
               <a href={REPO_URL}>the repository</a>.
             </p>
           </Fragment>

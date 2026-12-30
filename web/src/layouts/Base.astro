@@ -14,9 +14,11 @@ interface Props {
   /** Page title, without the site name. Omit on the home page. */
   title?: string;
   description: string;
+  /** Ask search engines not to index the page (a draft note). */
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 const here = Astro.url.pathname;
 const commit = buildCommit();
@@ -35,6 +37,7 @@ function isCurrent(path: string): boolean {
     <meta name="color-scheme" content="light dark" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
   </head>
   <body>

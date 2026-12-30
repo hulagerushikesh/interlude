@@ -1,33 +1,88 @@
 /**
  * Turns a figure written in a note as plain Markdown,
  *
- *     ![Alt text.](/figures/name.png)
+ *     ![Alt text.](/figures/name.svg)
  *
  *     *Figure 1. What to notice.*
  *
- * into `<figure>` with an `<img>` that carries its size and a `<figcaption>`
- * that ends with links to the script that drew it and to its findings
+ * into `<figure>` with the SVG drawn into the page and a `<figcaption>` that
+ * ends with links to the script that drew it and to its findings
  * (docs/DESIGN.md sections 5 and 6). The note's own words are left exactly
  * as written: the caption is the italic paragraph after the image, unwrapped.
  *
+ * The SVG is inlined rather than linked, so that it takes its colours and
+ * fonts from the page's tokens and follows the dark theme and the print
+ * stylesheet. Each figure has a phone version, name.narrow.svg, drawn at
+ * half the width so its text stays legible; the stylesheet shows one of the
+ * two. Only the plain elements scripts/svg_figure.py writes are accepted.
+ *
  * It fails the build, rather than quietly showing a bare image, when an image
- * under /figures/ has no entry in src/data/figures.mjs, has no file in
- * public/figures/, or is not followed by a "Figure N." caption.
+ * under /figures/ has no entry in src/data/figures.mjs, has no file (or no
+ * phone version) in public/figures/, or is not followed by a "Figure N."
+ * caption.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { FIGURES } from "../data/figures.mjs";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../../public/", import.meta.url));
-const FIGURE_PATH = /^\/figures\/([^/]+\.png)$/;
+const FIGURE_PATH = /^\/figures\/([^/]+)\.svg$/;
 const CAPTION_START = /^Figure \d+\. /;
 
-/** Width and height of a PNG, read from its header (bytes 16 to 23). */
-function pngSize(path) {
-  const header = readFileSync(path).subarray(0, 24);
-  if (header.toString("latin1", 1, 4) !== "PNG") throw new Error(`${path} is not a PNG file.`);
-  return { width: header.readUInt32BE(16), height: header.readUInt32BE(20) };
+const SVG_ELEMENTS = new Set(["svg", "line", "polyline", "path", "circle", "rect", "text"]);
+const SVG_ATTRIBUTES = new Set([
+  "xmlns", "viewBox", "class", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "width", "height", "points", "d",
+]);
+
+const unescapeXml = (value) =>
+  value.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+/**
+ * Parses the SVG that scripts/svg_figure.py writes into a hast tree: one
+ * <svg> holding flat, unnested marks, a <text> holding only text. Anything
+ * else is refused, so nothing unexpected can reach the page.
+ */
+function parseSvg(source, where) {
+  const tags = /<(\/?)([a-z]+)((?:\s+[A-Za-z0-9:-]+="[^"]*")*)\s*(\/?)>|([^<]+)/g;
+  const stack = [];
+  let root = null;
+  for (const [, closing, name, attributeText, selfClosing, between] of source.matchAll(tags)) {
+    if (between !== undefined) {
+      if (stack.at(-1)?.tagName === "text") stack.at(-1).children.push({ type: "text", value: unescapeXml(between) });
+      else if (between.trim()) throw new Error(`${where}: stray text in the SVG.`);
+      continue;
+    }
+    if (!SVG_ELEMENTS.has(name)) throw new Error(`${where}: <${name}> is not allowed in a figure.`);
+    if (closing) {
+      if (stack.pop()?.tagName !== name) throw new Error(`${where}: </${name}> does not match.`);
+      continue;
+    }
+    const properties = {};
+    for (const [, key, value] of (attributeText ?? "").matchAll(/([A-Za-z0-9:-]+)="([^"]*)"/g)) {
+      if (!SVG_ATTRIBUTES.has(key)) throw new Error(`${where}: attribute ${key} is not allowed in a figure.`);
+      if (key === "class") properties.className = value.split(/\s+/);
+      else if (key !== "xmlns") properties[key] = unescapeXml(value);
+    }
+    const node = { type: "element", tagName: name, properties, children: [] };
+    if (name === "svg") {
+      if (root) throw new Error(`${where}: more than one <svg>.`);
+      root = node;
+    } else if (!stack.length) throw new Error(`${where}: <${name}> outside the <svg>.`);
+    else stack.at(-1).children.push(node);
+    if (!selfClosing) stack.push(node);
+  }
+  if (!root || stack.length) throw new Error(`${where}: the SVG is not complete.`);
+  return root;
+}
+
+/** The figure's SVG, marked as one image with the note's alt text. */
+function readSvg(file, alt, className, where) {
+  const path = `${PUBLIC_DIR}figures/${file}`;
+  if (!existsSync(path)) throw new Error(`${where}: public/figures/${file} is missing.`);
+  const root = parseSvg(readFileSync(path, "utf8"), `public/figures/${file}`);
+  root.properties = { ...root.properties, className: [className], role: "img", ariaLabel: alt, focusable: "false" };
+  return root;
 }
 
 const text = (value) => ({ type: "text", value });
@@ -54,10 +109,9 @@ function captionOf(node) {
 }
 
 /**
- * @param {{ base?: string, repoUrl: string, branch?: string }} options
+ * @param {{ repoUrl: string, branch?: string }} options
  */
-export default function remarkFigures({ base = "/", repoUrl, branch = "main" }) {
-  const prefix = base.replace(/\/$/, "");
+export default function remarkFigures({ repoUrl, branch = "main" }) {
   const blob = (path) => `${repoUrl}/blob/${branch}/${path}`;
 
   return (tree, file) => {
@@ -68,14 +122,25 @@ export default function remarkFigures({ base = "/", repoUrl, branch = "main" }) 
       if (!image) continue;
 
       const name = FIGURE_PATH.exec(image.url)[1];
-      const record = FIGURES[name];
-      if (!record) throw new Error(`${where}: /figures/${name} has no entry in src/data/figures.mjs.`);
+      const record = FIGURES[`${name}.svg`];
+      if (!record) throw new Error(`${where}: /figures/${name}.svg has no entry in src/data/figures.mjs.`);
       const caption = captionOf(children[index + 1]);
       if (!caption) {
         throw new Error(`${where}: /figures/${name} must be followed by an italic "Figure N. ..." caption.`);
       }
       if (!image.alt) throw new Error(`${where}: /figures/${name} has no alt text.`);
-      const { width, height } = pngSize(`${PUBLIC_DIR}figures/${name}`);
+      const art = {
+        type: "figure-art",
+        data: {
+          hName: "div",
+          hProperties: { className: ["figure-art"] },
+          hChildren: [
+            readSvg(`${name}.svg`, image.alt, "figure-wide", where),
+            readSvg(`${name}.narrow.svg`, image.alt, "figure-narrow", where),
+          ],
+        },
+        children: [],
+      };
 
       const findingLinks = record.findings.flatMap((id, i) => [
         ...(i > 0 ? [text(", ")] : []),
@@ -83,14 +148,7 @@ export default function remarkFigures({ base = "/", repoUrl, branch = "main" }) 
       ]);
 
       const figure = element("figure", { className: ["figure"] }, [
-        element("img", {
-          src: `${prefix}/figures/${name}`,
-          alt: image.alt,
-          width,
-          height,
-          loading: "lazy",
-          decoding: "async",
-        }),
+        art,
         element("figcaption", {}, [
           element("p", {}, caption),
           element("p", { className: ["figure-source"] }, [

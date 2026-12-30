@@ -520,3 +520,11 @@ Decision: the paper keeps its own framing (a pre-registered test of the quality 
 Alternatives: reframe the paper as a replication of 2612.30415 (rejected by the owner; that paper has no copying level in the same distance, no fixed predictions and one run per dataset (its Gaussian random fields do have a known spectrum), so this is not the H2 result "in this form", D-040's revisit condition).
 Why: `PHASE4_PLAN.md` section 6 leaves this to the owner when the watch finds an overlap.
 Revisit if: a later version of 2612.30415, or another paper, reports a pre-registered dip test against an exact copying floor.
+
+## D-043  The site's figures are SVG drawn into the page, in two widths, styled by the site's tokens
+Date: 2026-12-30
+Decided by: build, under R-012.
+Decision: `scripts/fig_h2_svg.py` writes each figure as plain SVG whose marks carry classes and no colours or fonts; the site's figure step inlines it into the page, where `base.css` styles the classes from the tokens. Each figure is drawn at two widths (about 720 and 360 units) and the stylesheet shows the narrow one under 40rem; print always shows the wide one.
+Alternatives: Matplotlib's SVG export (fixed colours and fonts, so no dark theme, and its text becomes paths or needs fonts the image cannot load); SVG linked as an image with fonts embedded (about 20 KB of font per file, and the page's print colours would not reach it); one width scaled down on phones (text about 7 px at 375 px).
+Why: DESIGN.md section 6 asks for SVG with fonts and colours from the same tokens; only an inlined SVG takes the page's fonts, theme and print stylesheet, and a second drawing is the only way to keep tick labels legible on a phone without the figure scrolling sideways.
+Revisit if: the page weight matters (the H2 note grows by about 90 KB of SVG, no JavaScript), or a figure needs interaction.

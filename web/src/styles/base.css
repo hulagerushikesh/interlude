@@ -295,6 +295,11 @@ code,
   color: var(--ink-soft);
 }
 
+/* A draft note says so in its header line, in ink rather than soft ink. */
+.draft-mark {
+  color: var(--ink);
+}
+
 /* Side notes sit in the margin on wide screens and under the text on phones. */
 .col-side {
   color: var(--ink-soft);
@@ -514,7 +519,7 @@ td.nowrap {
     grid-template-columns: subgrid;
     align-items: start;
   }
-  .figure > img {
+  .figure > .figure-art {
     grid-column: 1 / span 8;
   }
   .figure > figcaption {
@@ -527,11 +532,133 @@ td.nowrap {
   margin: var(--s-32) 0;
 }
 
-.figure > img {
+/*
+ * A figure is SVG drawn into the page by scripts/svg_figure.py, which gives
+ * every mark a class and no colour of its own. The classes take their colour
+ * from the tokens, so a figure follows the theme and the print stylesheet,
+ * and the four series meanings (DESIGN.md sections 4 and 6) differ in dash
+ * pattern or marker as well as colour, so they survive black-and-white print.
+ */
+.figure > .figure-art {
+  border: 1px solid var(--rule);
+  padding: var(--s-12) var(--s-8) var(--s-4);
+}
+
+.figure-art svg {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--rule);
+  overflow: visible;
+}
+
+/* The phone version is drawn at half the width, so its text stays legible. */
+.figure-art .figure-narrow {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .figure-art .figure-wide {
+    display: none;
+  }
+  .figure-art .figure-narrow {
+    display: block;
+  }
+}
+
+.figure-art text {
+  fill: var(--ink);
+  font-family: var(--label);
+  font-size: 14px;
+}
+
+.figure-art .tick {
+  fill: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure-art .panel-title {
+  font-family: var(--serif);
+  font-size: 16px;
+}
+
+.figure-art .anchor-middle {
+  text-anchor: middle;
+}
+
+.figure-art .anchor-end {
+  text-anchor: end;
+}
+
+.figure-art .axis {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+
+.figure-art line,
+.figure-art polyline,
+.figure-art path:not(.axis) {
+  fill: none;
+}
+
+/* The trained network: the accent, solid, with dots; rings mark a peak with
+   a dip, crosses a seed without one, squares the first point. */
+.figure-art .learned {
+  stroke: var(--learned);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.figure-art .learned-dot,
+.figure-art .start {
+  fill: var(--learned);
+}
+
+.figure-art .peak {
+  fill: none;
+  stroke: var(--learned);
+  stroke-width: 1.5;
+}
+
+.figure-art .no-dip {
+  stroke: var(--learned);
+  stroke-width: 2;
+}
+
+/* The true distribution: ink, dotted. */
+.figure-art .true {
+  stroke: var(--true);
+  stroke-width: 1.75;
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+}
+
+/* The copying solution: the copy colour, dashed. */
+.figure-art .copy {
+  stroke: var(--copy);
+  stroke-width: 1.75;
+  stroke-dasharray: 7 4;
+}
+
+/* A level a rule uses, not a series: soft ink, dash-dot. */
+.figure-art .threshold {
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+  stroke-dasharray: 8 3 2 3;
+}
+
+.figure-art .learned-label {
+  fill: var(--learned);
+}
+
+.figure-art .copy-label {
+  fill: var(--copy);
+}
+
+.figure-art .threshold-label {
+  fill: var(--ink-soft);
 }
 
 .figure > figcaption {
@@ -641,10 +768,12 @@ td.nowrap {
   .figure {
     break-inside: avoid;
   }
-  .figure > img {
+  .figure-art .figure-wide {
+    display: block;
     max-height: 60vh;
-    width: auto;
-    max-width: 100%;
+  }
+  .figure-art .figure-narrow {
+    display: none;
   }
   .col-side {
     margin-top: var(--s-8);

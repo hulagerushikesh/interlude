@@ -11,15 +11,16 @@ export async function getStaticPaths() {
 
 const { note } = Astro.props;
 const { Content } = await render(note);
-const { title, type, date, status, summary } = note.data;
+const { title, type, date, status, summary, draft } = note.data;
 ---
 
-<Base title={title} description={summary}>
+<Base title={title} description={summary} noindex={draft}>
   <article class="section">
     <div class="row">
       <div class="col-text">
         <p class="kicker label">
           {type} · <time datetime={date}>{formatDate(date)}</time>{status && ` · ${status}`}
+          {draft && <Fragment> · <span class="draft-mark">Draft, not published</span></Fragment>}
         </p>
         <h1>{title}</h1>
       </div>

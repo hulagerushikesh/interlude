@@ -7,7 +7,8 @@ import { PLANNED_NOTES } from "../../data/plan";
 import Base from "../../layouts/Base.astro";
 import { formatDate, href } from "../../lib/site";
 
-const notes = (await getCollection("notes")).sort((a, b) => b.data.date.localeCompare(a.data.date));
+// A draft is not published: it is neither listed here nor counted as written.
+const notes = (await getCollection("notes", (note) => !note.data.draft)).sort((a, b) => b.data.date.localeCompare(a.data.date));
 const written = new Set(notes.map((note) => note.data.fulfils).filter(Boolean));
 const planned = PLANNED_NOTES.filter((note) => !written.has(note.id));
 ---

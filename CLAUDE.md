@@ -124,6 +124,7 @@ uv run interlude time-families  # seconds per call of each H1 reference score, a
 uv run python scripts/r1_exact_scores.py run configs/r1.yaml     # reproduction R1, about 11 seconds
 uv run python scripts/r1_exact_scores.py table configs/r1.yaml   # the numbers behind finding F-001
 uv run pre-commit install       # once per clone: lint, format and type checks before each commit
+uv run python scripts/fig_h2_svg.py   # the site's SVG figures 1 to 3 into results/figures/, about a minute; copy them to web/public/figures/
 npm --prefix web ci             # site: install (needs Node 22.23.4 or newer)
 npm --prefix web run dev        # site: local preview
 npm --prefix web run check      # site: types, build, then checks on the built pages

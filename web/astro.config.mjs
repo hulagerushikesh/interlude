@@ -28,7 +28,7 @@ export default defineConfig({
     processor: unified({
       // A note's figures (Markdown image + italic "Figure N." caption) become
       // <figure> with the caption and links to the script that drew them.
-      remarkPlugins: [remarkMath, [remarkFigures, { base, repoUrl: REPO_URL }]],
+      remarkPlugins: [remarkMath, [remarkFigures, { repoUrl: REPO_URL }]],
       rehypePlugins: [[rehypeKatex, { strict: "error", throwOnError: true }]],
     }),
   },

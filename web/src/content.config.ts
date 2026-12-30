@@ -21,6 +21,12 @@ const notes = defineCollection({
       status: z.enum(["exploratory", "replicated", "sceptic-passed", "published", "withdrawn"]).optional(),
       /** The planned note this fulfils, for example "U1" or "R2". */
       fulfils: z.string().optional(),
+      /**
+       * A draft is built at its own address and marked as a draft there, but
+       * is not listed as published or shown as the latest note, and asks
+       * search engines not to index it. Remove the line to publish.
+       */
+      draft: z.boolean().default(false),
     })
     .refine((note) => note.type !== "Finding" || note.status !== undefined, {
       message: "A finding must carry its status from docs/research/FINDINGS.md.",

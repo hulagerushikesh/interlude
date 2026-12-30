@@ -4,6 +4,7 @@ type: Finding
 date: "2026-12-30"
 status: sceptic-passed
 fulfils: "H2"
+draft: true
 summary: "In small diffusion models trained on two Gaussian blobs, the quality of the samples first gets worse and then recovers, and the recovery is the model starting to copy its training data. Found in four settings, on fresh seeds, with rules fixed before the runs."
 ---
 
@@ -35,19 +36,19 @@ Before any of these runs, the rules were written down and frozen:
 
 ## What happened
 
-![The distance to the true distribution over training for five runs, each rising to a peak and settling at the copying floor; below, the share of copies rising from zero to about 0.92.](/figures/fig1_h2_cell_a.png)
+![The distance to the true distribution over training for five runs, each rising to a peak and settling at the copying floor; below, the share of copies rising from zero to about 0.92.](/figures/fig1_h2_cell_a.svg)
 
 *Figure 1. The first setting (16 dimensions, 192 training points), all five runs. Top: distance to the true distribution; the dashed line is the copying floor, the dotted line the perfect level. Rings mark each run's peak. Bottom: the share of samples that are copies.*
 
 In the first setting, **all 5 runs dip and all 5 settle at the copying floor**. The share of copies climbs from zero to about 0.92 over the same stretch of training in which the distance falls back.
 
-![Distance against share of copies for five runs: each path rises while copies are near zero, peaks, then falls towards the copying floor as copies grow.](/figures/fig3_copy_quality.png)
+![Distance against share of copies for five runs: each path rises while copies are near zero, peaks, then falls towards the copying floor as copies grow.](/figures/fig3_copy_quality.svg)
 
 *Figure 2. The same runs, with the share of copies across. Each run starts on the left (squares), rises, peaks (rings), and slides down towards the copying floor as copying grows.*
 
 The same rules were then applied, each time to fresh runs, in three more settings:
 
-![Three panels like figure 1 for 24 dimensions, 32 dimensions, and a network twice as wide.](/figures/fig2_h2_settings.png)
+![Three panels like figure 1 for 24 dimensions, 32 dimensions, and a network twice as wide.](/figures/fig2_h2_settings.svg)
 
 *Figure 3. Three more settings. Crosses mark runs where the rule found no dip.*
 

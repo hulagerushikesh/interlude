@@ -1,0 +1,405 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 838">
+<text class="panel-title anchor-start" x="0" y="22">24 dimensions, 160 training points</text>
+<text class="panel-title anchor-start" x="0" y="44">dip found in 5 of 5 runs</text>
+<line class="true" x1="50" y1="210.3" x2="350" y2="210.3"/>
+<text class="series-label true-label anchor-end" x="346" y="205.3">perfect samples</text>
+<line class="copy" x1="50" y1="162.4" x2="350" y2="162.4"/>
+<text class="series-label copy-label anchor-start" x="56" y="178.4">copying floor</text>
+<polyline class="learned" points="144.7,144.6 157,136.5 169.3,125.4 181.7,112.4 194,129.7 206.3,129.4 218.6,141.2 230.9,145 243.2,147.8 255.5,147.5 267.9,152.8 280.2,156.8 292.5,159.4 304.8,160.9 317.1,160.2"/>
+<circle class="learned-dot" cx="144.7" cy="144.6" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="136.5" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="125.4" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="112.4" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="129.7" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="129.4" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="141.2" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="145" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="147.8" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="147.5" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="152.8" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="156.8" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="159.4" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="160.9" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="160.2" r="2.2"/>
+<circle class="peak" cx="181.7" cy="112.4" r="6.5"/>
+<polyline class="learned" points="144.7,142.3 157,128.9 169.3,117.9 181.7,113.5 194,105.1 206.3,119.5 218.6,129.8 230.9,137.7 243.2,139.4 255.5,152.9 267.9,148.2 280.2,153.7 292.5,156 304.8,156.1 317.1,160.2"/>
+<circle class="learned-dot" cx="144.7" cy="142.3" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="128.9" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="117.9" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="113.5" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="105.1" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="119.5" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="129.8" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="137.7" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="139.4" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="152.9" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="148.2" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="153.7" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="156" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="156.1" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="160.2" r="2.2"/>
+<circle class="peak" cx="194" cy="105.1" r="6.5"/>
+<polyline class="learned" points="144.7,145.5 157,133.2 169.3,122.1 181.7,118.4 194,121.9 206.3,138.3 218.6,135.5 230.9,146.5 243.2,147.2 255.5,153.9 267.9,150.1 280.2,157.3 292.5,159.2 304.8,159.4 317.1,159.6"/>
+<circle class="learned-dot" cx="144.7" cy="145.5" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="133.2" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="122.1" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="118.4" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="121.9" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="138.3" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="135.5" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="146.5" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="147.2" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="153.9" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="150.1" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="157.3" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="159.2" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="159.4" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="159.6" r="2.2"/>
+<circle class="peak" cx="181.7" cy="118.4" r="6.5"/>
+<polyline class="learned" points="144.7,128.9 157,111.5 169.3,121.5 181.7,106.2 194,125.5 206.3,129.1 218.6,130.9 230.9,138.6 243.2,150.9 255.5,149.3 267.9,149.5 280.2,155.8 292.5,152.4 304.8,156.1 317.1,156.6"/>
+<circle class="learned-dot" cx="144.7" cy="128.9" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="111.5" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="121.5" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="106.2" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="125.5" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="129.1" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="130.9" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="138.6" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="150.9" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="149.3" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="149.5" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="155.8" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="152.4" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="156.1" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="156.6" r="2.2"/>
+<circle class="peak" cx="181.7" cy="106.2" r="6.5"/>
+<polyline class="learned" points="144.7,154.4 157,119.5 169.3,118.9 181.7,116.8 194,126.3 206.3,129.7 218.6,132.4 230.9,147.5 243.2,147.7 255.5,153.7 267.9,151.9 280.2,154.3 292.5,149 304.8,155.9 317.1,150.7"/>
+<circle class="learned-dot" cx="144.7" cy="154.4" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="119.5" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="118.9" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="116.8" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="126.3" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="129.7" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="132.4" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="147.5" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="147.7" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="153.7" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="151.9" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="154.3" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="149" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="155.9" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="150.7" r="2.2"/>
+<circle class="peak" cx="181.7" cy="116.8" r="6.5"/>
+<text class="series-label learned-label anchor-end" x="346" y="88">trained network, 5 runs</text>
+<path class="axis" d="M50,74V234H350"/>
+<path class="axis" d="M116,234v5"/>
+<text class="tick anchor-middle" x="116" y="254">10⁴</text>
+<path class="axis" d="M210.5,234v5"/>
+<text class="tick anchor-middle" x="210.5" y="254">10⁵</text>
+<path class="axis" d="M304.9,234v5"/>
+<text class="tick anchor-middle" x="304.9" y="254">10⁶</text>
+<path class="axis" d="M50,234v5"/>
+<path class="axis" d="M66.6,234v5"/>
+<path class="axis" d="M78.4,234v5"/>
+<path class="axis" d="M87.6,234v5"/>
+<path class="axis" d="M95.1,234v5"/>
+<path class="axis" d="M101.4,234v5"/>
+<path class="axis" d="M106.9,234v5"/>
+<path class="axis" d="M111.7,234v5"/>
+<path class="axis" d="M144.5,234v5"/>
+<path class="axis" d="M161.1,234v5"/>
+<path class="axis" d="M172.9,234v5"/>
+<path class="axis" d="M182,234v5"/>
+<path class="axis" d="M189.5,234v5"/>
+<path class="axis" d="M195.8,234v5"/>
+<path class="axis" d="M201.3,234v5"/>
+<path class="axis" d="M206.2,234v5"/>
+<path class="axis" d="M238.9,234v5"/>
+<path class="axis" d="M255.5,234v5"/>
+<path class="axis" d="M267.3,234v5"/>
+<path class="axis" d="M276.5,234v5"/>
+<path class="axis" d="M284,234v5"/>
+<path class="axis" d="M290.3,234v5"/>
+<path class="axis" d="M295.8,234v5"/>
+<path class="axis" d="M300.6,234v5"/>
+<path class="axis" d="M333.4,234v5"/>
+<path class="axis" d="M350,234v5"/>
+<path class="axis" d="M50,234h-5"/>
+<text class="tick anchor-end" x="42" y="238.6">0.0</text>
+<path class="axis" d="M50,188.3h-5"/>
+<text class="tick anchor-end" x="42" y="192.8">0.1</text>
+<path class="axis" d="M50,142.6h-5"/>
+<text class="tick anchor-end" x="42" y="147.1">0.2</text>
+<path class="axis" d="M50,96.9h-5"/>
+<text class="tick anchor-end" x="42" y="101.4">0.3</text>
+<text class="axis-name anchor-start" x="50" y="64">distance to true distribution</text>
+<text class="panel-title anchor-start" x="0" y="296">32 dimensions, 128 training points</text>
+<text class="panel-title anchor-start" x="0" y="318">dip found in 4 of 5 runs</text>
+<line class="true" x1="50" y1="484.8" x2="350" y2="484.8"/>
+<text class="series-label true-label anchor-end" x="346" y="479.8">perfect samples</text>
+<line class="copy" x1="50" y1="427" x2="350" y2="427"/>
+<text class="series-label copy-label anchor-start" x="56" y="443">copying floor</text>
+<polyline class="learned" points="144.7,388.1 157,373.5 169.3,374.8 181.7,378.5 194,393.3 206.3,397.9 218.6,405.4 230.9,409.9 243.2,414.1 255.5,414.1 267.9,421.4 280.2,420.5 292.5,421.5 304.8,421.6 317.1,421.3 329.4,423"/>
+<circle class="learned-dot" cx="144.7" cy="388.1" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="373.5" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="374.8" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="378.5" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="393.3" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="397.9" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="405.4" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="409.9" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="414.1" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="414.1" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="421.4" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="420.5" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="421.5" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="421.6" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="421.3" r="2.2"/>
+<circle class="learned-dot" cx="329.4" cy="423" r="2.2"/>
+<path class="no-dip" d="M151,367.5L163,379.5M151,379.5L163,367.5"/>
+<polyline class="learned" points="144.7,411.4 157,389.5 169.3,392.2 181.7,389 194,403.6 206.3,406.4 218.6,415.5 230.9,420.4 243.2,421.6 255.5,429.3 267.9,431.6 280.2,428.1 292.5,428 304.8,431.2 317.1,429.7 329.4,430.6"/>
+<circle class="learned-dot" cx="144.7" cy="411.4" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="389.5" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="392.2" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="389" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="403.6" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="406.4" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="415.5" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="420.4" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="421.6" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="429.3" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="431.6" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="428.1" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="428" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="431.2" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="429.7" r="2.2"/>
+<circle class="learned-dot" cx="329.4" cy="430.6" r="2.2"/>
+<circle class="peak" cx="181.7" cy="389" r="6.5"/>
+<polyline class="learned" points="144.7,407.7 157,395.6 169.3,389.1 181.7,392.2 194,396.2 206.3,407.2 218.6,398.9 230.9,417.4 243.2,417.9 255.5,419.1 267.9,424 280.2,424.9 292.5,423.7 304.8,426 317.1,425.1 329.4,424.1"/>
+<circle class="learned-dot" cx="144.7" cy="407.7" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="395.6" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="389.1" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="392.2" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="396.2" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="407.2" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="398.9" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="417.4" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="417.9" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="419.1" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="424" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="424.9" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="423.7" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="426" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="425.1" r="2.2"/>
+<circle class="learned-dot" cx="329.4" cy="424.1" r="2.2"/>
+<circle class="peak" cx="169.3" cy="389.1" r="6.5"/>
+<polyline class="learned" points="144.7,400.6 157,378.8 169.3,378.7 181.7,390 194,395.9 206.3,399.7 218.6,402.3 230.9,409.7 243.2,418.8 255.5,416.4 267.9,415.5 280.2,425.3 292.5,421.8 304.8,423.5 317.1,424 329.4,424.8"/>
+<circle class="learned-dot" cx="144.7" cy="400.6" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="378.8" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="378.7" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="390" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="395.9" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="399.7" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="402.3" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="409.7" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="418.8" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="416.4" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="415.5" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="425.3" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="421.8" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="423.5" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="424" r="2.2"/>
+<circle class="learned-dot" cx="329.4" cy="424.8" r="2.2"/>
+<circle class="peak" cx="169.3" cy="378.7" r="6.5"/>
+<polyline class="learned" points="144.7,389.8 157,362.5 169.3,373.4 181.7,372.3 194,388.9 206.3,390.7 218.6,403.7 230.9,409.5 243.2,410 255.5,417 267.9,419.1 280.2,418.2 292.5,419.6 304.8,411.8 317.1,415.7 329.4,420.8"/>
+<circle class="learned-dot" cx="144.7" cy="389.8" r="2.2"/>
+<circle class="learned-dot" cx="157" cy="362.5" r="2.2"/>
+<circle class="learned-dot" cx="169.3" cy="373.4" r="2.2"/>
+<circle class="learned-dot" cx="181.7" cy="372.3" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="388.9" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="390.7" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="403.7" r="2.2"/>
+<circle class="learned-dot" cx="230.9" cy="409.5" r="2.2"/>
+<circle class="learned-dot" cx="243.2" cy="410" r="2.2"/>
+<circle class="learned-dot" cx="255.5" cy="417" r="2.2"/>
+<circle class="learned-dot" cx="267.9" cy="419.1" r="2.2"/>
+<circle class="learned-dot" cx="280.2" cy="418.2" r="2.2"/>
+<circle class="learned-dot" cx="292.5" cy="419.6" r="2.2"/>
+<circle class="learned-dot" cx="304.8" cy="411.8" r="2.2"/>
+<circle class="learned-dot" cx="317.1" cy="415.7" r="2.2"/>
+<circle class="learned-dot" cx="329.4" cy="420.8" r="2.2"/>
+<circle class="peak" cx="157" cy="362.5" r="6.5"/>
+<text class="series-label learned-label anchor-end" x="346" y="362">trained network, 5 runs</text>
+<path class="axis" d="M50,348V508H350"/>
+<path class="axis" d="M116,508v5"/>
+<text class="tick anchor-middle" x="116" y="528">10⁴</text>
+<path class="axis" d="M210.5,508v5"/>
+<text class="tick anchor-middle" x="210.5" y="528">10⁵</text>
+<path class="axis" d="M304.9,508v5"/>
+<text class="tick anchor-middle" x="304.9" y="528">10⁶</text>
+<path class="axis" d="M50,508v5"/>
+<path class="axis" d="M66.6,508v5"/>
+<path class="axis" d="M78.4,508v5"/>
+<path class="axis" d="M87.6,508v5"/>
+<path class="axis" d="M95.1,508v5"/>
+<path class="axis" d="M101.4,508v5"/>
+<path class="axis" d="M106.9,508v5"/>
+<path class="axis" d="M111.7,508v5"/>
+<path class="axis" d="M144.5,508v5"/>
+<path class="axis" d="M161.1,508v5"/>
+<path class="axis" d="M172.9,508v5"/>
+<path class="axis" d="M182,508v5"/>
+<path class="axis" d="M189.5,508v5"/>
+<path class="axis" d="M195.8,508v5"/>
+<path class="axis" d="M201.3,508v5"/>
+<path class="axis" d="M206.2,508v5"/>
+<path class="axis" d="M238.9,508v5"/>
+<path class="axis" d="M255.5,508v5"/>
+<path class="axis" d="M267.3,508v5"/>
+<path class="axis" d="M276.5,508v5"/>
+<path class="axis" d="M284,508v5"/>
+<path class="axis" d="M290.3,508v5"/>
+<path class="axis" d="M295.8,508v5"/>
+<path class="axis" d="M300.6,508v5"/>
+<path class="axis" d="M333.4,508v5"/>
+<path class="axis" d="M350,508v5"/>
+<path class="axis" d="M50,508h-5"/>
+<text class="tick anchor-end" x="42" y="512.5">0.0</text>
+<path class="axis" d="M50,462.3h-5"/>
+<text class="tick anchor-end" x="42" y="466.8">0.1</text>
+<path class="axis" d="M50,416.6h-5"/>
+<text class="tick anchor-end" x="42" y="421.1">0.2</text>
+<path class="axis" d="M50,370.9h-5"/>
+<text class="tick anchor-end" x="42" y="375.4">0.3</text>
+<text class="axis-name anchor-start" x="50" y="338">distance to true distribution</text>
+<text class="panel-title anchor-start" x="0" y="570">Network twice as wide, denser checkpoints</text>
+<text class="panel-title anchor-start" x="0" y="592">dip found in 4 of 5 runs</text>
+<line class="true" x1="50" y1="761.9" x2="350" y2="761.9"/>
+<text class="series-label true-label anchor-end" x="346" y="756.9">perfect samples</text>
+<line class="copy" x1="50" y1="717.7" x2="350" y2="717.7"/>
+<text class="series-label copy-label anchor-start" x="56" y="733.7">copying floor</text>
+<polyline class="learned" points="116,683.9 132.7,692.2 144.5,690 153.6,686.9 161.1,671.5 167.4,682.9 172.9,685.8 177.7,691.3 182,701 186,702.9 189.5,701.7 194,699.1 206.3,706.6 218.6,712.1"/>
+<circle class="learned-dot" cx="116" cy="683.9" r="2.2"/>
+<circle class="learned-dot" cx="132.7" cy="692.2" r="2.2"/>
+<circle class="learned-dot" cx="144.5" cy="690" r="2.2"/>
+<circle class="learned-dot" cx="153.6" cy="686.9" r="2.2"/>
+<circle class="learned-dot" cx="161.1" cy="671.5" r="2.2"/>
+<circle class="learned-dot" cx="167.4" cy="682.9" r="2.2"/>
+<circle class="learned-dot" cx="172.9" cy="685.8" r="2.2"/>
+<circle class="learned-dot" cx="177.7" cy="691.3" r="2.2"/>
+<circle class="learned-dot" cx="182" cy="701" r="2.2"/>
+<circle class="learned-dot" cx="186" cy="702.9" r="2.2"/>
+<circle class="learned-dot" cx="189.5" cy="701.7" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="699.1" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="706.6" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="712.1" r="2.2"/>
+<path class="no-dip" d="M155.1,665.5L167.1,677.5M155.1,677.5L167.1,665.5"/>
+<polyline class="learned" points="116,677.9 132.7,698.1 144.5,674.6 153.6,680.5 161.1,681.5 167.4,686.1 172.9,679.6 177.7,682.5 182,690.2 186,669.2 189.5,681.5 194,686.4 206.3,705.3 218.6,703.3"/>
+<circle class="learned-dot" cx="116" cy="677.9" r="2.2"/>
+<circle class="learned-dot" cx="132.7" cy="698.1" r="2.2"/>
+<circle class="learned-dot" cx="144.5" cy="674.6" r="2.2"/>
+<circle class="learned-dot" cx="153.6" cy="680.5" r="2.2"/>
+<circle class="learned-dot" cx="161.1" cy="681.5" r="2.2"/>
+<circle class="learned-dot" cx="167.4" cy="686.1" r="2.2"/>
+<circle class="learned-dot" cx="172.9" cy="679.6" r="2.2"/>
+<circle class="learned-dot" cx="177.7" cy="682.5" r="2.2"/>
+<circle class="learned-dot" cx="182" cy="690.2" r="2.2"/>
+<circle class="learned-dot" cx="186" cy="669.2" r="2.2"/>
+<circle class="learned-dot" cx="189.5" cy="681.5" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="686.4" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="705.3" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="703.3" r="2.2"/>
+<circle class="peak" cx="186" cy="669.2" r="6.5"/>
+<polyline class="learned" points="116,685.4 132.7,694.3 144.5,671.4 153.6,665.7 161.1,658.2 167.4,665.9 172.9,686.1 177.7,689.2 182,697.7 186,683.3 189.5,691.5 194,696.1 206.3,699 218.6,706.7"/>
+<circle class="learned-dot" cx="116" cy="685.4" r="2.2"/>
+<circle class="learned-dot" cx="132.7" cy="694.3" r="2.2"/>
+<circle class="learned-dot" cx="144.5" cy="671.4" r="2.2"/>
+<circle class="learned-dot" cx="153.6" cy="665.7" r="2.2"/>
+<circle class="learned-dot" cx="161.1" cy="658.2" r="2.2"/>
+<circle class="learned-dot" cx="167.4" cy="665.9" r="2.2"/>
+<circle class="learned-dot" cx="172.9" cy="686.1" r="2.2"/>
+<circle class="learned-dot" cx="177.7" cy="689.2" r="2.2"/>
+<circle class="learned-dot" cx="182" cy="697.7" r="2.2"/>
+<circle class="learned-dot" cx="186" cy="683.3" r="2.2"/>
+<circle class="learned-dot" cx="189.5" cy="691.5" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="696.1" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="699" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="706.7" r="2.2"/>
+<circle class="peak" cx="161.1" cy="658.2" r="6.5"/>
+<polyline class="learned" points="116,688.7 132.7,663.6 144.5,669.9 153.6,654.8 161.1,678.4 167.4,670.9 172.9,676.9 177.7,679.8 182,681.5 186,689.8 189.5,678 194,688.6 206.3,675.2 218.6,698.9"/>
+<circle class="learned-dot" cx="116" cy="688.7" r="2.2"/>
+<circle class="learned-dot" cx="132.7" cy="663.6" r="2.2"/>
+<circle class="learned-dot" cx="144.5" cy="669.9" r="2.2"/>
+<circle class="learned-dot" cx="153.6" cy="654.8" r="2.2"/>
+<circle class="learned-dot" cx="161.1" cy="678.4" r="2.2"/>
+<circle class="learned-dot" cx="167.4" cy="670.9" r="2.2"/>
+<circle class="learned-dot" cx="172.9" cy="676.9" r="2.2"/>
+<circle class="learned-dot" cx="177.7" cy="679.8" r="2.2"/>
+<circle class="learned-dot" cx="182" cy="681.5" r="2.2"/>
+<circle class="learned-dot" cx="186" cy="689.8" r="2.2"/>
+<circle class="learned-dot" cx="189.5" cy="678" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="688.6" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="675.2" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="698.9" r="2.2"/>
+<circle class="peak" cx="153.6" cy="654.8" r="6.5"/>
+<polyline class="learned" points="116,661.8 132.7,664.1 144.5,678.9 153.6,677.7 161.1,651.1 167.4,668.7 172.9,658.6 177.7,682.5 182,677.6 186,688.1 189.5,670.3 194,673.8 206.3,692.2 218.6,698.2"/>
+<circle class="learned-dot" cx="116" cy="661.8" r="2.2"/>
+<circle class="learned-dot" cx="132.7" cy="664.1" r="2.2"/>
+<circle class="learned-dot" cx="144.5" cy="678.9" r="2.2"/>
+<circle class="learned-dot" cx="153.6" cy="677.7" r="2.2"/>
+<circle class="learned-dot" cx="161.1" cy="651.1" r="2.2"/>
+<circle class="learned-dot" cx="167.4" cy="668.7" r="2.2"/>
+<circle class="learned-dot" cx="172.9" cy="658.6" r="2.2"/>
+<circle class="learned-dot" cx="177.7" cy="682.5" r="2.2"/>
+<circle class="learned-dot" cx="182" cy="677.6" r="2.2"/>
+<circle class="learned-dot" cx="186" cy="688.1" r="2.2"/>
+<circle class="learned-dot" cx="189.5" cy="670.3" r="2.2"/>
+<circle class="learned-dot" cx="194" cy="673.8" r="2.2"/>
+<circle class="learned-dot" cx="206.3" cy="692.2" r="2.2"/>
+<circle class="learned-dot" cx="218.6" cy="698.2" r="2.2"/>
+<circle class="peak" cx="161.1" cy="651.1" r="6.5"/>
+<text class="series-label learned-label anchor-end" x="346" y="636">trained network, 5 runs</text>
+<path class="axis" d="M50,622V782H350"/>
+<path class="axis" d="M116,782v5"/>
+<text class="tick anchor-middle" x="116" y="802">10⁴</text>
+<path class="axis" d="M210.5,782v5"/>
+<text class="tick anchor-middle" x="210.5" y="802">10⁵</text>
+<path class="axis" d="M304.9,782v5"/>
+<text class="tick anchor-middle" x="304.9" y="802">10⁶</text>
+<path class="axis" d="M50,782v5"/>
+<path class="axis" d="M66.6,782v5"/>
+<path class="axis" d="M78.4,782v5"/>
+<path class="axis" d="M87.6,782v5"/>
+<path class="axis" d="M95.1,782v5"/>
+<path class="axis" d="M101.4,782v5"/>
+<path class="axis" d="M106.9,782v5"/>
+<path class="axis" d="M111.7,782v5"/>
+<path class="axis" d="M144.5,782v5"/>
+<path class="axis" d="M161.1,782v5"/>
+<path class="axis" d="M172.9,782v5"/>
+<path class="axis" d="M182,782v5"/>
+<path class="axis" d="M189.5,782v5"/>
+<path class="axis" d="M195.8,782v5"/>
+<path class="axis" d="M201.3,782v5"/>
+<path class="axis" d="M206.2,782v5"/>
+<path class="axis" d="M238.9,782v5"/>
+<path class="axis" d="M255.5,782v5"/>
+<path class="axis" d="M267.3,782v5"/>
+<path class="axis" d="M276.5,782v5"/>
+<path class="axis" d="M284,782v5"/>
+<path class="axis" d="M290.3,782v5"/>
+<path class="axis" d="M295.8,782v5"/>
+<path class="axis" d="M300.6,782v5"/>
+<path class="axis" d="M333.4,782v5"/>
+<path class="axis" d="M350,782v5"/>
+<path class="axis" d="M50,782h-5"/>
+<text class="tick anchor-end" x="42" y="786.5">0.0</text>
+<path class="axis" d="M50,736.3h-5"/>
+<text class="tick anchor-end" x="42" y="740.8">0.1</text>
+<path class="axis" d="M50,690.6h-5"/>
+<text class="tick anchor-end" x="42" y="695.1">0.2</text>
+<path class="axis" d="M50,644.9h-5"/>
+<text class="tick anchor-end" x="42" y="649.4">0.3</text>
+<text class="axis-name anchor-end" x="350" y="822">training steps (log scale)</text>
+<text class="axis-name anchor-start" x="50" y="612">distance to true distribution</text>
+</svg>

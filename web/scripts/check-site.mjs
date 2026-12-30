@@ -9,6 +9,8 @@
  *   5. No banned phrase, exclamation mark or leftover placeholder is in the text.
  *   6. Every page has exactly one h1, and headings do not skip a level.
  *   7. Figures in public/figures/ are unchanged copies of results/figures/.
+ *   8. A draft note is marked as a draft on its own page, asks not to be
+ *      indexed, and is linked from neither the home page nor the notes index.
  *
  * Usage: node scripts/check-site.mjs      (from web/, after a build)
  * Exits with status 1 and a list of problems if any check fails.
@@ -75,7 +77,9 @@ function checkContrast() {
     dark: readColours(css.slice(darkStart)),
   };
   // Every colour that is used for text, against every background it sits on.
-  const textColours = ["ink", "ink-soft"];
+  // The figures label the trained network and the copying floor in their own
+  // colours, so those two count as text colours too.
+  const textColours = ["ink", "ink-soft", "learned", "copy"];
   const backgrounds = ["paper", "paper-sunk"];
   for (const [theme, colours] of Object.entries(themes)) {
     for (const text of textColours) {
@@ -172,7 +176,7 @@ function checkPages() {
 // ---------- 7. Figures are unchanged copies of the script outputs ----------
 
 /**
- * Each PNG in public/figures/ must match, byte for byte, the file of the same
+ * Each SVG in public/figures/ must match, byte for byte, the file of the same
  * name in results/figures/, which a script in scripts/ drew from stored
  * results. results/ is not committed, so on a machine without it this check
  * is skipped and says so.
@@ -182,7 +186,7 @@ function checkFigures() {
   const originals = join(WEB, "../results/figures");
   if (!existsSync(copies)) return "no figures";
   if (!existsSync(originals)) return "figures not compared (no results/figures/ here)";
-  const names = readdirSync(copies).filter((name) => name.endsWith(".png"));
+  const names = readdirSync(copies);
   for (const name of names) {
     const original = join(originals, name);
     if (!existsSync(original)) {
@@ -194,9 +198,45 @@ function checkFigures() {
   return `${names.length} figures match results/figures/`;
 }
 
+// ---------- 8. Drafts stay unpublished ----------
+
+/** The ids of notes whose front matter says `draft: true`. */
+function draftIds() {
+  const dir = join(WEB, "src/content/notes");
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".mdx"))
+    .filter((name) => {
+      const front = readFileSync(join(dir, name), "utf8").split(/^---$/m)[1] ?? "";
+      return /^draft:\s*true\s*$/m.test(front);
+    })
+    .map((name) => name.replace(/\.mdx$/, ""));
+}
+
+function checkDrafts() {
+  const drafts = draftIds();
+  for (const id of drafts) {
+    const page = join(DIST, "notes", id, "index.html");
+    if (!existsSync(page)) {
+      fail(`notes/${id}/: the draft has no page.`);
+      continue;
+    }
+    const html = readFileSync(page, "utf8");
+    if (!html.includes('class="draft-mark"')) fail(`notes/${id}/: a draft must be marked as a draft on its page.`);
+    if (!html.includes('<meta name="robots" content="noindex">')) fail(`notes/${id}/: a draft must ask not to be indexed.`);
+    for (const listing of ["index.html", "notes/index.html"]) {
+      const path = join(DIST, listing);
+      if (existsSync(path) && readFileSync(path, "utf8").includes(`/notes/${id}/`)) {
+        fail(`${listing}: links to the draft notes/${id}/, which is not published.`);
+      }
+    }
+  }
+  return drafts.length;
+}
+
 checkContrast();
 const summary = checkPages();
 const figures = checkFigures();
+const drafts = checkDrafts();
 
 if (problems.length > 0) {
   console.error(`check-site: ${problems.length} problem(s)\n`);
@@ -204,5 +244,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-site: ${summary.pages} pages pass (contrast, no JavaScript, links, wording, headings); fonts ${summary.fontKb.toFixed(0)} KB of 200 KB; ${figures}.`,
+  `check-site: ${summary.pages} pages pass (contrast, no JavaScript, links, wording, headings); fonts ${summary.fontKb.toFixed(0)} KB of 200 KB; ${figures}; ${drafts} draft(s) unlisted and marked.`,
 );
