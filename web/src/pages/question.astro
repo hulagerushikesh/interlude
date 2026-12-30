@@ -19,6 +19,8 @@ if (record.version !== WRITTEN_AGAINST) {
   );
 }
 const status = (id: string) => record.status[id] ?? "Open";
+// "Not yet tested" belongs only to a hypothesis still open.
+const statusLine = (id: string) => (status(id) === "Open" ? "Open; not yet tested" : status(id));
 
 const tex = {
   noising: String.raw`x_t = a_t\,x_0 + s_t\,\varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I)`,
@@ -279,7 +281,7 @@ const tex = {
         <Fragment slot="side">
           <dl class="facts">
             <dt>Status</dt>
-            <dd>{status("H1")}; not yet tested</dd>
+            <dd>{statusLine("H1")}</dd>
             <dt>Fails if</dt>
             <dd>
               on mixtures in 8 dimensions, across at least three training-set sizes and five seeds, no
@@ -307,7 +309,7 @@ const tex = {
         <Fragment slot="side">
           <dl class="facts">
             <dt>Status</dt>
-            <dd>{status("H2")}; not yet tested</dd>
+            <dd>{statusLine("H2")}</dd>
             <dt>Fails if</dt>
             <dd>
               no cell of a grid fixed in advance (two dimensions of data, four training-set sizes, two
@@ -335,7 +337,7 @@ const tex = {
         <Fragment slot="side">
           <dl class="facts">
             <dt>Status</dt>
-            <dd>{status("H3")}; not yet tested</dd>
+            <dd>{statusLine("H3")}</dd>
             <dt>Fails if</dt>
             <dd>
               crossing times show no consistent order across five seeds and three training-set sizes. An

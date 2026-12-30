@@ -69,7 +69,39 @@ export function papersRead(): PaperRead[] {
   });
 }
 
-export type HypothesisStatus = "Open" | "Supported" | "Not supported" | "Dropped";
+export interface FindingsCount {
+  /** Findings recorded, not counting the F-000 template. */
+  recorded: number;
+  /** Of those, how many have passed the sceptic check (with or without changed wording). */
+  scepticPassed: number;
+}
+
+const FINDINGS_FILE = "docs/research/FINDINGS.md";
+
+/** How many findings are recorded, and how many have passed the sceptic check. */
+export function findingsCount(): FindingsCount {
+  const text = readDoc(FINDINGS_FILE);
+  const sections = text.split(/^## (?=F-\d{3} )/m).slice(1);
+  const findings = sections.filter((section) => !section.startsWith("F-000 "));
+  if (findings.length === 0) {
+    throw new Error(`${FINDINGS_FILE}: no "## F-NNN" sections found.`);
+  }
+  let scepticPassed = 0;
+  for (const section of findings) {
+    const id = section.slice(0, 5);
+    const status = /^Status: (.+)$/m.exec(section)?.[1];
+    if (!status) throw new Error(`${FINDINGS_FILE}: ${id} has no "Status:" line.`);
+    if (status.startsWith("sceptic-passed")) scepticPassed += 1;
+  }
+  return { recorded: findings.length, scepticPassed };
+}
+
+/**
+ * "Not testable": the hypothesis could not be read as planned in this harness,
+ * which is different from being tested and failing ("Not supported") or set
+ * aside ("Dropped"). Used for H3 after Gate G2 (D-040).
+ */
+export type HypothesisStatus = "Open" | "Supported" | "Not supported" | "Not testable" | "Dropped";
 
 export interface HypothesesRecord {
   version: string;
@@ -78,7 +110,9 @@ export interface HypothesesRecord {
 }
 
 const HYPOTHESES_FILE = "docs/research/HYPOTHESES.md";
-const STATUSES: HypothesisStatus[] = ["Not supported", "Supported", "Dropped", "Open"];
+// The recorded "**Status.**" line must start with one of these, exactly as
+// written, for example "Not testable as planned (on fresh points) ...".
+const STATUSES: HypothesisStatus[] = ["Not supported", "Not testable", "Supported", "Dropped", "Open"];
 
 /** The version in force and each hypothesis's recorded status. */
 export function hypothesesRecord(): HypothesesRecord {

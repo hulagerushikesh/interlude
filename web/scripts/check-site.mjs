@@ -8,6 +8,7 @@
  *   4. Every internal link points at a page or file that exists.
  *   5. No banned phrase, exclamation mark or leftover placeholder is in the text.
  *   6. Every page has exactly one h1, and headings do not skip a level.
+ *   7. Figures in public/figures/ are unchanged copies of results/figures/.
  *
  * Usage: node scripts/check-site.mjs      (from web/, after a build)
  * Exits with status 1 and a list of problems if any check fails.
@@ -168,8 +169,34 @@ function checkPages() {
   return { pages: pages.length, fontKb: total / 1024 };
 }
 
+// ---------- 7. Figures are unchanged copies of the script outputs ----------
+
+/**
+ * Each PNG in public/figures/ must match, byte for byte, the file of the same
+ * name in results/figures/, which a script in scripts/ drew from stored
+ * results. results/ is not committed, so on a machine without it this check
+ * is skipped and says so.
+ */
+function checkFigures() {
+  const copies = join(WEB, "public/figures");
+  const originals = join(WEB, "../results/figures");
+  if (!existsSync(copies)) return "no figures";
+  if (!existsSync(originals)) return "figures not compared (no results/figures/ here)";
+  const names = readdirSync(copies).filter((name) => name.endsWith(".png"));
+  for (const name of names) {
+    const original = join(originals, name);
+    if (!existsSync(original)) {
+      fail(`public/figures/${name}: no file of that name in results/figures/.`);
+    } else if (!readFileSync(original).equals(readFileSync(join(copies, name)))) {
+      fail(`public/figures/${name}: differs from results/figures/${name}. Copy it again.`);
+    }
+  }
+  return `${names.length} figures match results/figures/`;
+}
+
 checkContrast();
 const summary = checkPages();
+const figures = checkFigures();
 
 if (problems.length > 0) {
   console.error(`check-site: ${problems.length} problem(s)\n`);
@@ -177,5 +204,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-site: ${summary.pages} pages pass (contrast, no JavaScript, links, wording, headings); fonts ${summary.fontKb.toFixed(0)} KB of 200 KB.`,
+  `check-site: ${summary.pages} pages pass (contrast, no JavaScript, links, wording, headings); fonts ${summary.fontKb.toFixed(0)} KB of 200 KB; ${figures}.`,
 );

@@ -470,6 +470,86 @@ td.nowrap {
   }
 }
 
+/* ---------- A note's body ----------
+ * The text keeps to the left eight columns. A figure sits in those columns
+ * with its caption in the margin on wide screens, and the caption drops
+ * below the figure on narrower ones (DESIGN.md sections 5 and 6).
+ */
+
+.note-body > * {
+  max-width: 68ch;
+}
+
+.note-body > :first-child {
+  margin-top: 0;
+}
+
+.note-body > .figure {
+  max-width: none;
+}
+
+/* A note's Markdown table has no scroll wrapper, so its headers may wrap
+   rather than push it past the column on a phone. */
+.note-body > table {
+  margin-bottom: var(--s-24);
+}
+
+.note-body > table th {
+  white-space: normal;
+}
+
+@media (min-width: 62rem) {
+  .note-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  .note-body > * {
+    grid-column: 1 / span 8;
+    min-width: 0;
+  }
+  .note-body > .figure {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+  .figure > img {
+    grid-column: 1 / span 8;
+  }
+  .figure > figcaption {
+    grid-column: 9 / -1;
+    margin-top: 0;
+  }
+}
+
+.figure {
+  margin: var(--s-32) 0;
+}
+
+.figure > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.figure > figcaption {
+  margin-top: var(--s-12);
+  color: var(--ink-soft);
+  font-size: var(--t-16);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.figure > figcaption p {
+  margin: 0 0 var(--s-8);
+}
+
+.figure-source .label {
+  color: var(--ink);
+}
+
 /* ---------- Hypotheses ---------- */
 
 .hyp {
@@ -553,8 +633,18 @@ td.nowrap {
     max-width: none;
     padding-inline: 0;
   }
-  .row {
+  .row,
+  .note-body,
+  .note-body > .figure {
     display: block;
+  }
+  .figure {
+    break-inside: avoid;
+  }
+  .figure > img {
+    max-height: 60vh;
+    width: auto;
+    max-width: 100%;
   }
   .col-side {
     margin-top: var(--s-8);

@@ -18,7 +18,7 @@ export interface PlannedNote {
   type: NoteType;
   /** What the note will say, in the spec's words. */
   subject: string;
-  state: "Not started" | "Study under way; note not written";
+  state: "Not started" | "Study under way; note not written" | "Finding recorded; note not written";
   sources?: Source[];
 }
 
@@ -95,7 +95,7 @@ export const PLANNED_NOTES: PlannedNote[] = [
     type: "Reproduction",
     subject:
       "Sampling with the exact copying score returns training points; with the true score it returns new points",
-    state: "Not started",
+    state: "Finding recorded; note not written",
     sources: [SOURCES.kamb],
   },
   {
@@ -103,7 +103,7 @@ export const PLANNED_NOTES: PlannedNote[] = [
     type: "Reproduction",
     subject:
       "Two training timescales on a Gaussian mixture: a generalisation time that does not depend on the size of the training set, and a memorisation time that grows roughly in proportion to it",
-    state: "Not started",
+    state: "Finding recorded; note not written",
     sources: [SOURCES.bonnaire],
   },
   {
@@ -116,6 +116,17 @@ export const PLANNED_NOTES: PlannedNote[] = [
   },
 ];
 
+/**
+ * The home page's status box, from docs/PROGRESS.md (Phase 3 and 4 lists and
+ * the session log, 30 December 2026). The findings line is read from
+ * docs/research/FINDINGS.md at build time instead (src/lib/docs.ts).
+ */
+export const STATUS = {
+  phase: "4, writing up; Gate G2 passed on 30 December 2026",
+  experiments: "Reproductions R1 and R2 and all three hypotheses tested; no more training planned",
+  notes: "One draft, on H2; none published",
+};
+
 export interface LogEntry {
   date: string;
   text: string;
@@ -123,6 +134,30 @@ export interface LogEntry {
 
 /** Newest first. Each entry is a fact of record in docs/PROGRESS.md or docs/DECISIONS.md. */
 export const LOG: LogEntry[] = [
+  {
+    date: "2026-12-30",
+    text: "First note drafted: sample quality gets worse, then better, on the way to copying (H2). Not published.",
+  },
+  {
+    date: "2026-12-30",
+    text: "Every finding has passed an independent sceptic check. Figures drawn, each by its own script from stored results.",
+  },
+  {
+    date: "2026-12-30",
+    text: "Gate G2 passed on H2: the dip in quality and its recovery by copying held on fresh seeds in three settings, and, for the dip, in a wider network on denser checkpoints. H1 not supported; H3 not testable as planned. Writing up begins.",
+  },
+  {
+    date: "2026-12-16",
+    text: "H1 not supported in this setting: no one-knob smoothing of the training set describes the network better than a mix of the true and copying scores, except narrowly at the smallest training set.",
+  },
+  {
+    date: "2026-11-27",
+    text: "Gate G1 passed: reproduction R2 holds in kind in 16 dimensions. Copying starts later in proportion to the size of the training set; good samples barely wait for it.",
+  },
+  {
+    date: "2026-11-15",
+    text: "Reproduction R1: sampling with the exact copying score returns training points; with the exact true score it gives new points.",
+  },
   {
     date: "2026-11-14",
     text: "Study unit U1 (probability) begun. Its note is not written yet.",

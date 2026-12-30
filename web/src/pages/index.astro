@@ -3,14 +3,14 @@ import { getCollection } from "astro:content";
 
 import Cite from "../components/Cite.astro";
 import Row from "../components/Row.astro";
-import { LOG, PLANNED_NOTES, SOURCES } from "../data/plan";
+import { LOG, SOURCES, STATUS } from "../data/plan";
 import Base from "../layouts/Base.astro";
-import { papersRead } from "../lib/docs";
+import { findingsCount, papersRead } from "../lib/docs";
 import { REPO_URL, formatDate, href } from "../lib/site";
 
 const notes = (await getCollection("notes")).sort((a, b) => b.data.date.localeCompare(a.data.date));
 const papers = papersRead();
-const nextNote = PLANNED_NOTES[0];
+const findings = findingsCount();
 ---
 
 <Base
@@ -36,13 +36,18 @@ const nextNote = PLANNED_NOTES[0];
       <Fragment slot="side">
         <dl class="facts">
           <dt>Phase</dt>
-          <dd>Reading and instruments; foundations under way</dd>
+          <dd>{STATUS.phase}</dd>
           <dt>Experiments</dt>
-          <dd>None run</dd>
+          <dd>{STATUS.experiments}</dd>
           <dt>Findings</dt>
-          <dd>None</dd>
+          <dd>
+            {findings.recorded} recorded;{" "}
+            {findings.scepticPassed === findings.recorded
+              ? "all have passed the sceptic check"
+              : `${findings.scepticPassed} have passed the sceptic check`}
+          </dd>
           <dt>Notes</dt>
-          <dd>{notes.length === 0 ? "None published" : `${notes.length} published`}</dd>
+          <dd>{STATUS.notes}</dd>
           <dt>Papers read</dt>
           <dd>{papers.length}, to the depth <a href={href("/reading/")}>recorded for each</a></dd>
         </dl>
@@ -57,12 +62,8 @@ const nextNote = PLANNED_NOTES[0];
         notes.length === 0 ? (
           <Fragment>
             <p>
-              Nothing has been published yet. No network has been trained and no finding has been recorded.
-              The only run on disk is a check of the pipeline on made-up numbers, which is not a result and
-              is kept apart from the results tables.
-            </p>
-            <p>
-              The first note will be the study note for unit {nextNote?.id}: {nextNote?.subject.toLowerCase()}.
+              No note has been written yet. The findings so far are in the project's findings file, in{" "}
+              <a href={REPO_URL}>the repository</a>.
             </p>
           </Fragment>
         ) : (
@@ -81,10 +82,10 @@ const nextNote = PLANNED_NOTES[0];
       }
       <Fragment slot="side">
         <p>
-          <span class="label">What comes first</span>
-          Five study notes on the mathematics, then three reproductions of published results, then the
-          hypotheses. The reproductions come first so that a fault in the instruments shows up on a result
-          whose answer is known. <a href={href("/notes/")}>The planned notes</a>.
+          <span class="label">Order of work</span>
+          The reproductions came before the hypotheses, so that a fault in the instruments would show up on
+          a result whose answer is known. The study notes on the mathematics and the reproduction notes are
+          still to be written. <a href={href("/notes/")}>The planned notes</a>.
         </p>
       </Fragment>
     </Row>
@@ -107,7 +108,8 @@ const nextNote = PLANNED_NOTES[0];
         <p>
           <span class="label">Starting point</span>
           The two training times that bound the stretch were measured by <Cite source={SOURCES.bonnaire} />.
-          Reproducing that result on a Gaussian mixture is the gate before any hypothesis is tested.
+          Reproducing that result on a Gaussian mixture was the gate before any hypothesis was tested; it
+          passed on 27 November 2026.
         </p>
       </Fragment>
     </Row>
@@ -118,8 +120,8 @@ const nextNote = PLANNED_NOTES[0];
       <h2 id="code">Code and paper</h2>
       <p>
         The code, the configuration of every run and the project's working documents are in
-        <a href={REPO_URL}>the repository</a>. There is no paper yet; one will be written only if a
-        hypothesis survives its confirmation runs.
+        <a href={REPO_URL}>the repository</a>. There is no paper yet. One was to be written only if a
+        hypothesis survived its confirmation runs; H2 did, so the paper is the next piece of writing.
       </p>
     </Row>
   </section>

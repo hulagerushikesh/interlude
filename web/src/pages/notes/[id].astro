@@ -22,8 +22,10 @@ const { title, type, date, status, summary } = note.data;
           {type} · <time datetime={date}>{formatDate(date)}</time>{status && ` · ${status}`}
         </p>
         <h1>{title}</h1>
-        <Content />
       </div>
+    </div>
+    <div class="note-body">
+      <Content />
     </div>
   </article>
 </Base>
