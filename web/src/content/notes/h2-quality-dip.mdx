@@ -1,0 +1,75 @@
+---
+title: "Quality gets worse, then better, on the way to copying"
+type: Finding
+date: "2026-12-30"
+status: sceptic-passed
+fulfils: "H2"
+summary: "In small diffusion models trained on two Gaussian blobs, the quality of the samples first gets worse and then recovers, and the recovery is the model starting to copy its training data. Found in four settings, on fresh seeds, with rules fixed before the runs."
+---
+
+import M from "../../components/M.astro";
+import Cite from "../../components/Cite.astro";
+import { SOURCES } from "../../data/plan";
+
+*Draft, not published. Every number here comes from a finding in the project's findings file that has passed an independent check (F-003, F-004, F-005, F-007, F-014 to F-018).*
+
+## The question in one paragraph
+
+A diffusion model learns to turn random noise into samples that look like its training data. Trained long enough on a fixed, small set of examples, it stops making new samples and starts handing back the examples themselves: it **copies**. Before that, there is a stretch of training in which it makes new samples. This project studies that stretch. One thing reported about it is odd: the quality of the samples can get *worse* in the middle of training and then *better* again. This note is about whether that happens in a setting small enough to check exactly, and why it recovers.
+
+## The setting
+
+The data are two round clouds of points ("blobs") in 16 dimensions, centred on opposite corners. Because the clouds are known exactly, two things can be computed by formula, without any network:
+
+- how far the samples of a **perfect** model would be from the true distribution (the best possible score), and
+- how far the **training set itself** is from the true distribution (what a model that only copies would score; the "copying floor").
+
+A small neural network is trained on 192 points drawn from the blobs. At many points during training it generates a batch of new samples, and two numbers are measured: the **distance** between the samples and the true distribution (lower is better; the measure is the sliced Wasserstein distance, <M tex="W" />), and the **share of samples that are copies** of a training point.
+
+## What was predicted, before running
+
+Before any of these runs, the rules were written down and frozen:
+
+1. **The dip.** The distance rises to a peak and falls again, by more than the usual difference between runs, in at least 4 of 5 fresh runs.
+2. **The recovery is copying.** At the end, the distance settles at the copying floor, not at the perfect level, in at least 4 of 5 runs.
+
+## What happened
+
+![The distance to the true distribution over training for five runs, each rising to a peak and settling at the copying floor; below, the share of copies rising from zero to about 0.92.](/figures/fig1_h2_cell_a.png)
+
+*Figure 1. The first setting (16 dimensions, 192 training points), all five runs. Top: distance to the true distribution; the dashed line is the copying floor, the dotted line the perfect level. Rings mark each run's peak. Bottom: the share of samples that are copies.*
+
+In the first setting, **all 5 runs dip and all 5 settle at the copying floor**. The share of copies climbs from zero to about 0.92 over the same stretch of training in which the distance falls back.
+
+![Distance against share of copies for five runs: each path rises while copies are near zero, peaks, then falls towards the copying floor as copies grow.](/figures/fig3_copy_quality.png)
+
+*Figure 2. The same runs, with the share of copies across. Each run starts on the left (squares), rises, peaks (rings), and slides down towards the copying floor as copying grows.*
+
+The same rules were then applied, each time to fresh runs, in three more settings:
+
+![Three panels like figure 1 for 24 dimensions, 32 dimensions, and a network twice as wide.](/figures/fig2_h2_settings.png)
+
+*Figure 3. Three more settings. Crosses mark runs where the rule found no dip.*
+
+| Setting | Dip | Settles at copying |
+|---|---|---|
+| 16 dimensions, 192 points | 5 of 5 | 5 of 5 |
+| 24 dimensions, 160 points | 5 of 5 | 5 of 5 |
+| 32 dimensions, 128 points | 4 of 5 | 5 of 5 |
+| Network twice as wide | 3 of 5 on the first checkpoints; 4 of 5 on denser ones | 5 of 5 |
+
+The wider network deserves a sentence. It trains and copies six to eight times faster, so the first set of checkpoints, chosen for the narrower network, caught its short dip in only 3 runs: by the rules, that test **failed**, and it is reported as failed. A second test on new runs, with denser checkpoints fixed in advance, found the dip in 4 of 5, but only just: two runs cleared the bar by less than 0.004, and spacing the checkpoints differently gives anywhere from 2 to 5 of 5. So at that width the dip is real but small.
+
+## What this does not show
+
+- **There is no "good" stretch before the dip in these runs.** The best quality before the rise is already close to the copying floor, so "recovery" means coming back down from the peak, not returning to excellent samples.
+- **The rise and the fall may be one process.** Samples may first drift towards the training points (worse quality) and then land on them (back to the copying floor). That is not ruled out.
+- **Small and synthetic.** One kind of data (two blobs), one way of measuring quality, one training method (gradient descent with momentum; a single run with the Adam method had not reached the copying point when it stopped). Nothing here says the same happens in large image models.
+
+## Two ideas that did not hold
+
+The project also tested two explanations. **H1**, that the model in this stretch acts like a blurred copy of its training set, did not hold: three of four blurring recipes miss by a wide margin, and the fourth wins only at the smallest training set, because it is really a fit of the true blobs. **H3**, about which noise levels start copying first, could not be read as planned: on fresh points the lowest noise levels never get halfway to copying. On the training points themselves they do, with lower noise later, which is a lead for future work, not a result.
+
+## Where this comes from
+
+The two-blob setting and the copy test follow <Cite source={SOURCES.bonnaire} />. The rules, every run (including the failed one) and each independent check are in the project's findings file; each figure is drawn by its own script from the stored results.
