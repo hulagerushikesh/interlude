@@ -536,3 +536,11 @@ Decision: every commit's author and committer email on `main` and `research/r2-c
 Alternatives: keep the personal email (it would become public with the code); start a fresh repository with one squashed commit (loses the record of when plans and readers were fixed before runs, which the method section relies on).
 Why: release step 1 would otherwise publish the personal email.
 Revisit if: before the repository is made public, GitHub may still serve the old commits by their old ids (they are cited in the docs); that is checked and dealt with at release step 1, with the owner.
+
+## D-045  Licences: MIT for the code, CC BY 4.0 for the writing and figures
+Date: 2026-12-30
+Decided by: owner ("MIT + CC BY 4.0"), on research's suggestion for release step 1.
+Decision: `LICENSE` puts the code (`src/`, `tests/`, `scripts/`, `configs/`, the site's code) under MIT; `LICENSE-TEXT.md` puts the writing and figures (`docs/`, `paper/`, the site's notes and figures, `README.md`, `CLAUDE.md`) under CC BY 4.0, linking the official legal text rather than copying it. Copyright holder: Rushikesh Hulage. The preprint is posted under CC BY 4.0 too.
+Alternatives: MIT for everything (a software licence is a poor fit for prose and figures); no licence (others could not legally reuse the code); a share-alike or non-commercial licence (limits reuse, which the project wants).
+Why: release step 1 needs a licence; both are the most common permissive choices for research code and its text.
+Revisit if: a venue for the paper requires a different licence.

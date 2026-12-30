@@ -93,3 +93,7 @@ web/                the website (Astro; pages in src/pages, notes in src/content
 ## Notation
 
 A noised point is written x_t = a_t x_0 + s_t ε: x_0 is a clean data point, ε is standard Gaussian noise, a_t is how much of the data is left at time t and s_t is how much noise has been added. The smoothing width is h. The code uses the same names.
+
+## Licence
+
+The code is under the MIT licence (`LICENSE`). The writing and figures (`docs/`, `paper/`, the site's notes and figures) are under CC BY 4.0 (`LICENSE-TEXT.md`): reuse them freely, with credit.
