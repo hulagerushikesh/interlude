@@ -503,6 +503,7 @@ Decision: Gate G2 passes. H2 (a) and (b) are confirmed in kind on fresh seeds wi
 Alternatives: plan an Adam test before deciding (a new rule, since Adam never reaches a copy share of 0.9; about a week of nights, possibly unreadable); confirm H3's above-band order first; search H2's full grid.
 Why: the gate's bar (a prediction fixed in advance, met in at least four of five fresh seeds, sceptic-passed) is met in four settings; the remaining options cost many laptop nights for narrow or uncertain gains, while the checked findings are not yet written up or released.
 Revisit if: a sceptic pass fails F-004, F-005, F-015 or F-018 on re-reading, or a paper appears that already reports the H2 result in this form.
+Note, 30 Dec 2026 (sceptic pass S5): the Alternatives line's "Adam never reaches a copy share of 0.9" means "did not reach it by 2.45 million steps, one seed, one learning rate". The decision is unchanged: cell E not running was the rule's correct outcome. Also (S4): H3 is "not testable as planned (on fresh points)"; on noised training points the band does cross (read after the fact).
 
 ## D-041  Phase 4 plan approved: sceptic passes, figures, site article, paper, release
 Date: 2026-12-30

@@ -16,7 +16,7 @@ Only sceptic-passed findings may be published (`FINDINGS.md` header). Still with
 | S2 | F-003 (H1) | The null: no one-knob smoothing family beats the plain mix at n ≥ 512 |
 | S3 | F-006 | The sampler check on cells A and B |
 | S4 | F-007 to F-013 together (H3) | No band level crosses halfway; the diagnosis of what the network does there |
-| S5 | F-014 and F-016 together | The two length pilots (Adam stalls below 0.9; width 256 copies about six times sooner) |
+| S5 | F-014 and F-016 together | The two length pilots (Adam still below 0.9 at 2.45 million steps; width 256 copies about six times sooner) |
 
 Each is a separate fresh session, minutes of laptop time, no training. A pass that fails or changes wording is applied before the finding is used anywhere.
 
