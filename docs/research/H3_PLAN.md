@@ -145,4 +145,4 @@ No consistent order across five seeds and three n: report no detected structure.
 
 ## 8. Closed
 
-Closed 30 December 2026 by D-040 (Gate G2): step 3 is not run. H3 is recorded as not testable in this harness (F-007, F-012, F-013); the above-band order stays exploratory.
+Closed 30 December 2026 by D-040 (Gate G2): step 3 is not run. H3 is recorded as not testable as planned (on fresh points) in this harness (F-007, F-012, F-013): no level inside the band reaches halfway to copying on fresh points at either learning rate tried; on noised training points the same runs do cross, lower noise later (sceptic pass S4, 30 Dec 2026, read after the fact, decides nothing); the above-band order stays exploratory.
