@@ -75,4 +75,4 @@ Written 1 January 2027 from step 1 alone (F-028, exploratory), before any cell D
 
 ## 9. Result
 
-Not run.
+Step 1 (cells A and B, exploratory): F-028. Step 3 (cell D, confirmation, read once, 1 January 2027): **the prediction does not hold.** The median share of the rise left, 0.52, lies in the predicted category, but only 2 of 5 seeds are below 0.5 (4 needed) (F-029). With cells A and B: the across-axis spread carries a real part of W's rise in every cell, and about half the rise is left in cells A and D. Sceptic: not yet.
