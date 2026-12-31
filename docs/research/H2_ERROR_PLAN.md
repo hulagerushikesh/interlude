@@ -48,7 +48,7 @@ Reading only: the stored tables are loaded once (about a minute and about 1 GB),
 
 ## 6. The prediction for cell D
 
-Not written yet; filled in at step 2.
+Not written. 31 December 2026, after step 1 (F-024, exploratory): the step-2 screen of section 4 is passed by every level from t = 0.001 to 0.6, but only because those errors rise steadily with training time through the whole window, and κ then measures the correlation of time with W, not a level that follows the dip. Writing section 6 by the recipe (a level up to 0.6, κ* = 0.05) would confirm a time trend. The owner is asked before anything is written here; cell D has not been read for this question.
 
 ## 7. What this would and would not show
 
