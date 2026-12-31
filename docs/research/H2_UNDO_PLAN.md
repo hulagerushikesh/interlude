@@ -54,7 +54,11 @@ Corrections and extra W values add well under a second per set. Memory under 1 G
 
 ## 6. The prediction for cell D
 
-Not written yet; filled in at step 2.
+Written 1 January 2027 from step 1 alone (F-028, exploratory), before any cell D set was drawn for this question (only its centres were read). The share of the rise left after the "both" correction, L_both, has median 0.51 in cell A (category "part") and 0.15 in cell B ("most"). **The cells fall in different categories, so by section 4 the prediction is "part"**, with the side of 0.5 taken from the pooled median, 0.32: below.
+
+**Prediction for cell D** (d = 32, n = 128, width 128, seeds 30 to 34, seed 33 joined), read once: the median of L_both over the five seeds lies between 0.25 and 0.75, **and** L_both is below 0.5 in at least 4 of the 5 seeds. The command: `uv run python scripts/h2_shape_undo.py configs/h2_wide_d32_n128_s33_more.yaml --seeds 30 31 32 33 34 --rule --category part --side below --out results/tables/h2/undo_d32_n128`; the script is unchanged since 2066b6a.
+
+**Chance of passing anyway (section 4).** Drawing five seeds at random, with replacement, from the ten step-1 values, the prediction passes in 0.27 of draws (0.32 from cell B's five alone, 0.06 from cell A's alone). So this is a real test, not a near-certain pass, and it can fail either way: by cell D's correction accounting for nearly all of the rise (median at most 0.25, which cell B's trend with d makes plausible at d = 32), or for little of it.
 
 ## 7. What this would and would not show
 
