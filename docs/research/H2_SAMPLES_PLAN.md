@@ -58,7 +58,11 @@ Memory under 1 GB. One job at a time, nice 10, the heat and load guard as before
 
 ## 6. The prediction for cell G
 
-Not written yet; filled in at step 2.
+Written 31 December 2026 from step 1 alone (F-026, exploratory), before any cell G set was drawn for this question (only centres were read, no set). **Named measure: M4, the spread across the blob axis.** In step 1 it followed the dip in 9 of 10 seeds (cell A 4 of 5, cell B 5 of 5); no other measure reached 8 of 10 (M1 7, M3 6, M2 1, M5 0).
+
+Trend check (section 4): on all samples M4 is not monotone through min, peak and fall in 9 of 10 seeds, so the test can fail. On the samples that are not copies it is monotone (still worsening at the fall) in 9 of 10, so a pass in cell G rests on the copies bringing the spread back by the fall; cell G copies earlier (width 256), so this is a real risk, not a formality.
+
+**Prediction for cell G** (width 256, d = 16, n = 192, seeds 40 to 44, centres of `h2_dense_read.py`), read once: M4 follows the dip in at least 4 of 5 seeds. The command: `uv run python scripts/h2_sample_shape.py configs/h2_dense_w256_d16_n192.yaml --seeds 40 41 42 43 44 --dense --rule --named M4 --out results/tables/h2/shape_w256_dense`; the script is unchanged since 5cda9b5.
 
 ## 7. What this would and would not show
 
