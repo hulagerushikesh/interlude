@@ -570,3 +570,11 @@ Decision: the plan is binding. `scripts/h2_cause_placebo.py` runs once on cell D
 Alternatives: plan the "why" study first and leave the swap's own cost unmeasured (the sceptic pass showed a swap has a cost, so the why study could start from the wrong band); run cells A and B too (about an hour more; left for a later ask).
 Why: the sceptic pass on F-019 to F-022 found that the exact true score also worsens W in the middle bands, so a band swap carries a cost of its own that no run has measured.
 Revisit if: a no-swap member set fails to reproduce its stored row (plan section 8).
+
+## D-049  Score-error plan approved: which noise level's stored error moves with the dip
+Date: 2026-12-31
+Decided by: owner ("Approve, run step 1"), on research's `docs/research/H2_ERROR_PLAN.md`.
+Decision: the plan is binding. Step 1 reads cells A and B (exploratory) with `scripts/h2_error_track.py`; step 2 writes the named level and threshold into the plan's section 6 and pushes them before cell D is read for this question; step 3 reads cell D once by the rule in section 4.
+Alternatives: a cleaner placebo swap (about 45 to 55 minutes; a band-6 swap hands over most of any W difference, so it would likely repeat F-023); a "where is quality lost" ladder of true-score swaps (about an hour per cell, still a swap); a training change that removes a candidate cause (hours to days, worth it only once a level is located).
+Why: F-023 showed single-pair swaps cannot separate the rise from ordinary checkpoint differences; the stored score errors cover every checkpoint at 16 levels and cost minutes to read.
+Revisit if: the script's centres differ from the frozen reader's (plan section 8).

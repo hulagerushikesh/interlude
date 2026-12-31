@@ -1,6 +1,6 @@
 # H2 cause, read from stored score errors: which noise level's error rises and falls with the dip?
 
-Research track, 31 December 2026. **Status: proposed, not approved.** Nothing in this plan has been read; no script exists yet.
+Research track, 31 December 2026. **Status: approved 31 December 2026, binding (owner: "Approve, run step 1"; D-049).** `scripts/h2_error_track.py` was written and pushed before step 1; it stops unless its min and peak equal the frozen reader's for every seed.
 
 Owner, 31 December 2026: "Lay out options", then "Write that plan".
 
