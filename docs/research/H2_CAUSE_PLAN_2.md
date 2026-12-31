@@ -72,3 +72,5 @@ Written 31 December 2026 from step 1 alone (F-021, exploratory), before any cell
 ## 9. Result
 
 31 December 2026. Step 1 (cells A and B, exploratory, F-021) named band 6 with θ = 0.10. Step 3 (cell D, confirmation, F-022), read once by the rule: **the prediction holds, 4 of 5 seeds** (R6 0.43, 0.67, 0.04, 0.32, 0.67; seed 32 misses). Recorded as it stands. The next question, why the network is wrong at high noise during the rise, needs its own plan.
+
+Added after the sceptic pass (31 Dec 2026, `docs/research/sceptic-F-019-F-022.md`): the verdict and every number stand. One checkpoint pair decides three of the five seeds, as section 8 asked to be reported; F-022 now says so. Record only: section 2 names the cell D timing swap as "seed 31, peak centre 27,172", but 27,172 is the peak centre of seeds 30 and 34 (seed 31's is 49,530); that swap was never read, so nothing changes.
