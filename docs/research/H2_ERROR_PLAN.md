@@ -68,4 +68,4 @@ Not written. 31 December 2026, after step 1 (F-024, exploratory): the step-2 scr
 
 ## 9. Result
 
-Not read.
+31 December 2026. Step 1 (cells A and B, exploratory, F-024): the plan's κ followed training time, not the dip; the owner changed the test (D-050). Step 2, redone: "no single level". Step 3 (cell D, confirmation, F-025), read once by the amended rule: **the prediction holds**; no level follows the dip in more than 1 of 5 seeds. The network's error against the true score, at any one noise level and on fixed points, does not rise and fall with the dip. Recorded as it stands.
