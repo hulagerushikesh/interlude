@@ -578,3 +578,11 @@ Decision: the plan is binding. Step 1 reads cells A and B (exploratory) with `sc
 Alternatives: a cleaner placebo swap (about 45 to 55 minutes; a band-6 swap hands over most of any W difference, so it would likely repeat F-023); a "where is quality lost" ladder of true-score swaps (about an hour per cell, still a swap); a training change that removes a candidate cause (hours to days, worth it only once a level is located).
 Why: F-023 showed single-pair swaps cannot separate the rise from ordinary checkpoint differences; the stored score errors cover every checkpoint at 16 levels and cost minutes to read.
 Revisit if: the script's centres differ from the frozen reader's (plan section 8).
+
+## D-050  Score-error plan amended: the deciding test becomes a rise-then-fall check
+Date: 2026-12-31
+Decided by: owner ("Yes, change the test"), after step 1 of `docs/research/H2_ERROR_PLAN.md` (F-024) and before cell D is read for this question.
+Decision: a level follows the dip in a seed if its error is higher at the peak than at the min and lower at the fall centre than at the peak. Step 2 is redone with this test on cells A and B; the named level or "no single level" is written into section 6 and pushed before cell D is read once with `scripts/h2_error_rule.py`.
+Alternatives: follow the plan as written (a level up to t = 0.6 with κ* = 0.05, which by F-024 would confirm a steady time trend, not the dip); close the question on cells A and B alone (cell D would go unread).
+Why: in cells A and B every level's error moves steadily with training time through the window, so the plan's rank correlation cannot tell a level that follows W from one that follows time.
+Revisit if: the centres differ from the frozen reader's (plan section 8).
