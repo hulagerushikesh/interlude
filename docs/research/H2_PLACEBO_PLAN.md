@@ -67,4 +67,4 @@ Reported, not deciding: if P3 to P5 are also negative, the middle-band negatives
 
 ## 9. Result
 
-Not run.
+31 December 2026, cell D, read once by the rule (F-023, confirmation): **the prediction fails.** (a) median R6 − P6 = −0.009 (needs 0.10); (b) R6 > P6 in 2 of 5 seeds (needs 4). Median P6 0.214 against median R6 0.434, just under half (0.217), so by section 5 the outcome is "inconclusive", by 0.003. Read plainly: a same-stage swap at high noise removes about as much of the rise as the earlier-network swap, so band 6's effect is not shown to be about the rise. F-021 and F-022 get that limit. Recorded as it stands; nothing is re-run.
