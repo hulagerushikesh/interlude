@@ -78,4 +78,4 @@ Trend check (section 4): on all samples M4 is not monotone through min, peak and
 
 ## 9. Result
 
-Step 1 (cells A and B, exploratory): F-026. Step 3 (cell G, confirmation, read once, 31 December 2026): **the prediction holds**, M4 follows the dip in 5 of 5 seeds (F-027). The rise is what is confirmed: on non-copies the spread keeps shrinking to the fall in all three cells, so the partial return at the fall comes from the copies. Sceptic: not yet.
+Step 1 (cells A and B, exploratory): F-026. Step 3 (cell G, confirmation, read once, 31 December 2026): **the prediction holds**, M4 follows the dip in 5 of 5 seeds (F-027). What is confirmed is that the samples shrink from the min to the peak (15 of 15 seeds over three cells, along and across the axis); the partial return at the fall is the copies, and the pass was likely (about 0.8 to 0.9) given cells A and B. Sceptic: passed with changed wording (`sceptic-F-026-F-027.md`).
