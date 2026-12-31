@@ -586,3 +586,11 @@ Decision: a level follows the dip in a seed if its error is higher at the peak t
 Alternatives: follow the plan as written (a level up to t = 0.6 with κ* = 0.05, which by F-024 would confirm a steady time trend, not the dip); close the question on cells A and B alone (cell D would go unread).
 Why: in cells A and B every level's error moves steadily with training time through the window, so the plan's rank correlation cannot tell a level that follows W from one that follows time.
 Revisit if: the centres differ from the frozen reader's (plan section 8).
+
+## D-051  Sample-shape plan approved: five fixed ways the samples can be wrong, confirmed on cell G
+Date: 2026-12-31
+Decided by: owner ("Approve, run step 1"), on research's `docs/research/H2_SAMPLES_PLAN.md`.
+Decision: the plan is binding. Step 1 runs `scripts/h2_sample_shape.py` on cells A and B (exploratory, about 30 minutes); step 2 writes the named measure or "no single measure" into section 6 and pushes it before any cell G set is drawn for this question; step 3, cell G, needs its own yes.
+Alternatives: test the sampling-path lead from the score errors (minutes, but spotted after the fact in some seeds only); read the other stored sample measures (likely the same steady trends as F-024); a training change (hours to days, nothing located yet).
+Why: the dip is measured in the samples, and neither swaps (F-019 to F-023) nor fixed-point score errors (F-024, F-025) located it.
+Revisit if: a no-swap set does not reproduce its stored row (plan section 8).

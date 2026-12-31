@@ -1,6 +1,6 @@
 # H2 cause, read in the samples: what is wrong with the samples at the top of the dip?
 
-Research track, 31 December 2026. **Status: proposed, not approved.** Before this plan only a timing pass was run (scratch, saves nothing): one no-swap sample set each for cell A seed 20 at 20,126 and cell G seed 40 at 30,000, both reproducing their stored W and copy share exactly; no new measure was printed.
+Research track, 31 December 2026. **Status: approved 31 December 2026, binding (owner: "Approve, run step 1"; D-051).** `scripts/h2_sample_shape.py` was written and pushed before step 1; its `--check-only` on cell A seed 20 reproduced all 15 sets exactly and printed no measure, and its cell G centres (from `h2_dense_read.py`, no set drawn) are min 10,000 to 20,000, peak 25,000 to 55,000, fall 55,000 or 60,000. Before this plan only a timing pass was run (scratch, saves nothing): one no-swap sample set each for cell A seed 20 at 20,126 and cell G seed 40 at 30,000, both reproducing their stored W and copy share exactly; no new measure was printed.
 
 Owner, 31 December 2026: "Lay out options", then "Write that plan".
 
