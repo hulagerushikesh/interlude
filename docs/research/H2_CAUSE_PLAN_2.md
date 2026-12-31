@@ -68,3 +68,7 @@ Written 31 December 2026 from step 1 alone (F-021, exploratory), before any cell
 - A no-swap member set does not reproduce its stored row: stop and report; nothing is read.
 - A seed's per-pair R values for the named band spread so widely that a single pair's sign decides the seed: report it in the finding; the rule is not changed.
 - The owner asks for a different cell, band split or threshold before step 1: change this file first.
+
+## 9. Result
+
+31 December 2026. Step 1 (cells A and B, exploratory, F-021) named band 6 with θ = 0.10. Step 3 (cell D, confirmation, F-022), read once by the rule: **the prediction holds, 4 of 5 seeds** (R6 0.43, 0.67, 0.04, 0.32, 0.67; seed 32 misses). Recorded as it stands. The next question, why the network is wrong at high noise during the rise, needs its own plan.
