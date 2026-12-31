@@ -562,3 +562,11 @@ Decision: the plan is binding. Step 1 runs `scripts/h2_cause_mean.py` on cells A
 Alternatives: report F-019 and F-020 as they stand (the method's single-checkpoint R cannot carry a cause claim); confirm on cell D without looking again at A and B (the prediction's size would rest on the flawed numbers); a new training run (hours to days).
 Why: cell B's confirmation failed and showed that R read on one checkpoint can flip sign from wobble; the five-member R has the frozen rule's own rise as its bottom line.
 Revisit if: a no-swap member set fails to reproduce its stored row (plan section 8).
+
+## D-048  Placebo swap plan approved: band 6 swapped between two same-stage peak checkpoints on cell D
+Date: 2026-12-31
+Decided by: owner ("Approve and run"), on research's `docs/research/H2_PLACEBO_PLAN.md`.
+Decision: the plan is binding. `scripts/h2_cause_placebo.py` runs once on cell D (seeds 30 to 34); `scripts/h2_cause_placebo_rule.py` reads it once by the prediction in section 5, fixed before any placebo swap is drawn.
+Alternatives: plan the "why" study first and leave the swap's own cost unmeasured (the sceptic pass showed a swap has a cost, so the why study could start from the wrong band); run cells A and B too (about an hour more; left for a later ask).
+Why: the sceptic pass on F-019 to F-022 found that the exact true score also worsens W in the middle bands, so a band swap carries a cost of its own that no run has measured.
+Revisit if: a no-swap member set fails to reproduce its stored row (plan section 8).

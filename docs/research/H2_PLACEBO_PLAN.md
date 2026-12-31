@@ -1,6 +1,6 @@
 # H2 cause, placebo swap: is band 6's effect more than the cost of swapping?
 
-Research track, 31 December 2026. **Status: proposed, not approved.** Nothing in this plan has been run; no placebo swap exists.
+Research track, 31 December 2026. **Status: approved 31 December 2026, binding (owner: "Approve and run"; D-048).** Before the run only the no-swap reproduction check was run (`scripts/h2_cause_placebo.py --check-only`, seeds 30 and 33: all ten member sets reproduce their stored rows exactly; it draws no swap). The rule script `scripts/h2_cause_placebo_rule.py` applies section 5 and was written before the run.
 
 Owner, 31 December 2026: "Write placebo plan".
 
