@@ -144,16 +144,20 @@ def main() -> None:
                     row["E_peak"] = e[top - low]
                     row["kappa_time"] = spearman(e, time_rank)
             for name in EXTRA:
-                lo = mean_of(name, "fresh", cs[0], t)
-                hi = mean_of(name, "fresh", cs[top - low], t)
-                row[f"d_{name}"] = hi - lo
+                # Reported only, and not stored at every level (R-010 rows cover some levels).
+                try:
+                    lo = mean_of(name, "fresh", cs[0], t)
+                    hi = mean_of(name, "fresh", cs[top - low], t)
+                    row[f"d_{name}"] = hi - lo
+                except SystemExit:
+                    row[f"d_{name}"] = ""
             records.append(row)
             de, ka = float(row["dE_fresh"]), float(row["kappa_fresh"])  # type: ignore[arg-type]
             summary[t].append((de, ka))
             lines.append(
                 f"  t {t:<7g} E min {row['E_min']:.4f} peak {row['E_peak']:.4f} dE {de:+.4f}"
                 f" kappa {ka:+.2f} (train {row['kappa_train']:+.2f}, path {row['kappa_path']:+.2f},"
-                f" time {row['kappa_time']:+.2f}) d_rho {row['d_rho']:+.3f}"
+                f" time {row['kappa_time']:+.2f}) d_rho {row['d_rho']}"
             )
     lines.append("")
     n = len(args.seeds)
