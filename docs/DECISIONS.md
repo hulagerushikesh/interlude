@@ -594,3 +594,11 @@ Decision: the plan is binding. Step 1 runs `scripts/h2_sample_shape.py` on cells
 Alternatives: test the sampling-path lead from the score errors (minutes, but spotted after the fact in some seeds only); read the other stored sample measures (likely the same steady trends as F-024); a training change (hours to days, nothing located yet).
 Why: the dip is measured in the samples, and neither swaps (F-019 to F-023) nor fixed-point score errors (F-024, F-025) located it.
 Revisit if: a no-swap set does not reproduce its stored row (plan section 8).
+
+## D-052  Undo-the-shrinking plan approved: how much of W's rise is left once the spread is put right
+Date: 2026-12-31
+Decided by: owner ("Approve, run step 1"), on research's `docs/research/H2_UNDO_PLAN.md`.
+Decision: the plan is binding. Step 1 runs `scripts/h2_shape_undo.py` on cells A and B (exploratory, about 25 to 30 minutes); step 2 writes the category, the side of 0.5 and the prior chance of passing into section 6 and pushes it before any cell D set is drawn for this question; step 3, cell D, needs its own yes.
+Alternatives: trace when the shrinking starts over every checkpoint; measure the network's pull towards the blob centres; a training change (hours to days).
+Why: F-026 and F-027 show the samples shrink while W rises; whether that accounts for the rise is not shown.
+Revisit if: a set does not reproduce its stored row (plan section 8).

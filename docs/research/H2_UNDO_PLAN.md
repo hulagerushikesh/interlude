@@ -1,6 +1,6 @@
 # H2 cause, undo the shrinking: does putting the samples' spread right remove the rise in W?
 
-Research track, 31 December 2026. **Status: proposed, not approved.** Nothing has been run for this plan. Only the cell D centres were read (by the frozen reader's code, no set drawn): min 20,126 in all five seeds, peak 27,172 to 49,530, fall 90,286.
+Research track, 31 December 2026. **Status: approved 31 December 2026, binding (owner: "Approve, run step 1"; D-052).** `scripts/h2_shape_undo.py` was written and pushed before step 1; on made-up data each correction sets its target exactly to 1 and leaves the copies unchanged, and its `--check-only` on cell A seed 20 reproduced all 15 sets exactly and printed no measure. Before approval nothing had been run for this plan. Only the cell D centres were read (by the frozen reader's code, no set drawn): min 20,126 in all five seeds, peak 27,172 to 49,530, fall 90,286.
 
 Owner, 31 December 2026: "Lay out options", then "Write that plan".
 
