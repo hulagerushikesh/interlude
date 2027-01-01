@@ -50,7 +50,11 @@ The 15 extra W values per set add about a second. Memory under 1 GB. One job at 
 
 ## 6. The prediction for cell G
 
-Not written yet; filled in at step 2.
+Written 1 January 2027 from step 1 alone (F-030, exploratory), before any cell G set was drawn for this question. Median shares of the rise over the 10 seeds: A (spread across) 0.94, Q (blob share) 0.16, L (spread along) 0.04, P (blob position) −0.12. No other correction is within 0.05 of A, so **the named correction is A**.
+
+**Prediction for cell G** (width 256, d = 16, n = 192, seeds 40 to 44, centres of `h2_dense_read.py`), read once: A has the largest share of the four in at least 4 of the 5 seeds. The command: `uv run python scripts/h2_breakdown.py configs/h2_dense_w256_d16_n192.yaml --seeds 40 41 42 43 44 --dense --rule --named A --out results/tables/h2/breakdown_w256_dense`; the script is unchanged since 63a30bd.
+
+**Chance of passing anyway (section 4): about 0.92.** A was largest in 9 of 10 step-1 seeds, so five seeds drawn with replacement give at least 4 with A largest with probability 0.9⁵ + 5 · 0.9⁴ · 0.1 = 0.92. **This is close to certain, so a pass will be reported as expected, not as a strong test.** What cell G can add is whether the same pattern (A large, P negative, Q small or mixed, little left) appears at a different width; those numbers are reported alongside the rule and decide nothing. The rule is left as the plan fixed it, because changing it after seeing step 1 would be worse than a weak test.
 
 ## 7. What this would and would not show
 
