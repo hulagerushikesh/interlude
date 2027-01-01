@@ -1,6 +1,6 @@
 # H2 cause, full breakdown: which errors in the samples make up W's rise?
 
-Research track, 1 January 2027. **Status: proposed, not approved.** Nothing has been run for this plan.
+Research track, 1 January 2027. **Status: approved 1 January 2027, binding (owner: "Approve, run step 1"; D-053).** `scripts/h2_breakdown.py` was written and pushed before step 1; on made-up data each correction hits its target exactly, copies are unchanged, Q is the same on every call, P, A and L commute, and the shares plus the part left add up to 1; its `--check-only` on cell A seed 20 reproduced all 15 sets exactly and printed no measure. Before approval nothing had been run for this plan.
 
 Owner, 1 January 2027: "Lay out options", then "Write that plan".
 
