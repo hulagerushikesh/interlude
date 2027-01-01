@@ -1,6 +1,6 @@
 # H2 cause, traced along sampling: at which noise level does the peak's squeeze start?
 
-Research track, 1 January 2027. **Status: proposed, not approved.** Nothing has been written or run for this plan.
+Research track, 1 January 2027. **Status: approved 1 January 2027, binding (owner: "Approve, run step 1"; D-054).** `scripts/h2_trace.py` was written and pushed before step 1; its `--self-test` passed on made-up data (true noised draws give c within 5 standard errors of 1 at every kept t, in d = 16 and 32; the traced finished sample equals the sampler's own bit for bit; the onset rule and bands on hand-made curves), and its `--check-only` on cell A seed 20 reproduced all 15 sets exactly and printed no measure. Before approval nothing had been run for this plan.
 
 Owner, 1 January 2027: "Lay out options", then "Write that plan".
 

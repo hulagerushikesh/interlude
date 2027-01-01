@@ -610,3 +610,11 @@ Decision: the plan is binding. Step 1 runs `scripts/h2_breakdown.py` on cells A 
 Alternatives: measure the network's pull towards the blob centres; a training change (hours per seed); write up F-019 to F-029 as a draft section.
 Why: the sceptic pass on F-028 and F-029 found the share of the rise left depends on which other errors are corrected; averaging over every order gives each its fair share.
 Revisit if: a set does not reproduce its stored row (plan section 8).
+
+## D-054  Trace plan approved: where along sampling the peak's squeeze across the blob axis starts
+Date: 2027-01-01
+Decided by: owner ("Approve, run step 1"), on research's `docs/research/H2_TRACE_PLAN.md`.
+Decision: the plan is binding. Step 1 runs `scripts/h2_trace.py` on cells A and B (exploratory, about 25 to 30 minutes); step 2 names the onset band (high, middle or low noise), with two chances of passing anyway, in section 6 and pushes it before any cell D set is drawn for this question; step 3, cell D, needs its own yes.
+Alternatives: measure the network's inward pull at fixed points (risks F-024's steady trend again); a training change (hours per seed, nothing to aim it at yet); write up F-019 to F-031 as a draft section.
+Why: F-026 to F-031 show the finished samples are squeezed across the blob axis and that this carries a large share of W's rise; where in sampling the squeeze appears says which noise range a training change should target.
+Revisit if: a set does not reproduce its stored row, or true noised draws do not give spread 1 (plan section 8).
