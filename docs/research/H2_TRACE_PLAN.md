@@ -80,4 +80,4 @@ Written 1 January 2027 from step 1 alone (F-032, exploratory), before any cell D
 
 ## 9. Result
 
-Step 1 (cells A and B, exploratory): F-032. Step 3 (cell D): not yet run.
+Step 1 (cells A and B, exploratory): F-032. Step 3 (cell D, confirmation, read once, 1 January 2027): **the prediction holds, 4 of 5, with no seed to spare** (F-033). The onset is at middle noise in seeds 31 to 34 (t = 0.0715 to 0.355); seed 30's is one kept point below the band (t = 0.0419, s_t = 0.28). As section 6 said, a pass was near certain, so this is reported as expected, not as a strong test. Across the 15 seeds of three cells, the peak network's extra squeeze across the blob axis reaches half its final size at middle noise in 14, and about half or more of it is added while s_t falls from 0.8 to 0.3. Sceptic: not yet.
