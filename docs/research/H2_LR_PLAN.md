@@ -1,6 +1,6 @@
 # H2 cause, first training change: does a smaller learning rate shrink the squeeze and the dip?
 
-Research track, 1 January 2027. **Status: proposed, not approved.** Nothing has been run for this plan. The run-time estimate in section 5 comes from `uv run interlude plan` on a scratch copy of the config (it starts nothing).
+Research track, 1 January 2027. **Status: approved 1 January 2027, binding (owner: "Approve, start 2 seeds"; D-055).** `configs/h2_lr_half_d16_n192.yaml` was written and pushed before the first run; `interlude plan` on it estimates about 84 minutes a seed. Before approval nothing had been run for this plan. The run-time estimate in section 5 comes from `uv run interlude plan` on a scratch copy of the config (it starts nothing).
 
 Owner, 1 January 2027: "Lay out options", then "Write that plan".
 

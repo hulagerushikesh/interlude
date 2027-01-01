@@ -618,3 +618,11 @@ Decision: the plan is binding. Step 1 runs `scripts/h2_trace.py` on cells A and 
 Alternatives: measure the network's inward pull at fixed points (risks F-024's steady trend again); a training change (hours per seed, nothing to aim it at yet); write up F-019 to F-031 as a draft section.
 Why: F-026 to F-031 show the finished samples are squeezed across the blob axis and that this carries a large share of W's rise; where in sampling the squeeze appears says which noise range a training change should target.
 Revisit if: a set does not reproduce its stored row, or true noised draws do not give spread 1 (plan section 8).
+
+## D-055  Learning-rate plan approved: cell A retrained at half the rate, first two seeds
+Date: 2027-01-01
+Decided by: owner ("Approve, start 2 seeds"), on research's `docs/research/H2_LR_PLAN.md`.
+Decision: the plan is binding. Seeds 20 and 21 of `configs/h2_lr_half_d16_n192.yaml` (learning rate 0.003, else cell A) run now, one after the other (about 84 minutes each); seeds 22 to 24 need their own yes, in parts of at most two seeds; the reading, step 2's prediction and cell B follow the plan.
+Alternatives: weight averaging or middle-noise loss reweighting (need build work first); Adam (its dip may not show in a useful time, F-014); writing up F-019 to F-033.
+Why: F-026 to F-033 locate the squeeze in the samples and along sampling; only a training change can show why training produces it, and the learning rate is the one change that needs no new code.
+Revisit if: a run is more than a quarter slower than planned, reaches no fall by 405,038, or cell A on the shorter centre list gives a different min or peak (plan sections 4 and 8).
