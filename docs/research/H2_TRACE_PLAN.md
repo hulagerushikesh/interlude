@@ -59,7 +59,11 @@ Keeping 18 points per path costs under 100 MB of memory and no extra network cal
 
 ## 6. The prediction for cell D
 
-Not yet written. It is fixed here from step 1 alone, with both chances of passing anyway, and pushed before any cell D set is drawn for this question.
+Written 1 January 2027 from step 1 alone (F-032, exploratory), before any cell D set was drawn for this question. Onset bands over the 10 seeds: high 0, middle 10, low 0. **The named band is middle noise** (s_t from 0.3 to 0.8, t from 0.047 to 0.51).
+
+**Prediction for cell D** (d = 32, n = 128, width 128, seeds 30 to 34, centres of the frozen reader), read once: the onset lies in the middle band in at least 4 of the 5 seeds. The command: `uv run python scripts/h2_trace.py configs/h2_wide_d32_n128_s33_more.yaml --seeds 30 31 32 33 34 --rule --named middle --out results/tables/h2/trace_d32_n128`; the script is unchanged since b62f3b8.
+
+**Chance of passing anyway (section 4): (a) 1.000, (b) 0.989** (`scripts/h2_trace_prior.py`). Every step-1 seed's onset is in the middle band, and member redraws move only two cell A seeds, each to the low band 18% of the time. **So a pass is near certain if cell D behaves like A and B, and will be reported as expected, not as a strong test.** What cell D can add is whether a different dimension moves the onset: at d = 24 it sat one kept point earlier (t = 0.122) than at d = 16 (mostly t = 0.0715), so a shift to the high band or, the other way, to the low band at d = 32 would show the band depends on the setting. The rule is left as the plan fixed it.
 
 ## 7. What this would and would not show
 
@@ -76,4 +80,4 @@ Not yet written. It is fixed here from step 1 alone, with both chances of passin
 
 ## 9. Result
 
-Not yet run.
+Step 1 (cells A and B, exploratory): F-032. Step 3 (cell D): not yet run.
