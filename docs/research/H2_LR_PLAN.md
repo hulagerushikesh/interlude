@@ -32,7 +32,7 @@ Per seed, new run against its cell A partner:
 - **Squeeze ratio** = (c(min) − c(peak)) of the new run / the same for cell A, on non-copies.
 - **Shift:** how many grid centres later the new run's peak and fall are (a pure stretch by 2 is about 2 to 3 centres, since the grid steps by about 1.35).
 
-A seed with no dip at half the learning rate has rise and squeeze ratio 0 for the reading below.
+~~A seed with no dip at half the learning rate has rise and squeeze ratio 0 for the reading below.~~ **Changed after step 1 (D-056, owner "Yes, change the test"):** the ratios are read at each run's own min and peak whatever the dip rule says; the dip rule is reported only.
 
 **Reading** (by the median ratio over the five seeds, for each ratio): "same" if between 0.75 and 1.33; "smaller" if 0.5 or below; "partly" otherwise (and "larger" above 1.33).
 
@@ -59,7 +59,13 @@ Each seed runs on its own, nice 10, with the heat and load guard as before; memo
 
 ## 6. The prediction for cell B
 
-Not yet written. It is fixed here from step 1 alone, with both chances of passing anyway, and pushed with the cell B config before any cell B run starts.
+Written 2 January 2027 from step 1 alone (F-034, exploratory), read as D-056 sets out, before any cell B run. Squeeze ratios (half rate over partner, own min and peak, non-copies): 0.67 ± 0.07, 1.13 ± 0.09, 1.07 ± 0.06, 1.72 ± 0.13, 1.04 ± 0.06; **median 1.07, category "same"**, above 1 in 4 of 5. Rise ratios: 1.23 ± 0.66, 1.43 ± 0.52, 2.04 ± 1.40, 1.09 ± 0.52, 0.87 ± 0.27 (median 1.23, "same"); their standard errors are too large for a rule, so the rise is reported only.
+
+**Prediction for cell B at half the rate** (`configs/h2_lr_half_d24_n160.yaml`, d = 24, n = 160, seeds 20 to 24, partners `configs/h2_conf_d24_n160.yaml`), read once: the median squeeze ratio lies between 0.75 and 1.33 ("same") **and** at least 4 of the 5 squeeze ratios are above 1. The command: `uv run python scripts/h2_lr_read.py configs/h2_lr_half_d24_n160.yaml --partner configs/h2_conf_d24_n160.yaml --trace results/tables/h2/trace_d24_n160.csv --seeds 20 21 22 23 24 --no-zero --rule --category same --side above --out results/tables/h2/lr_half_d24_n160`.
+
+**Chance of passing anyway** (`scripts/h2_lr_prior.py`): **(a) 0.682, (b) 0.487.** So this is a real test: a pass is likely but far from certain, mostly because of the "above 1" condition. A pass would say halving the rate leaves the squeeze the same size in a second cell (a slower clock); a median below 0.75 would say the step size does feed it there.
+
+`interlude plan` on the cell B config: about 116 minutes a seed, so about 10 hours for five; **asked for in parts of at most two seeds**, each with its own yes.
 
 ## 7. What this would and would not show
 
@@ -76,4 +82,4 @@ Not yet written. It is fixed here from step 1 alone, with both chances of passin
 
 ## 9. Result
 
-Step 1 (cell A at half the rate, exploratory): F-034. By section 3's rule no half-rate run has a dip, so every ratio is 0 and the category is "smaller"; but every run has a rise and a fall, and "no dip" comes from the frozen tolerance (three times larger in these runs). Without the zeroing the squeeze ratio's median is 1.07 ("same") and the rise ratio's 1.23. Section 6 is not written: the owner is asked how to read step 1 before a cell B prediction is fixed.
+Step 1 (cell A at half the rate, exploratory): F-034. By section 3's rule no half-rate run has a dip, so every ratio is 0 and the category is "smaller"; but every run has a rise and a fall, and "no dip" comes from the frozen tolerance (three times larger in these runs). Without the zeroing the squeeze ratio's median is 1.07 ("same") and the rise ratio's 1.23. The owner then changed the test (D-056: ratios not zeroed) and section 6 was written from step 1 on that reading.

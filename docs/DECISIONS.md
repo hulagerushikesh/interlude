@@ -626,3 +626,11 @@ Decision: the plan is binding. Seeds 20 and 21 of `configs/h2_lr_half_d16_n192.y
 Alternatives: weight averaging or middle-noise loss reweighting (need build work first); Adam (its dip may not show in a useful time, F-014); writing up F-019 to F-033.
 Why: F-026 to F-033 locate the squeeze in the samples and along sampling; only a training change can show why training produces it, and the learning rate is the one change that needs no new code.
 Revisit if: a run is more than a quarter slower than planned, reaches no fall by 405,038, or cell A on the shorter centre list gives a different min or peak (plan sections 4 and 8).
+
+## D-056  Learning-rate test changed after step 1: ratios read at each run's own min and peak, not zeroed
+Date: 2027-01-02
+Decided by: owner ("Yes, change the test"), after step 1 of `docs/research/H2_LR_PLAN.md` (F-034) and before any cell B run.
+Decision: section 3's zeroing (ratio 0 for a half-rate run with no dip by the frozen rule) is dropped; the rise and squeeze ratios are read at each run's own min and peak whatever the dip rule says, and the dip rule is reported only. Step 2 is done on that reading (section 6); `scripts/h2_lr_read.py --no-zero` applies it to cell B.
+Alternatives: keep the rule as written (cell B would then test the frozen tolerance, three times larger in the half-rate runs, not the question); stop at cell A.
+Why: every half-rate run has a rise and a fall; "no dip" came from the tolerance, so the zeroing's "smaller" did not describe the runs. Made after seeing step 1, so it is marked as such wherever it is used.
+Revisit if: a cell B half-rate run has no rise at all (its squeeze ratio is then read as it falls, and reported).

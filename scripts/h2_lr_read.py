@@ -16,7 +16,8 @@ finished sample (true value 1). The partner's c comes from its stored trace tabl
 Per seed:
     rise ratio    = (W(peak) - W(min)) half / (W(peak) - W(min)) partner
     squeeze ratio = (c(min) - c(peak)) half / (c(min) - c(peak)) partner
-(both 0 if the half-rate run has no dip by the frozen rule), each with a standard error
+(both 0 if the half-rate run has no dip by the frozen rule, unless --no-zero: D-056 reads
+them at the run's own min and peak whatever the dip rule says), each with a standard error
 from the five members (delta method), and the peak and fall shift in grid centres.
 Category of a median ratio: "smaller" <= 0.5, "partly" 0.5 to 0.75, "same" 0.75 to 1.33,
 "larger" above 1.33.
@@ -92,6 +93,11 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--out", type=Path, required=True, help="path stem for .csv and .txt")
     parser.add_argument("--check-only", action="store_true", help="partner checks only")
+    parser.add_argument(
+        "--no-zero",
+        action="store_true",
+        help="D-056: ratios at each run's own min and peak whatever the dip rule says",
+    )
     parser.add_argument("--rule", action="store_true", help="apply the plan's section 6")
     parser.add_argument("--category", choices=CATEGORIES, help="named category (with --rule)")
     parser.add_argument("--side", choices=("below", "above"), help="named side of 1 (--rule)")
@@ -229,7 +235,7 @@ def main() -> None:
         rise_p = statistics.fmean(w_p["peak"]) - statistics.fmean(w_p["min"])
         sq_p = statistics.fmean(c_p["min"]) - statistics.fmean(c_p["peak"])
         se_rise_p, se_sq_p = diff_se(w_p["peak"], w_p["min"]), diff_se(c_p["min"], c_p["peak"])
-        if dip:
+        if dip or args.no_zero:
             rise_h = statistics.fmean(w_half["peak"]) - statistics.fmean(w_half["min"])
             sq_h = statistics.fmean(c_half["min"]) - statistics.fmean(c_half["peak"])
             se_rise_h = diff_se(w_half["peak"], w_half["min"])
@@ -324,7 +330,8 @@ def main() -> None:
         writer.writerows(records)
     header = [
         f"H2 cause, half learning rate, {args.config.stem} against {args.partner.stem}, seeds"
-        f" {' '.join(map(str, args.seeds))} (H2_LR_PLAN.md)",
+        f" {' '.join(map(str, args.seeds))} (H2_LR_PLAN.md"
+        f"{'; ratios not zeroed, D-056' if args.no_zero else ''})",
         "",
     ]
     text = "\n".join(header + lines) + "\n"
