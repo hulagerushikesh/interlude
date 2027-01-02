@@ -76,4 +76,4 @@ Not yet written. It is fixed here from step 1 alone, with both chances of passin
 
 ## 9. Result
 
-Not yet run.
+Step 1 (cell A at half the rate, exploratory): F-034. By section 3's rule no half-rate run has a dip, so every ratio is 0 and the category is "smaller"; but every run has a rise and a fall, and "no dip" comes from the frozen tolerance (three times larger in these runs). Without the zeroing the squeeze ratio's median is 1.07 ("same") and the rise ratio's 1.23. Section 6 is not written: the owner is asked how to read step 1 before a cell B prediction is fixed.
